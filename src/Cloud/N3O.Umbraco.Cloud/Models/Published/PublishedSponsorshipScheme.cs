@@ -8,7 +8,7 @@ namespace N3O.Umbraco.Cloud.Models;
 public class PublishedSponsorshipScheme : PublishedNamedLookup, IHoldAllowedGivingTypes, IHoldFundDimensionOptions {
     public PublishedFundDimensionOptions FundDimensionOptions { get; set; }
     public IEnumerable<PublishedSponsorshipComponent> Components { get; set; }
-    public IEnumerable<PublishedCommitmentDuration> AllowedDurations { get; set; }
+    public IEnumerable<string> AllowedDurationIds { get; set; }
     public IEnumerable<string> AvailableLocations { get; set; }
     
     [JsonIgnore]
