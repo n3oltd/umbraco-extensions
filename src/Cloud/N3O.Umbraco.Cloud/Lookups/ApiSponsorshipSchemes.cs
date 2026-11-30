@@ -34,7 +34,7 @@ public class ApiSponsorshipSchemes : ApiLookupsCollection<SponsorshipScheme> {
                                                           publishedSponsorshipScheme.Name,
                                                           null,
                                                           publishedSponsorshipScheme.AllowedGivingTypes,
-                                                          publishedSponsorshipScheme.AllowedDurations.Select(x => StaticLookups.FindById<SponsorshipDuration>(x.Id)).ExceptNull(),
+                                                          publishedSponsorshipScheme.AllowedDurationIds.Select(x => StaticLookups.FindById<SponsorshipDuration>(x)).ExceptNull(),
                                                           publishedSponsorshipScheme.FundDimensionOptions.IfNotNull(x => new FundDimensionOptions(x)),
                                                           publishedSponsorshipScheme.Components.Select(x => x.GetSponsorshipComponent(publishedSponsorshipScheme.Id)),
                                                           publishedSponsorshipScheme.AvailableLocations);
