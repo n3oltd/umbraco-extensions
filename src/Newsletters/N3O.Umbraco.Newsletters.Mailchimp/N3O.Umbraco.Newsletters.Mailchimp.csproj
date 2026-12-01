@@ -36,7 +36,8 @@
         <ProjectReference Include="..\N3O.Umbraco.Newsletters\N3O.Umbraco.Newsletters.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="MailChimp.Net.V3" Version="6.0.1" />
+        <!-- TODO: upgrade once https://github.com/brandonseydel/MailChimp.Net/issues/646 is fixed; 6.0.x throws NotImplementedException reading every member response on .NET 10 -->
+        <PackageReference Include="MailChimp.Net.V3" Version="5.8.2" />
     </ItemGroup>
     <ItemGroup>
         <None Update="README.md">
