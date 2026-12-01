@@ -9,6 +9,7 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsContentTypesMigrationV3 = "2026.10.26";
         public const string PlatformsContentTypesMigrationV4 = "2026.10.27";
         public const string PlatformsContentTypesMigrationV6 = "2026.11.10";
+        public const string PlatformsContentTypesMigrationV7 = "2026.12.01";
     }
 
     public static class Folders {
@@ -109,6 +110,7 @@ public static class PlatformsSchemaConstants {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
         public const string Fundraiser = "Fundraiser";
+        public const string GiftType = "Gift Type";
     }
 
     public static class Tabs {
