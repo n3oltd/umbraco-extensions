@@ -36,9 +36,6 @@
         <ProjectReference Include="..\N3O.Umbraco.Newsletters\N3O.Umbraco.Newsletters.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Mailchimp.Marketing" Version="1.0.3" />
-    </ItemGroup>
-    <ItemGroup>
         <None Update="README.md">
             <Pack>True</Pack>
         </None>
