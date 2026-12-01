@@ -7,6 +7,7 @@ using System.Linq.Expressions;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
+using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
 using Shared = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.SharedDataTypes;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -81,6 +82,10 @@ public partial class PlatformsContentTypeSeeder {
             options.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension4))
                    .DataType(Shared.FundDimension4);
         }
+
+        options.ContentmentDataList(Of((DonationFormStateContent x) => x.FixedGiftType))
+               .Name(Names.GiftType)
+               .DataType(Shared.GiftType);
 
         options.Textarea(Of((DonationFormStateContent x) => x.CustomFormState)).DataType(Shared.Textarea);
 
