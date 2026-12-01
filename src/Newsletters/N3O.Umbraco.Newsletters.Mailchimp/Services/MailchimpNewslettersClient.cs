@@ -50,16 +50,17 @@ public class MailchimpNewslettersClient : INewslettersClient {
 
             return SubscribeResult.ForSuccess();
         } catch (Exception ex) {
+            var errorDetails = ex.GetErrorDetails();
+
             if (ex.IsInvalidApiKey()) {
                 _logger.LogError(ex, "Mailchimp API key is invalid");
             } else if (ex.IsNotFound()) {
                 _logger.LogError(ex, "Mailchimp audience not found");
             } else {
-                _logger.LogError(ex, "Error subscribing {Email}", contact.Email);
+                _logger.LogError(ex, "Error subscribing {Email}: {ErrorDetails}", contact.Email, errorDetails);
             }
 
-            return SubscribeResult.ForFailure(_textFormatter.Format<Strings>(s => s.GeneralError),
-                                              ex.ToString());
+            return SubscribeResult.ForFailure(_textFormatter.Format<Strings>(s => s.GeneralError), errorDetails);
         }
     }
 
