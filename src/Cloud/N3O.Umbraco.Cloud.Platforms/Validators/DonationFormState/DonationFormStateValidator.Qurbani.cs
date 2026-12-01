@@ -16,6 +16,8 @@ public class QurbaniDonationFormStateValidator : DonationFormStateValidator<Qurb
     }
 
     public override void Validate(ContentProperties content) {
+        base.Validate(content);
+
         var qurbaniItem = GetQurbaniItem(content);
 
         if (qurbaniItem == null) {

@@ -1,6 +1,9 @@
 using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
 using System.Collections.Generic;
@@ -10,6 +13,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public abstract class DonationFormStateValidator<TDonationFormStateContent> : ContentValidator {
     private static readonly string CompositionAlias = AliasHelper<TDonationFormStateContent>.ContentTypeAlias();
+    private static readonly string FixedGiftTypeAlias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.FixedGiftType);
 
     private readonly ILookups _lookups;
 
@@ -28,6 +32,16 @@ public abstract class DonationFormStateValidator<TDonationFormStateContent> : Co
         if (fundDimensionOptions != null) {
             ValidateDimensionAllowed(content, fundDimensionOptions);
         }
+
+        ValidateFixedGiftType(content);
+    }
+
+    protected virtual bool CanFixGiftType(ContentProperties content) {
+        return false;
+    }
+
+    protected virtual IEnumerable<GivingType> GetAllowedGivingTypes(ContentProperties content) {
+        return null;
     }
 
     protected abstract IFundDimensionOptions GetFundDimensionOptions(ContentProperties content);
@@ -48,6 +62,25 @@ public abstract class DonationFormStateValidator<TDonationFormStateContent> : Co
 
         if (value != null && allowedValues != null && !allowedValues.Contains(value)) {
             ErrorResult(property, $"{value.Name} is not a permitted fund dimension value");
+        }
+    }
+
+    private void ValidateFixedGiftType(ContentProperties content) {
+        var property = content.GetPropertyByAlias(FixedGiftTypeAlias);
+        var value = property.IfNotNull(x => ContentHelper.GetDataListValue<GiftType>(x));
+
+        if (value == null) {
+            return;
+        }
+
+        if (!CanFixGiftType(content)) {
+            ErrorResult(property, "can only be set on a fund offering");
+        }
+
+        var allowedGivingTypes = GetAllowedGivingTypes(content);
+
+        if (allowedGivingTypes != null && !allowedGivingTypes.Select(x => x.ToGiftType()).Contains(value)) {
+            ErrorResult(property, $"{value.Name} is not a permitted gift type");
         }
     }
 

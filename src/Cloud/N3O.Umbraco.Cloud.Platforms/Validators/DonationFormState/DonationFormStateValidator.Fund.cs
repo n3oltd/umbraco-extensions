@@ -4,6 +4,7 @@ using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
@@ -28,6 +29,14 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
             ValidateSuggestedAmount(content, donationItem, GivingTypes.Donation, OneTimeSuggestedAmountsAlias);
             ValidateSuggestedAmount(content, donationItem, GivingTypes.RegularGiving, RecurringSuggestedAmountsAlias);
         }
+    }
+
+    protected override bool CanFixGiftType(ContentProperties content) {
+        return content.IsComposedOf(PlatformsConstants.Offerings.CompositionAlias);
+    }
+
+    protected override IEnumerable<GivingType> GetAllowedGivingTypes(ContentProperties content) {
+        return GetDonationItem(content)?.AllowedGivingTypes;
     }
 
     protected override IFundDimensionOptions GetFundDimensionOptions(ContentProperties content) {
