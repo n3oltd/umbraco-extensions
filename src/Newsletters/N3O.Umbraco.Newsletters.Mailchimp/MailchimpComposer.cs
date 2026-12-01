@@ -1,10 +1,13 @@
-using Mailchimp.Marketing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Composing;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Localization;
+using N3O.Umbraco.Newsletters.Mailchimp.Clients;
 using N3O.Umbraco.Newsletters.Mailchimp.Content;
+using N3O.Umbraco.Utilities;
+using Newtonsoft.Json;
+using Refit;
 using System.Linq;
 using Umbraco.Cms.Core.DependencyInjection;
 
@@ -17,10 +20,14 @@ public class MailchimpComposer : Composer {
             var textFormatter = serviceProvider.GetRequiredService<ITextFormatter>();
             var contentCache = serviceProvider.GetRequiredService<IContentCache>();
             var settings = contentCache.Single<MailchimpSettingsContent>();
-            var baseUrl = GetBaseUrl(settings.ApiKey);
-            var clientOptions = new ClientOptions { BaseUrl = baseUrl };
-            var mailchimpClient = new MailchimpClient(settings.ApiKey, clientOptions);
-            var client = new MailchimpNewslettersClient(logger, textFormatter, mailchimpClient, settings.AudienceId);
+
+            var jsonSettings = new JsonSerializerSettings();
+            var refitSettings = new RefitSettings();
+            refitSettings.ContentSerializer = new NewtonsoftJsonContentSerializer(jsonSettings);
+            refitSettings.HttpMessageHandlerFactory = () => new AddBearerAuthorizationHandler(settings.ApiKey);
+
+            var apiClient = RestService.For<IMailchimpApiClient>(GetBaseUrl(settings.ApiKey), refitSettings);
+            var client = new MailchimpNewslettersClient(logger, textFormatter, apiClient, settings.AudienceId);
 
             return client;
         });
