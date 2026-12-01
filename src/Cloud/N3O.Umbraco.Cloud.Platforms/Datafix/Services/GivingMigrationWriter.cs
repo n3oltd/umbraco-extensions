@@ -5,6 +5,7 @@ using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
+using N3O.Umbraco.Lookups;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -33,21 +34,27 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
     ];
 
     private readonly IContentEditor _contentEditor;
+    private readonly IContentHelper _contentHelper;
     private readonly IContentService _contentService;
     private readonly IContentTypeService _contentTypeService;
     private readonly IDataTypeService _dataTypeService;
     private readonly ILogger<GivingMigrationWriter> _logger;
+    private readonly ILookups _lookups;
 
     public GivingMigrationWriter(IContentEditor contentEditor,
+                                 IContentHelper contentHelper,
                                  IContentService contentService,
                                  IContentTypeService contentTypeService,
                                  IDataTypeService dataTypeService,
-                                 ILogger<GivingMigrationWriter> logger) {
+                                 ILogger<GivingMigrationWriter> logger,
+                                 ILookups lookups) {
         _contentEditor = contentEditor;
+        _contentHelper = contentHelper;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
         _dataTypeService = dataTypeService;
         _logger = logger;
+        _lookups = lookups;
     }
 
     public Guid? GetCampaignsContainerId() {
@@ -455,6 +462,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
 
         CopyVerbatimState(option, publisher);
         CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+        CopyFixedGiftType(offering, option, publisher, problems);
 
         CopySuggestedAmounts(option,
                              publisher,
@@ -520,6 +528,25 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         Set(publisher, target, JsonConvert.SerializeObject(giftTypes));
+    }
+
+    private void CopyFixedGiftType(GivingMigrationOfferingRes offering,
+                                   IContent option,
+                                   IContentPublisher publisher,
+                                   ICollection<string> problems) {
+        var target = GivingMigrationConstants.Properties.FixedGiftType;
+
+        var giftType = LegacyFixedGiftType.Resolve(_contentHelper,
+                                                   _lookups,
+                                                   option,
+                                                   publisher.HasProperty(target),
+                                                   out var problem);
+
+        if (problem != null) {
+            problems.Add(offering.OfferingName + ": " + problem);
+        } else if (giftType != null) {
+            Set(publisher, target, BuildDataListJson(giftType.Id));
+        }
     }
 
     // Publishing maps the allocation for the outbound webhook, and the framework dereferences the donation item

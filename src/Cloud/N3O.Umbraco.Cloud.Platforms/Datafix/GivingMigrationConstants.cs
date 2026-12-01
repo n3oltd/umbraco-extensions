@@ -99,6 +99,7 @@ public static class GivingMigrationConstants {
         public const string DonationItem = "donationItem";
         public const string DonationPriceHandles = "donationPriceHandles";
         public const string FixedAmount = "fixedAmount";
+        public const string FixedGiftType = "fixedGiftType";
         public const string GivingType = "givingType";
         public const string HeroImage = "heroImage";
         public const string HideDonation = "hideDonation";

@@ -1,4 +1,7 @@
 using N3O.Umbraco.Cloud.Platforms.Models;
+using N3O.Umbraco.Content;
+using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Lookups;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,15 +18,21 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
     private readonly IGivingMigrationStore _store;
     private readonly IContentService _contentService;
     private readonly IContentTypeService _contentTypeService;
+    private readonly IContentHelper _contentHelper;
+    private readonly ILookups _lookups;
 
     public GivingMigrationPlanner(ILegacyGivingTreeReader reader,
                                   IGivingMigrationStore store,
                                   IContentService contentService,
-                                  IContentTypeService contentTypeService) {
+                                  IContentTypeService contentTypeService,
+                                  IContentHelper contentHelper,
+                                  ILookups lookups) {
         _reader = reader;
         _store = store;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
+        _contentHelper = contentHelper;
+        _lookups = lookups;
     }
 
     public GivingMigrationPlanRes BuildPlan() {
@@ -79,6 +88,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         var crossSells = BuildCrossSells(crossSellTypeAlias);
 
         RecordDroppedProperties(forms, dataLoss);
+        RecordUncarriedGiftTypes(forms, dataLoss);
 
         var res = new GivingMigrationPlanRes();
         res.Summary = BuildSummary(forms, campaigns, crossSells, blockers);
@@ -196,9 +206,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
     private static void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms,
                                                 List<GivingMigrationIssueRes> dataLoss) {
         var dropped = new[] {
-            GivingMigrationConstants.Properties.HideDonation,
-            GivingMigrationConstants.Properties.HideQuantity,
-            GivingMigrationConstants.Properties.HideRegularGiving
+            GivingMigrationConstants.Properties.HideQuantity
         };
 
         var affected = forms.SelectMany(x => x.Options).Count(x => dropped.Any(a => x.GetValue<bool>(a)));
@@ -211,6 +219,31 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                            GivingMigrationConstants.Severities.DataLoss,
                            detail: string.Join(", ", dropped) + " have no platforms equivalent and will not be " +
                                    "migrated for " + affected + " options that set one"));
+    }
+
+    private void RecordUncarriedGiftTypes(IReadOnlyList<LegacyForm> forms, List<GivingMigrationIssueRes> dataLoss) {
+        var hasTarget = FundOfferingHasFixedGiftType();
+
+        foreach (var option in forms.SelectMany(x => x.Options)) {
+            LegacyFixedGiftType.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+
+            if (problem != null) {
+                dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
+                                   GivingMigrationConstants.Severities.DataLoss,
+                                   option.Key,
+                                   option.Name,
+                                   _reader.BuildPath(option),
+                                   detail: problem));
+            }
+        }
+    }
+
+    private bool FundOfferingHasFixedGiftType() {
+        var contentType = _contentTypeService.Get(PlatformsConstants.Offerings.Fund);
+
+        return contentType != null &&
+               contentType.CompositionPropertyTypes
+                          .Any(x => x.Alias.EqualsInvariant(GivingMigrationConstants.Properties.FixedGiftType));
     }
 
     private void FlagNameCollisions(IReadOnlyList<GivingMigrationCampaignRes> campaigns,
