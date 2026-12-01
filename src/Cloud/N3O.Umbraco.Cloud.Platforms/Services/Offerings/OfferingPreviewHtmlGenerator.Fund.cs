@@ -86,7 +86,7 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         publishedDonationItem.Id = donationItem.Id;
         publishedDonationItem.Name = donationItem.Name;
         publishedDonationItem.AllowOneTime = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.Donation);
-        publishedDonationItem.AllowOneTime = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.RegularGiving);
+        publishedDonationItem.AllowRecurring = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.RegularGiving);
         publishedDonationItem.FundDimensionOptions = fundDimensionOptions;
         
         if (donationItem.HasPricing()) {
