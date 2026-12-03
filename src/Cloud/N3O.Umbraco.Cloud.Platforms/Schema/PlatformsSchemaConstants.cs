@@ -96,13 +96,14 @@ public static class PlatformsSchemaConstants {
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
+        public const string FixedGiftType = "The only gift type donors can choose. Fund offerings only";
     }
 
     public static class Names {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
+        public const string FixedGiftType = "Fixed Gift Type";
         public const string Fundraiser = "Fundraiser";
-        public const string GiftType = "Gift Type";
     }
 
     public static class Tabs {

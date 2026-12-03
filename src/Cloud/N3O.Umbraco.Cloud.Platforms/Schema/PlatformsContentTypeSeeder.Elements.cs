@@ -5,6 +5,7 @@ using N3O.Umbraco.Extensions;
 using System;
 using System.Linq.Expressions;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
+using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
 using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
@@ -83,10 +84,6 @@ public partial class PlatformsContentTypeSeeder {
                    .DataType(Shared.FundDimension4);
         }
 
-        options.ContentmentDataList(Of((DonationFormStateContent x) => x.FixedGiftType))
-               .Name(Names.GiftType)
-               .DataType(Shared.GiftType);
-
         options.Textarea(Of((DonationFormStateContent x) => x.CustomFormState)).DataType(Shared.Textarea);
 
         designer.Save();
@@ -116,10 +113,16 @@ public partial class PlatformsContentTypeSeeder {
         designer.InFolder(Folders.Platforms, Folders.DonationForms);
         designer.WithDeterministicId();
 
-        designer.Group(Groups.General)
-                .ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
-                .DataType(Shared.DonationItem)
-                .Mandatory();
+        var general = designer.Group(Groups.General);
+
+        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
+               .DataType(Shared.DonationItem)
+               .Mandatory();
+
+        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.FixedGiftType))
+               .Name(Names.FixedGiftType)
+               .DataType(Shared.GiftType)
+               .Description(Descriptions.FixedGiftType);
 
         var suggestions = designer.Group(Groups.Suggestions);
 
