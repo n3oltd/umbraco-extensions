@@ -65,7 +65,8 @@ public class SponsorshipOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenera
         return GetDataListValue<SponsorshipScheme>(content, AliasHelper<SponsorshipDonationFormStateContent>.PropertyAlias(x => x.Scheme));
     }
 
-    protected override void PopulateAdditionalData(Dictionary<string, object> previewData,
+    protected override void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,
+                                                   Dictionary<string, object> previewData,
                                                    PublishedDonationForm publishedDonationForm) {
         var sponsorshipScheme = _lookups.FindById<SponsorshipScheme>(publishedDonationForm.FormState.CartItem.NewDonation.Allocation.Sponsorship.New.Scheme);
         

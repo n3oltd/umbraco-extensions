@@ -77,24 +77,29 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormContent.Description.Markup = _markupEngine.RenderHtml(shortDescription).IfNotNull(x => new HtmlEncodedString(x.ToString())).ToHtmlString();
         publishedOffering.FormContent.Description.Format = PropertyFormat.Html;
         
+        var allocation = new PublishedAllocationIntent();
+        allocation.FundDimensions = GetPublishedOfferingFundDimensions(content);
+        allocation.Value = new Money();
+        allocation.Value.Currency = currency;
+        allocation.Value.Amount = 0d;
+        
+        PopulateAllocationIntent(content, allocation);
+        
         publishedOffering.FormState = new PublishedDonationFormState();
         publishedOffering.FormState.CartItem = new PublishedCartItem();
-        publishedOffering.FormState.CartItem.Type = CartItemType.NewDonation;
+        publishedOffering.FormState.CartItem.Type = GetCartItemType(content);
         publishedOffering.FormState.CartItem.Currency = currency;
         publishedOffering.FormState.CartItem.Value = new MoneyRes();
         publishedOffering.FormState.CartItem.Value.Currency = currency;
         publishedOffering.FormState.CartItem.Value.Amount = 0d;
-        
-        publishedOffering.FormState.CartItem.Type = CartItemType.NewDonation;
 
-        publishedOffering.FormState.CartItem.NewDonation = new PublishedNewDonation();
-        publishedOffering.FormState.CartItem.NewDonation.Allocation = new PublishedAllocationIntent();
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.FundDimensions = GetPublishedOfferingFundDimensions(content);
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value = new Money();
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value.Currency = currency;
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value.Amount = 0d;
-        
-        PopulateAllocationIntent(content, publishedOffering.FormState.CartItem.NewDonation.Allocation);
+        if (publishedOffering.FormState.CartItem.Type == CartItemType.NewGiving) {
+            publishedOffering.FormState.CartItem.NewGiving = new PublishedNewGiving();
+            publishedOffering.FormState.CartItem.NewGiving.Allocation = allocation;
+        } else {
+            publishedOffering.FormState.CartItem.NewDonation = new PublishedNewDonation();
+            publishedOffering.FormState.CartItem.NewDonation.Allocation = allocation;
+        }
         
         publishedOffering.FormState.Options = new PublishedDonationFormOptions();
         PopulateFormStateOptions(content, publishedOffering.FormState.Options);
@@ -106,7 +111,7 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         previewData["element"] = publishedDonationForm;
         previewData["offering"] = publishedOffering;
         
-        PopulateAdditionalData(previewData, publishedDonationForm);
+        PopulateAdditionalData(content, previewData, publishedDonationForm);
     }
 
     private PublishedFundDimensionValues GetPublishedOfferingFundDimensions(IReadOnlyDictionary<string, object> content) {
@@ -147,6 +152,11 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
     
     protected abstract IFundDimensionOptions GetFundDimensionOptions(IReadOnlyDictionary<string, object> content);
 
-    protected virtual void PopulateAdditionalData(Dictionary<string, object> previewData,
+    protected virtual CartItemType GetCartItemType(IReadOnlyDictionary<string, object> content) {
+        return CartItemType.NewDonation;
+    }
+
+    protected virtual void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,
+                                                  Dictionary<string, object> previewData,
                                                   PublishedDonationForm publishedDonationForm) { }
 }

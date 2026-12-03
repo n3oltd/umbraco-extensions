@@ -461,22 +461,53 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         CopyVerbatimState(option, publisher);
-        CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
-        CopyFixedGiftType(offering, option, publisher, problems);
 
-        CopySuggestedAmounts(option,
-                             publisher,
-                             GivingMigrationConstants.Properties.DonationPriceHandles,
-                             GivingMigrationConstants.Properties.OneTimeSuggestedAmounts,
-                             offering.OfferingContentTypeAlias,
-                             problems);
+        var fixedGiftType = CopyFixedGiftType(offering, option, publisher, problems);
 
-        CopySuggestedAmounts(option,
-                             publisher,
-                             GivingMigrationConstants.Properties.RegularGivingPriceHandles,
-                             GivingMigrationConstants.Properties.RecurringSuggestedAmounts,
-                             offering.OfferingContentTypeAlias,
-                             problems);
+        if (fixedGiftType == null) {
+            CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+        } else if (publisher.HasProperty(GivingMigrationConstants.Properties.SuggestedGiftType)) {
+            Set(publisher, GivingMigrationConstants.Properties.SuggestedGiftType, BuildDataListJson(fixedGiftType.Id));
+        }
+
+        CopyOfferingSuggestedAmounts(offering,
+                                     option,
+                                     publisher,
+                                     GivingMigrationConstants.Properties.DonationPriceHandles,
+                                     GivingMigrationConstants.Properties.OneTimeSuggestedAmounts,
+                                     GiftTypes.OneTime,
+                                     fixedGiftType,
+                                     problems);
+
+        CopyOfferingSuggestedAmounts(offering,
+                                     option,
+                                     publisher,
+                                     GivingMigrationConstants.Properties.RegularGivingPriceHandles,
+                                     GivingMigrationConstants.Properties.RecurringSuggestedAmounts,
+                                     GiftTypes.Recurring,
+                                     fixedGiftType,
+                                     problems);
+    }
+
+    private void CopyOfferingSuggestedAmounts(GivingMigrationOfferingRes offering,
+                                              IContent option,
+                                              IContentPublisher publisher,
+                                              string sourceAlias,
+                                              string targetAlias,
+                                              GiftType giftType,
+                                              GiftType fixedGiftType,
+                                              ICollection<string> problems) {
+        if (fixedGiftType == null || fixedGiftType == giftType) {
+            CopySuggestedAmounts(option,
+                                 publisher,
+                                 sourceAlias,
+                                 targetAlias,
+                                 offering.OfferingContentTypeAlias,
+                                 problems);
+        } else if (LegacyFixedGiftType.HasPriceHandles(option, sourceAlias)) {
+            problems.Add(offering.OfferingName + ": " + targetAlias + ": the legacy " + sourceAlias + " were dropped " +
+                         "because the gift type is fixed to " + fixedGiftType.Name);
+        }
     }
 
     private void CopyVerbatimState(IContent source, IContentPublisher publisher) {
@@ -530,10 +561,10 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         Set(publisher, target, JsonConvert.SerializeObject(giftTypes));
     }
 
-    private void CopyFixedGiftType(GivingMigrationOfferingRes offering,
-                                   IContent option,
-                                   IContentPublisher publisher,
-                                   ICollection<string> problems) {
+    private GiftType CopyFixedGiftType(GivingMigrationOfferingRes offering,
+                                       IContent option,
+                                       IContentPublisher publisher,
+                                       ICollection<string> problems) {
         var target = GivingMigrationConstants.Properties.FixedGiftType;
 
         var giftType = LegacyFixedGiftType.Resolve(_contentHelper,
@@ -547,6 +578,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         } else if (giftType != null) {
             Set(publisher, target, BuildDataListJson(giftType.Id));
         }
+
+        return giftType;
     }
 
     // Publishing maps the allocation for the outbound webhook, and the framework dereferences the donation item

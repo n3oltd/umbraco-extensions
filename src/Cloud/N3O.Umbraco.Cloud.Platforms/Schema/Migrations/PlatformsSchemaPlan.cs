@@ -18,7 +18,6 @@ public class PlatformsSchemaPlan : MigrationPlan {
     public static IReadOnlyList<string> RequiredContentTypes => [
         PlatformsConstants.Campaigns.CompositionAlias,
         PlatformsConstants.CrossSells.CompositionAlias,
-        PlatformsConstants.DonationFormState.CompositionAlias,
         PlatformsConstants.DonationFormState.SuggestedAmount,
         PlatformsConstants.Offerings.CompositionAlias
     ];
@@ -28,7 +27,6 @@ public class PlatformsSchemaPlan : MigrationPlan {
         DataTypeNames.FundraiserTag,
         DataTypeNames.GiftTypesMultiple,
         DataTypeNames.Percentage,
-        Shared.GiftType,
         Shared.Money,
         DataTypeNames.SuggestedAmountTitle
     ];

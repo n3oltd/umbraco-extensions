@@ -51,7 +51,6 @@ public class DonationFormStateContent : UmbracoContent<DonationFormStateContent>
     public FundDimension2Value Dimension2 => GetValue(x => x.Dimension2);
     public FundDimension3Value Dimension3 => GetValue(x => x.Dimension3);
     public FundDimension4Value Dimension4 => GetValue(x => x.Dimension4);
-    public GiftType FixedGiftType => GetValue(x => x.FixedGiftType);
     public GiftType SuggestedGiftType => GetValue(x => x.SuggestedGiftType);
     public string CustomFormState => GetValue(x => x.CustomFormState);
     public string NotesLabel => GetValue(x => x.NotesLabel);
