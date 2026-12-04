@@ -58,12 +58,36 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         }
         
         dest.FormState = ctx.Map<OfferingContent, DonationFormStateReq>(src);
+
+        if (!src.FormState.CustomFormState.HasValue()) {
+            dest.FormState.LockedParameters = GetLockedParameters(src);
+
+            SetRegularGivingWhenGiftTypeLocked(dest.FormState);
+        }
         
         dest.Options = new OfferingOptionsReq();
         dest.Options.AllowCrowdfunding = src.AllowCrowdfunding;
 
         if (src.Content().IsPublished()) {
             dest.Activate = true;
+        }
+    }
+
+    private List<DonationFormParameter> GetLockedParameters(OfferingContent src) {
+        var lockedParameters = src.FormState.Fund?.LockedParameters.OrEmpty().ToList();
+
+        if (!lockedParameters.HasAny()) {
+            return null;
+        }
+
+        return lockedParameters.Select(x => x.ToEnum<DonationFormParameter>().GetValueOrThrow()).ToList();
+    }
+
+    private void SetRegularGivingWhenGiftTypeLocked(DonationFormStateReq formState) {
+        if (formState.LockedParameters.OrEmpty().Contains(DonationFormParameter.GiftType) &&
+            formState.CartItem?.Type == CartItemType.NewGiving) {
+            formState.CartItem.NewGiving.Options = new ConnectGivingOptionsReq();
+            formState.CartItem.NewGiving.Options.Type = GivingType.Regular;
         }
     }
 }
