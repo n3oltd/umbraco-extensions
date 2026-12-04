@@ -97,6 +97,11 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         if (publishedOffering.FormState.CartItem.Type == CartItemType.NewGiving) {
             publishedOffering.FormState.CartItem.NewGiving = new PublishedNewGiving();
             publishedOffering.FormState.CartItem.NewGiving.Allocation = allocation;
+
+            if (publishedOffering.FormState.LockedParameters.OrEmpty().Contains(DonationFormParameter.GiftType)) {
+                publishedOffering.FormState.CartItem.NewGiving.Options = new ConnectGivingOptionsReq();
+                publishedOffering.FormState.CartItem.NewGiving.Options.Type = GivingType.Regular;
+            }
         } else {
             publishedOffering.FormState.CartItem.NewDonation = new PublishedNewDonation();
             publishedOffering.FormState.CartItem.NewDonation.Allocation = allocation;

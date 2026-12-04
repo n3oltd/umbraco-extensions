@@ -35,6 +35,8 @@ public partial class DonationFormStateReqMapping : IMapDefinition {
             dest.Options = GetDonationFormOptionsReq(ctx, src);
             dest.Extensions = null;
             dest.LockedParameters = GetLockedParameters(src);
+
+            SetRegularGivingWhenGiftTypeLocked(dest);
         }
     }
 }
