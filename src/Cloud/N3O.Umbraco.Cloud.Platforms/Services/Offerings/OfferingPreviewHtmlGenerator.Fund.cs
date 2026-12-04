@@ -68,8 +68,8 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         var recurringSuggestedAmounts = PublishedDonationFormSuggestedAmounts(content, AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts));
         
         var suggestedAmounts = new Dictionary<string, List<PublishedDonationFormSuggestedAmount>>();
-        suggestedAmounts.Add(PublishedGiftType.OneTime.ToEnumString(), oneTimeSuggestedAmounts.OrEmpty().ToList());
-        suggestedAmounts.Add(PublishedGiftType.Recurring.ToEnumString(), recurringSuggestedAmounts.OrEmpty().ToList());
+        suggestedAmounts.Add(PublishedGiftType.OneTime.ToEnumString(), oneTimeSuggestedAmounts.ToList());
+        suggestedAmounts.Add(PublishedGiftType.Recurring.ToEnumString(), recurringSuggestedAmounts.ToList());
         
         options.SuggestedAmounts = suggestedAmounts.ToDictionary(x => x.Key, x => (ICollection<PublishedDonationFormSuggestedAmount>) x.Value);
     }
@@ -141,7 +141,7 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
             
             return suggested;
         } else {
-            return null;
+            return [];
         }
     }
     
