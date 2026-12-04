@@ -1,17 +1,16 @@
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.ContentTypes;
-using N3O.Umbraco.DataTypes;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Infrastructure.Migrations;
+using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
 using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
-using Shared = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.SharedDataTypes;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -20,19 +19,16 @@ public class PlatformsContentTypesMigrationV7 : PlatformsContentTypesMigration {
     private static readonly string DonationItemAlias =
         AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem);
 
-    private static readonly string FixedGiftTypeAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.FixedGiftType);
+    private static readonly string LockedParametersAlias =
+        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedParameters);
 
     private readonly IContentTypeService _contentTypeService;
-    private readonly IDataTypeEditor _dataTypeEditor;
 
     public PlatformsContentTypesMigrationV7(IMigrationContext context,
                                             IContentTypeEditor contentTypeEditor,
-                                            IContentTypeService contentTypeService,
-                                            IDataTypeEditor dataTypeEditor)
+                                            IContentTypeService contentTypeService)
         : base(context, contentTypeEditor) {
         _contentTypeService = contentTypeService;
-        _dataTypeEditor = dataTypeEditor;
     }
 
     protected override void Migrate() {
@@ -40,25 +36,17 @@ public class PlatformsContentTypesMigrationV7 : PlatformsContentTypesMigration {
             return;
         }
 
-        if (_dataTypeEditor.Find(Shared.GiftType) == null) {
-            throw new DataTypeNotFoundException(Shared.GiftType,
-                                                PlatformsConstants.DonationFormState.Fund,
-                                                FixedGiftTypeAlias,
-                                                "Import it from the site's uSync DataTypes folder " +
-                                                "(GiftTypeDataList01.config), then restart the site");
-        }
-
-        AddFundDonationFormStateFixedGiftType();
+        AddFundDonationFormStateLockedParameters();
     }
 
-    private void AddFundDonationFormStateFixedGiftType() {
+    private void AddFundDonationFormStateLockedParameters() {
         var designer = ForExisting(PlatformsConstants.DonationFormState.Fund);
 
         designer.Group(Groups.General)
-                .ContentmentDataList(FixedGiftTypeAlias)
-                .Name(Names.FixedGiftType)
-                .DataType(Shared.GiftType)
-                .Description(Descriptions.FixedGiftType);
+                .ContentmentDataList(LockedParametersAlias)
+                .Name(Names.Locked)
+                .DataType(DataTypeNames.DonationFormParametersMultiple)
+                .Description(Descriptions.Locked);
 
         designer.Save();
 
@@ -69,13 +57,13 @@ public class PlatformsContentTypesMigrationV7 : PlatformsContentTypesMigration {
             return;
         }
 
-        var group = contentType.PropertyGroups.Single(x => x.PropertyTypes.Contains(FixedGiftTypeAlias));
+        var group = contentType.PropertyGroups.Single(x => x.PropertyTypes.Contains(LockedParametersAlias));
 
         foreach (var propertyType in group.PropertyTypes.Where(x => x.SortOrder > donationItem.SortOrder)) {
             propertyType.SortOrder++;
         }
 
-        group.PropertyTypes.Single(x => x.Alias == FixedGiftTypeAlias).SortOrder = donationItem.SortOrder + 1;
+        group.PropertyTypes.Single(x => x.Alias == LockedParametersAlias).SortOrder = donationItem.SortOrder + 1;
 
         Save(contentType);
     }

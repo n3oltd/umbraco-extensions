@@ -119,10 +119,10 @@ public partial class PlatformsContentTypeSeeder {
                .DataType(Shared.DonationItem)
                .Mandatory();
 
-        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.FixedGiftType))
-               .Name(Names.FixedGiftType)
-               .DataType(Shared.GiftType)
-               .Description(Descriptions.FixedGiftType);
+        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.LockedParameters))
+               .Name(Names.Locked)
+               .DataType(DataTypeNames.DonationFormParametersMultiple)
+               .Description(Descriptions.Locked);
 
         var suggestions = designer.Group(Groups.Suggestions);
 
