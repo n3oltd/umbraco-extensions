@@ -13,6 +13,7 @@ using System.Text.RegularExpressions;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using JToken = Newtonsoft.Json.Linq.JToken;
 using UmbracoPropertyEditors = Umbraco.Cms.Core.Constants.PropertyEditors;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 using UmbracoUdi = Umbraco.Cms.Core.Constants.UdiEntityType;

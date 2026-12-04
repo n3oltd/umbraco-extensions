@@ -53,7 +53,8 @@ public class QurbaniOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator 
         allocationIntent.Qurbani.New.Item = qurbaniItem.Id;
     }
 
-    protected override void PopulateAdditionalData(Dictionary<string, object> previewData,
+    protected override void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,
+                                                   Dictionary<string, object> previewData,
                                                    PublishedDonationForm publishedDonationForm) {
         var qurbaniItem = _lookups.FindById<QurbaniItem>(publishedDonationForm.FormState.CartItem.NewDonation.Allocation.Qurbani.New.Item);
 

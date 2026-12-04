@@ -1,4 +1,7 @@
 using N3O.Umbraco.Cloud.Platforms.Models;
+using N3O.Umbraco.Content;
+using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Lookups;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,15 +18,21 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
     private readonly IGivingMigrationStore _store;
     private readonly IContentService _contentService;
     private readonly IContentTypeService _contentTypeService;
+    private readonly IContentHelper _contentHelper;
+    private readonly ILookups _lookups;
 
     public GivingMigrationPlanner(ILegacyGivingTreeReader reader,
                                   IGivingMigrationStore store,
                                   IContentService contentService,
-                                  IContentTypeService contentTypeService) {
+                                  IContentTypeService contentTypeService,
+                                  IContentHelper contentHelper,
+                                  ILookups lookups) {
         _reader = reader;
         _store = store;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
+        _contentHelper = contentHelper;
+        _lookups = lookups;
     }
 
     public GivingMigrationPlanRes BuildPlan() {
@@ -78,7 +87,10 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
 
         var crossSells = BuildCrossSells(crossSellTypeAlias);
 
-        RecordDroppedProperties(forms, dataLoss);
+        var plannedOptions = GetPlannedOptions(forms, campaigns);
+
+        RecordDroppedProperties(plannedOptions, dataLoss);
+        RecordGiftTypeLocks(plannedOptions, blockers, dataLoss);
 
         var res = new GivingMigrationPlanRes();
         res.Summary = BuildSummary(forms, campaigns, crossSells, blockers);
@@ -191,17 +203,55 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         return crossSells;
     }
 
+    private IReadOnlyList<IContent> GetPlannedOptions(IReadOnlyList<LegacyForm> forms,
+                                                      IReadOnlyList<GivingMigrationCampaignRes> campaigns) {
+        var migratedOptionIds = _store.GetLedger()
+                                      .Where(x => x.Kind == GivingMigrationConstants.LedgerKinds.Offering)
+                                      .Select(x => x.LegacyId)
+                                      .ToHashSet();
+
+        var plannedOptionIds = campaigns.SelectMany(x => GetPlannedOfferings(x, migratedOptionIds))
+                                        .Select(x => x.LegacyOptionId)
+                                        .ToHashSet();
+
+        return forms.SelectMany(x => x.Options).Where(x => plannedOptionIds.Contains(x.Key)).ToList();
+    }
+
+    private IEnumerable<GivingMigrationOfferingRes> GetPlannedOfferings(GivingMigrationCampaignRes campaign,
+                                                                       IReadOnlyCollection<Guid> migratedOptionIds) {
+        if (campaign.Status == GivingMigrationConstants.EntryStatuses.Planned) {
+            return campaign.Offerings;
+        }
+
+        if (campaign.Status != GivingMigrationConstants.EntryStatuses.AlreadyMigrated ||
+            campaign.TargetCampaignId == null) {
+            return [];
+        }
+
+        var target = _contentService.GetById(campaign.TargetCampaignId.Value);
+
+        if (target == null) {
+            return [];
+        }
+
+        var existingNames = GivingMigrationContent.GetChildren(_contentService, target.Id)
+                                                  .Select(x => x.Name)
+                                                  .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return campaign.Offerings
+                       .Where(x => !migratedOptionIds.Contains(x.LegacyOptionId))
+                       .Where(x => !existingNames.Contains(x.OfferingName));
+    }
+
     // These legacy properties have no platforms equivalent and are deliberately not carried over, so only an option
     // that actually sets one loses anything.
-    private static void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms,
+    private static void RecordDroppedProperties(IReadOnlyList<IContent> options,
                                                 List<GivingMigrationIssueRes> dataLoss) {
         var dropped = new[] {
-            GivingMigrationConstants.Properties.HideDonation,
-            GivingMigrationConstants.Properties.HideQuantity,
-            GivingMigrationConstants.Properties.HideRegularGiving
+            GivingMigrationConstants.Properties.HideQuantity
         };
 
-        var affected = forms.SelectMany(x => x.Options).Count(x => dropped.Any(a => x.GetValue<bool>(a)));
+        var affected = options.Count(x => dropped.Any(a => x.GetValue<bool>(a)));
 
         if (affected == 0) {
             return;
@@ -209,8 +259,64 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
 
         dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
                            GivingMigrationConstants.Severities.DataLoss,
-                           detail: string.Join(", ", dropped) + " have no platforms equivalent and will not be " +
-                                   "migrated for " + affected + " options that set one"));
+                           detail: "Not migrated for " + affected + " options because platforms has no equivalent: " +
+                                   string.Join(", ", dropped)));
+    }
+
+    private void RecordGiftTypeLocks(IReadOnlyList<IContent> options,
+                                     List<GivingMigrationIssueRes> blockers,
+                                     List<GivingMigrationIssueRes> dataLoss) {
+        var fundOffering = _contentTypeService.Get(PlatformsConstants.Offerings.Fund);
+
+        if (fundOffering == null) {
+            return;
+        }
+
+        var targetAlias = GivingMigrationConstants.Properties.LockedParameters;
+        var hasTarget = HasProperty(fundOffering, targetAlias) &&
+                        HasProperty(fundOffering, GivingMigrationConstants.Properties.SuggestedGiftType);
+
+        if (!hasTarget) {
+            var affected = options.Count(IsLockable);
+
+            if (affected > 0) {
+                blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
+                                   GivingMigrationConstants.Severities.Blocker,
+                                   propertyAlias: targetAlias,
+                                   detail: "The " + PlatformsSchemaConstants.Names.Locked + " property is " +
+                                           "missing from the fund donation form state, so the hide settings on " +
+                                           affected + " fund options would be lost. Restore it by restarting the " +
+                                           "site so the platforms schema migrations add it, or, if a Settings " +
+                                           "import removed it, by re-exporting and re-importing the site's uSync " +
+                                           "ContentTypes"));
+
+                return;
+            }
+        }
+
+        foreach (var option in options) {
+            LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+
+            if (problem != null) {
+                dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
+                                   GivingMigrationConstants.Severities.DataLoss,
+                                   option.Key,
+                                   option.Name,
+                                   _reader.BuildPath(option),
+                                   LegacyGiftTypeLock.GetHideAliases(option),
+                                   problem));
+            }
+        }
+    }
+
+    private static bool HasProperty(IContentType contentType, string alias) {
+        return contentType.CompositionPropertyTypes.Any(x => x.Alias.EqualsInvariant(alias));
+    }
+
+    private bool IsLockable(IContent option) {
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, true, out var problem);
+
+        return giftType != null && problem == null;
     }
 
     private void FlagNameCollisions(IReadOnlyList<GivingMigrationCampaignRes> campaigns,

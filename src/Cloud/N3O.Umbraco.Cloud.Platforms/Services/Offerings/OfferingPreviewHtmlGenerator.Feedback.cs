@@ -61,7 +61,9 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
         allocationIntent.Feedback.New.Scheme = feedbackScheme.Id;
     }
 
-    protected override void PopulateAdditionalData(Dictionary<string, object> previewData, PublishedDonationForm publishedDonationForm) {
+    protected override void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,
+                                                   Dictionary<string, object> previewData,
+                                                   PublishedDonationForm publishedDonationForm) {
         var feedbackScheme = _lookups.FindById<FeedbackScheme>(publishedDonationForm.FormState.CartItem.NewDonation.Allocation.Feedback.New.Scheme);
         
         var fundDimensionOptions = new PublishedFundDimensionOptions();

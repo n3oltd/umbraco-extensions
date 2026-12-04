@@ -8,6 +8,7 @@ using N3O.Umbraco.Lookups;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -48,6 +49,17 @@ public abstract class PreviewHtmlGenerator : IPreviewHtmlGenerator {
         }
 
         return default;
+    }
+
+    protected IReadOnlyList<T> GetDataListValues<T>(IReadOnlyDictionary<string, object> content, string alias)
+        where T : ILookup {
+        var strValue = content.ContainsKey(alias) ? content[alias]?.ToString() : null;
+
+        if (!strValue.HasValue()) {
+            return [];
+        }
+
+        return JArray.Parse(strValue).Select(x => _lookups.FindById<T>(x.ToString())).ExceptNull().ToList();
     }
 
     protected abstract string ContentTypeAlias { get; }
