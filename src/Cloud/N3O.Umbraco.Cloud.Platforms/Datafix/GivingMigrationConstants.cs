@@ -99,7 +99,6 @@ public static class GivingMigrationConstants {
         public const string DonationItem = "donationItem";
         public const string DonationPriceHandles = "donationPriceHandles";
         public const string FixedAmount = "fixedAmount";
-        public const string FixedGiftType = "fixedGiftType";
         public const string GivingType = "givingType";
         public const string HeroImage = "heroImage";
         public const string HideDonation = "hideDonation";
@@ -107,6 +106,7 @@ public static class GivingMigrationConstants {
         public const string HideRegularGiving = "hideRegularGiving";
         public const string Icon = "icon";
         public const string Image = "image";
+        public const string LockedParameters = "lockedParameters";
         public const string OneTimeSuggestedAmounts = "oneTimeSuggestedAmounts";
         public const string PriceHandles = "priceHandles";
         public const string RecurringSuggestedAmounts = "recurringSuggestedAmounts";

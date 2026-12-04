@@ -1,4 +1,3 @@
-using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -91,7 +90,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         var plannedOptions = GetPlannedOptions(forms, campaigns);
 
         RecordDroppedProperties(plannedOptions, dataLoss);
-        RecordFixedGiftTypes(plannedOptions, blockers, dataLoss);
+        RecordGiftTypeLocks(plannedOptions, blockers, dataLoss);
 
         var res = new GivingMigrationPlanRes();
         res.Summary = BuildSummary(forms, campaigns, crossSells, blockers);
@@ -264,40 +263,38 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                    string.Join(", ", dropped)));
     }
 
-    private void RecordFixedGiftTypes(IReadOnlyList<IContent> options,
-                                      List<GivingMigrationIssueRes> blockers,
-                                      List<GivingMigrationIssueRes> dataLoss) {
+    private void RecordGiftTypeLocks(IReadOnlyList<IContent> options,
+                                     List<GivingMigrationIssueRes> blockers,
+                                     List<GivingMigrationIssueRes> dataLoss) {
         var fundOffering = _contentTypeService.Get(PlatformsConstants.Offerings.Fund);
 
         if (fundOffering == null) {
             return;
         }
 
-        var targetAlias = GivingMigrationConstants.Properties.FixedGiftType;
+        var targetAlias = GivingMigrationConstants.Properties.LockedParameters;
         var hasTarget = fundOffering.CompositionPropertyTypes.Any(x => x.Alias.EqualsInvariant(targetAlias));
 
         if (!hasTarget) {
-            var affected = options.Count(IsFixable);
+            var affected = options.Count(IsLockable);
 
             if (affected > 0) {
                 blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
                                    GivingMigrationConstants.Severities.Blocker,
                                    propertyAlias: targetAlias,
-                                   detail: "The " + PlatformsSchemaConstants.Names.FixedGiftType + " property is " +
+                                   detail: "The " + PlatformsSchemaConstants.Names.Locked + " property is " +
                                            "missing from the fund donation form state, so the hide settings on " +
-                                           affected + " fund options would be lost. Restore it by importing the " +
-                                           PlatformsSchemaConstants.SharedDataTypes.GiftType + " data type and " +
-                                           "restarting the site, or, if a Settings import removed it, by " +
-                                           "re-exporting and re-importing the site's uSync ContentTypes"));
+                                           affected + " fund options would be lost. Restore it by restarting the " +
+                                           "site so the platforms schema migrations add it, or, if a Settings " +
+                                           "import removed it, by re-exporting and re-importing the site's uSync " +
+                                           "ContentTypes"));
 
                 return;
             }
         }
 
-        var carried = 0;
-
         foreach (var option in options) {
-            var giftType = LegacyFixedGiftType.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+            LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
 
             if (problem != null) {
                 dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
@@ -305,48 +302,16 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                    option.Key,
                                    option.Name,
                                    _reader.BuildPath(option),
-                                   LegacyFixedGiftType.GetHideAliases(option),
+                                   LegacyGiftTypeLock.GetHideAliases(option),
                                    problem));
-            } else if (giftType != null) {
-                carried++;
-
-                RecordDroppedPriceHandles(option, giftType, dataLoss);
             }
         }
-
-        if (carried > 0) {
-            dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
-                               GivingMigrationConstants.Severities.DataLoss,
-                               detail: GivingMigrationConstants.Properties.HideDonation + " and " +
-                                       GivingMigrationConstants.Properties.HideRegularGiving + " are stored as " +
-                                       GivingMigrationConstants.Properties.FixedGiftType + " on " + carried +
-                                       " options, but the donation form is not sent a fixed gift type, so donors " +
-                                       "can still choose the hidden one"));
-        }
     }
 
-    private bool IsFixable(IContent option) {
-        var giftType = LegacyFixedGiftType.Resolve(_contentHelper, _lookups, option, true, out var problem);
+    private bool IsLockable(IContent option) {
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, true, out var problem);
 
         return giftType != null && problem == null;
-    }
-
-    private void RecordDroppedPriceHandles(IContent option, GiftType giftType, List<GivingMigrationIssueRes> dataLoss) {
-        var alias = giftType == GiftTypes.OneTime
-                        ? GivingMigrationConstants.Properties.RegularGivingPriceHandles
-                        : GivingMigrationConstants.Properties.DonationPriceHandles;
-
-        if (!LegacyFixedGiftType.HasPriceHandles(option, alias)) {
-            return;
-        }
-
-        dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
-                           GivingMigrationConstants.Severities.DataLoss,
-                           option.Key,
-                           option.Name,
-                           _reader.BuildPath(option),
-                           alias,
-                           "The legacy " + alias + " are dropped because the gift type is fixed to " + giftType.Name));
     }
 
     private void FlagNameCollisions(IReadOnlyList<GivingMigrationCampaignRes> campaigns,

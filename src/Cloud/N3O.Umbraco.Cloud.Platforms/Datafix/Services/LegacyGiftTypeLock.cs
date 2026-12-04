@@ -3,15 +3,13 @@ using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Lookups;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
-public static class LegacyFixedGiftType {
+public static class LegacyGiftTypeLock {
     public static string GetHideAliases(IContent option) {
         var aliases = new[] {
             GivingMigrationConstants.Properties.HideDonation,
@@ -21,20 +19,6 @@ public static class LegacyFixedGiftType {
         var set = aliases.Where(x => option.GetValue<bool>(x)).ToList();
 
         return set.Count == 0 ? null : string.Join(", ", set);
-    }
-
-    public static bool HasPriceHandles(IContent option, string alias) {
-        var json = option.GetValue<string>(alias);
-
-        if (!json.HasValue()) {
-            return false;
-        }
-
-        try {
-            return JArray.Parse(json).Count > 0;
-        } catch (JsonException) {
-            return true;
-        }
     }
 
     public static GiftType Resolve(IContentHelper contentHelper,
@@ -53,8 +37,8 @@ public static class LegacyFixedGiftType {
 
         if (hideDonation && hideRegularGiving) {
             problem = GivingMigrationConstants.Properties.HideDonation + " and " +
-                      GivingMigrationConstants.Properties.HideRegularGiving + " are both set, so no gift type " +
-                      "can be fixed";
+                      GivingMigrationConstants.Properties.HideRegularGiving + " are both set, so the gift type " +
+                      "cannot be locked";
 
             return null;
         }
@@ -64,14 +48,14 @@ public static class LegacyFixedGiftType {
                               : GivingMigrationConstants.Properties.HideDonation;
 
         if (!option.ContentType.Alias.EqualsInvariant(GivingMigrationConstants.Legacy.FundDonationOptionAlias)) {
-            problem = hiddenAlias + " is set, but only a fund offering can fix its gift type";
+            problem = hiddenAlias + " is set, but only a fund offering can lock its gift type";
 
             return null;
         }
 
         if (!hasTarget) {
             problem = hiddenAlias + " is set, but the fund offering type has no " +
-                      GivingMigrationConstants.Properties.FixedGiftType + " property to carry it";
+                      GivingMigrationConstants.Properties.LockedParameters + " property to carry it";
 
             return null;
         }
@@ -97,7 +81,7 @@ public static class LegacyFixedGiftType {
 
         if (!donationItem.AllowedGivingTypes.OrEmpty().Contains(givingType)) {
             problem = hiddenAlias + " is set, but " + donationItem.Name + " does not allow " + givingType.Name +
-                      " so the gift type cannot be fixed to " + giftType.Name;
+                      " so the gift type cannot be locked to " + giftType.Name;
 
             return null;
         }
