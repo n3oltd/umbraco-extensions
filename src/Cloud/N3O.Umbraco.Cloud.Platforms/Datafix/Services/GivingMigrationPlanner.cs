@@ -273,7 +273,8 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         }
 
         var targetAlias = GivingMigrationConstants.Properties.LockedParameters;
-        var hasTarget = fundOffering.CompositionPropertyTypes.Any(x => x.Alias.EqualsInvariant(targetAlias));
+        var hasTarget = HasProperty(fundOffering, targetAlias) &&
+                        HasProperty(fundOffering, GivingMigrationConstants.Properties.SuggestedGiftType);
 
         if (!hasTarget) {
             var affected = options.Count(IsLockable);
@@ -306,6 +307,10 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                    problem));
             }
         }
+    }
+
+    private static bool HasProperty(IContentType contentType, string alias) {
+        return contentType.CompositionPropertyTypes.Any(x => x.Alias.EqualsInvariant(alias));
     }
 
     private bool IsLockable(IContent option) {

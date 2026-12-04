@@ -53,13 +53,6 @@ public static class LegacyGiftTypeLock {
             return null;
         }
 
-        if (!hasTarget) {
-            problem = hiddenAlias + " is set, but the fund offering type has no " +
-                      GivingMigrationConstants.Properties.LockedParameters + " property to carry it";
-
-            return null;
-        }
-
         var giftType = hideRegularGiving ? GiftTypes.OneTime : GiftTypes.Recurring;
         var givingType = hideRegularGiving ? GivingTypes.Donation : GivingTypes.RegularGiving;
 
@@ -82,6 +75,13 @@ public static class LegacyGiftTypeLock {
         if (!donationItem.AllowedGivingTypes.OrEmpty().Contains(givingType)) {
             problem = hiddenAlias + " is set, but " + donationItem.Name + " does not allow " + givingType.Name +
                       " so the gift type cannot be locked to " + giftType.Name;
+
+            return null;
+        }
+
+        if (!hasTarget) {
+            problem = hiddenAlias + " is set, but the fund offering type has no " +
+                      GivingMigrationConstants.Properties.LockedParameters + " property to carry it";
 
             return null;
         }

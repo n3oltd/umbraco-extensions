@@ -466,7 +466,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
 
         if (lockedGiftType == null) {
             CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
-        } else if (publisher.HasProperty(GivingMigrationConstants.Properties.SuggestedGiftType)) {
+        } else {
             Set(publisher, GivingMigrationConstants.Properties.SuggestedGiftType, BuildDataListJson(lockedGiftType.Id));
         }
 
@@ -541,12 +541,10 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                                       IContentPublisher publisher,
                                       ICollection<string> problems) {
         var target = GivingMigrationConstants.Properties.LockedParameters;
+        var hasTarget = publisher.HasProperty(target) &&
+                        publisher.HasProperty(GivingMigrationConstants.Properties.SuggestedGiftType);
 
-        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper,
-                                                  _lookups,
-                                                  option,
-                                                  publisher.HasProperty(target),
-                                                  out var problem);
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
 
         if (problem != null) {
             problems.Add(offering.OfferingName + ": " + problem);
