@@ -31,9 +31,7 @@ public partial class DonationFormStateReqMapping {
         var allocationIntent = await src.FormState.ToAllocationIntentReqAsync(_cdnClient, currency, amount);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        var fixedGiftType = src is OfferingContent ? src.FormState.Fund?.FixedGiftType : null;
-
-        SetCartItemAllocation(cartItem, allocationIntent, fixedGiftType ?? src.FormState.SuggestedGiftType);
+        SetCartItemAllocation(cartItem, allocationIntent, src.FormState.SuggestedGiftType);
 
         if (tags.HasAny()) {
             cartItem.Tags = tags.ToTagCollectionReq();
@@ -44,8 +42,8 @@ public partial class DonationFormStateReqMapping {
 
     private void SetCartItemAllocation(CartItemReq cartItem,
                                        AllocationIntentReq allocation,
-                                       OurGiftType giftType) {
-        if (giftType == GiftTypes.Recurring) {
+                                       OurGiftType suggestedGiftType) {
+        if (suggestedGiftType == GiftTypes.Recurring) {
             cartItem.Type = CartItemType.NewGiving;
             cartItem.NewGiving = new NewGivingReq();
             cartItem.NewGiving.Allocation = allocation;

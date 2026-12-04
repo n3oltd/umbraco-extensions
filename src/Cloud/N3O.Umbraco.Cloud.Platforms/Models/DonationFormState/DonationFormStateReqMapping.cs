@@ -33,6 +33,7 @@ public partial class DonationFormStateReqMapping : IMapDefinition {
             dest.CartItem = GetCartItemReqAsync(src, null).GetAwaiter().GetResult();
             dest.Options = GetDonationFormOptionsReq(ctx, src);
             dest.Extensions = null;
+            dest.LockedParameters = GetLockedParameters(src);
         }
     }
 }
