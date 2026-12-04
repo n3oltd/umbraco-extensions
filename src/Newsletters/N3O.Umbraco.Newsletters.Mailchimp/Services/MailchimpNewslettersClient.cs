@@ -1,31 +1,33 @@
-using MailChimp.Net.Interfaces;
-using MailChimp.Net.Models;
 using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Localization;
+using N3O.Umbraco.Newsletters.Mailchimp.Clients;
 using N3O.Umbraco.Newsletters.Mailchimp.Extensions;
 using N3O.Umbraco.Newsletters.Models;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace N3O.Umbraco.Newsletters.Mailchimp;
 
 public class MailchimpNewslettersClient : INewslettersClient {
+    private const string Subscribed = "subscribed";
+
     private readonly ILogger _logger;
     private readonly ITextFormatter _textFormatter;
-    private readonly IMailChimpManager _manager;
+    private readonly IMailchimpApiClient _apiClient;
     private readonly string _audienceId;
 
     public MailchimpNewslettersClient(ILogger<MailchimpNewslettersClient> logger,
                                       ITextFormatter textFormatter,
-                                      IMailChimpManager manager,
+                                      IMailchimpApiClient apiClient,
                                       string audienceId) {
         _logger = logger;
         _textFormatter = textFormatter;
-        _manager = manager;
+        _apiClient = apiClient;
         _audienceId = audienceId;
     }
 
@@ -41,36 +43,41 @@ public class MailchimpNewslettersClient : INewslettersClient {
                 mergeValues["LNAME"] = contact.LastName;
             }
 
+            var subscriberHash = GetSubscriberHash(contact.Email);
             var member = CreateMember(contact.Email, mergeValues);
 
-            await _manager.Members.AddOrUpdateAsync(_audienceId, member);
+            await _apiClient.AddOrUpdateMemberAsync(_audienceId, subscriberHash, member, cancellationToken);
 
             return SubscribeResult.ForSuccess();
         } catch (Exception ex) {
+            var errorDetails = ex.GetErrorDetails();
+
             if (ex.IsInvalidApiKey()) {
                 _logger.LogError(ex, "Mailchimp API key is invalid");
             } else if (ex.IsNotFound()) {
                 _logger.LogError(ex, "Mailchimp audience not found");
             } else {
-                _logger.LogError(ex, "Error subscribing {Email}", contact.Email);
+                _logger.LogError(ex, "Error subscribing {Email}: {ErrorDetails}", contact.Email, errorDetails);
             }
-        
-            return SubscribeResult.ForFailure(_textFormatter.Format<Strings>(s => s.GeneralError),
-                                              ex.ToString());
+
+            return SubscribeResult.ForFailure(_textFormatter.Format<Strings>(s => s.GeneralError), errorDetails);
         }
     }
 
-    private Member CreateMember(string email, IReadOnlyDictionary<string, string> mergeValues) {
-        var member = new Member();
+    private ApiMemberReq CreateMember(string email, Dictionary<string, string> mergeValues) {
+        var member = new ApiMemberReq();
         member.EmailAddress = email;
-        member.Status = Status.Subscribed;
-        member.StatusIfNew = Status.Subscribed;
-
-        if (mergeValues.HasAny()) {
-            member.MergeFields = mergeValues.ToDictionary(x => x.Key, x => (object) x.Value);
-        }
+        member.Status = Subscribed;
+        member.StatusIfNew = Subscribed;
+        member.MergeFields = mergeValues;
 
         return member;
+    }
+
+    private string GetSubscriberHash(string email) {
+        var hash = MD5.HashData(Encoding.UTF8.GetBytes(email.ToLowerInvariant()));
+
+        return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
     public class Strings : CodeStrings {
