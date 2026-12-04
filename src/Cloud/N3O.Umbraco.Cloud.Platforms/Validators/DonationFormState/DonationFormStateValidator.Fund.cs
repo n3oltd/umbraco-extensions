@@ -6,14 +6,14 @@ using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public class FundDonationFormStateValidator : DonationFormStateValidator<FundDonationFormStateContent> {
+    private static readonly string AllowCrowdfundingAlias = AliasHelper<OfferingContent>.PropertyAlias(x => x.AllowCrowdfunding);
     private static readonly string CustomFormStateAlias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.CustomFormState);
-    private static readonly string FixedGiftTypeAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.FixedGiftType);
+    private static readonly string LockedParametersAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedParameters);
     private static readonly string OneTimeSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.OneTimeSuggestedAmounts);
     private static readonly string RecurringSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts);
     private static readonly string SuggestedGiftTypeAlias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.SuggestedGiftType);
@@ -35,7 +35,7 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
             ValidateSuggestedAmount(content, donationItem, GivingTypes.RegularGiving, RecurringSuggestedAmountsAlias);
         }
 
-        ValidateFixedGiftType(content, donationItem);
+        ValidateLockedParameters(content, donationItem);
     }
 
     protected override IFundDimensionOptions GetFundDimensionOptions(ContentProperties content) {
@@ -47,22 +47,28 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
     }
 
-    private ElementsProperty GetSuggestedAmountsProperty(ContentProperties content, string propertyAlias) {
-        return content.ElementsProperties.SingleOrDefault(x => x.Alias.EqualsInvariant(propertyAlias));
+    private void ValidateGiftTypeLock(ContentProperties content, DonationItem donationItem) {
+        var suggestedGiftTypeProperty = content.GetPropertyByAlias(SuggestedGiftTypeAlias);
+        var giftType = suggestedGiftTypeProperty.IfNotNull(x => ContentHelper.GetDataListValue<GiftType>(x)) ??
+                       GiftTypes.OneTime;
+
+        if (donationItem != null &&
+            !donationItem.AllowedGivingTypes.OrEmpty().Select(x => x.ToGiftType()).Contains(giftType)) {
+            ErrorResult(suggestedGiftTypeProperty,
+                        $"must be a gift type {donationItem.Name} allows when the gift type is locked");
+        }
+
+        if (giftType == GiftTypes.Recurring && content.GetPropertyValueByAlias<int?>(AllowCrowdfundingAlias) == 1) {
+            ErrorResult(content.GetPropertyByAlias(AllowCrowdfundingAlias),
+                        "cannot be allowed when the gift type is locked to Recurring");
+        }
     }
 
-    private IReadOnlyList<DonationFormStateSuggestedAmountElement> GetSuggestedAmounts(ElementsProperty property) {
-        return property.IfNotNull(x => ContentHelper.GetNestedContents(x))
-                       .OrEmpty()
-                       .As<DonationFormStateSuggestedAmountElement>()
-                       .ToList();
-    }
+    private void ValidateLockedParameters(ContentProperties content, DonationItem donationItem) {
+        var property = content.GetPropertyByAlias(LockedParametersAlias);
+        var lockedParameters = property.IfNotNull(x => ContentHelper.GetDataListValues<DonationFormParameter>(x));
 
-    private void ValidateFixedGiftType(ContentProperties content, DonationItem donationItem) {
-        var property = content.GetPropertyByAlias(FixedGiftTypeAlias);
-        var fixedGiftType = property.IfNotNull(x => ContentHelper.GetDataListValue<GiftType>(x));
-
-        if (fixedGiftType == null) {
+        if (!lockedParameters.HasAny()) {
             return;
         }
 
@@ -76,25 +82,8 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
             ErrorResult(property, "cannot be set together with a custom form state");
         }
 
-        if (donationItem != null &&
-            !donationItem.AllowedGivingTypes.OrEmpty().Select(x => x.ToGiftType()).Contains(fixedGiftType)) {
-            ErrorResult(property, $"{fixedGiftType.Name} is not a gift type {donationItem.Name} allows");
-        }
-
-        var suggestedGiftTypeProperty = content.GetPropertyByAlias(SuggestedGiftTypeAlias);
-        var suggestedGiftType = suggestedGiftTypeProperty.IfNotNull(x => ContentHelper.GetDataListValue<GiftType>(x));
-
-        if (suggestedGiftType != null && suggestedGiftType != fixedGiftType) {
-            ErrorResult(suggestedGiftTypeProperty, $"must be {fixedGiftType.Name}, the fixed gift type");
-        }
-
-        var excludedAlias = fixedGiftType == GiftTypes.OneTime
-                                ? RecurringSuggestedAmountsAlias
-                                : OneTimeSuggestedAmountsAlias;
-        var excludedProperty = GetSuggestedAmountsProperty(content, excludedAlias);
-
-        if (GetSuggestedAmounts(excludedProperty).HasAny()) {
-            ErrorResult(excludedProperty, $"are not permitted because the gift type is fixed to {fixedGiftType.Name}");
+        if (lockedParameters.Contains(DonationFormParameters.GiftType)) {
+            ValidateGiftTypeLock(content, donationItem);
         }
     }
 
@@ -102,8 +91,11 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                                          DonationItem donationItem,
                                          GivingType givingType,
                                          string propertyAlias) {
-        var property = GetSuggestedAmountsProperty(content, propertyAlias);
-        var suggestedAmounts = GetSuggestedAmounts(property);
+        var property = content.ElementsProperties.SingleOrDefault(x => x.Alias.EqualsInvariant(propertyAlias));
+        var suggestedAmounts = property.IfNotNull(x => ContentHelper.GetNestedContents(x))
+                                       .OrEmpty()
+                                       .As<DonationFormStateSuggestedAmountElement>()
+                                       .ToList();
 
         if (suggestedAmounts.HasAny()) {
             if (donationItem.Pricing?.Price?.Locked == true) {
