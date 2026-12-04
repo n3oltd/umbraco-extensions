@@ -8,6 +8,8 @@ using Umbraco.Cms.Core.Mapping;
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public partial class DonationFormStateReqMapping : IMapDefinition {
+    public const string WithoutLockedParametersContext = nameof(WithoutLockedParametersContext);
+
     private readonly ILookups _lookups;
     private readonly ICdnClient _cdnClient;
 
@@ -33,7 +35,7 @@ public partial class DonationFormStateReqMapping : IMapDefinition {
             dest.CartItem = GetCartItemReqAsync(src, null).GetAwaiter().GetResult();
             dest.Options = GetDonationFormOptionsReq(ctx, src);
             dest.Extensions = null;
-            dest.LockedParameters = GetLockedParameters(src);
+            dest.LockedParameters = GetLockedParameters(ctx, src);
 
             SetRegularGivingWhenGiftTypeLocked(dest);
         }

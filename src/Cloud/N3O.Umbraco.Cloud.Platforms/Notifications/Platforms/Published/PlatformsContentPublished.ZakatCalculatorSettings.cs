@@ -4,6 +4,7 @@ using N3O.Umbraco.Blocks;
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Scheduler;
@@ -48,7 +49,9 @@ public class ZakatCalculatorSettingsPublished : CloudContentPublished {
         settingsReq.Calculator.DefaultNisabType = settingsContent.DefaultNisabType.ToEnum<Clients.NisabType>();
         settingsReq.Calculator.DefaultContent = await GetDefaultContentAsync(settingsContent);
         settingsReq.Calculator.EmailCompositionId = settingsContent.EmailCompositionId;
-        settingsReq.Calculator.DonationFormState = _mapper.Map<OfferingContent, DonationFormStateReq>(settingsContent.Offering);
+        settingsReq.Calculator.DonationFormState = _mapper.Map<OfferingContent, DonationFormStateReq>(settingsContent.Offering, ctx => {
+            ctx.Items[DonationFormStateReqMapping.WithoutLockedParametersContext] = true;
+        });
         settingsReq.Calculator.DonationFormState.Options = new DonationFormOptionsReq();
         settingsReq.Calculator.DonationFormState.Options.SuggestedFilters = new DonationFormSuggestedFiltersReq();
         settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions = new FundDimensionsFilterReq();

@@ -3,11 +3,16 @@ using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Extensions;
 using System.Collections.Generic;
 using System.Linq;
+using Umbraco.Cms.Core.Mapping;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public partial class DonationFormStateReqMapping {
-    private List<DonationFormParameter> GetLockedParameters(IHoldDonationFormStateContent src) {
+    private List<DonationFormParameter> GetLockedParameters(MapperContext ctx, IHoldDonationFormStateContent src) {
+        if (ctx.Items.ContainsKey(WithoutLockedParametersContext)) {
+            return null;
+        }
+
         var lockedParameters = src.FormState.Fund?.LockedParameters.OrEmpty().ToList();
 
         if (!lockedParameters.HasAny()) {
