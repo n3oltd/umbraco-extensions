@@ -92,6 +92,7 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormState.CartItem.Value = new MoneyRes();
         publishedOffering.FormState.CartItem.Value.Currency = currency;
         publishedOffering.FormState.CartItem.Value.Amount = 0d;
+        publishedOffering.FormState.LockedParameters = GetLockedParameters(content);
 
         if (publishedOffering.FormState.CartItem.Type == CartItemType.NewGiving) {
             publishedOffering.FormState.CartItem.NewGiving = new PublishedNewGiving();
@@ -154,6 +155,10 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
 
     protected virtual CartItemType GetCartItemType(IReadOnlyDictionary<string, object> content) {
         return CartItemType.NewDonation;
+    }
+
+    protected virtual List<DonationFormParameter> GetLockedParameters(IReadOnlyDictionary<string, object> content) {
+        return null;
     }
 
     protected virtual void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,

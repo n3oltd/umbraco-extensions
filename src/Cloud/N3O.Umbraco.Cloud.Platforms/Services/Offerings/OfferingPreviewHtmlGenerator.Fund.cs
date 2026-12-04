@@ -16,6 +16,7 @@ using System.Linq;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
 using OurAllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
+using OurDonationFormParameter = N3O.Umbraco.Cloud.Platforms.Lookups.DonationFormParameter;
 using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 using OurGiftTypes = N3O.Umbraco.Cloud.Platforms.Lookups.GiftTypes;
 using PublishedDonationItem = N3O.Umbraco.Cloud.Platforms.Clients.PublishedDonationItem;
@@ -74,16 +75,26 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
     }
 
     protected override CartItemType GetCartItemType(IReadOnlyDictionary<string, object> content) {
-        var giftType = GetFixedGiftType(content) ?? GetSuggestedGiftType(content);
+        var giftType = GetSuggestedGiftType(content);
 
         return giftType == OurGiftTypes.Recurring ? CartItemType.NewGiving : CartItemType.NewDonation;
+    }
+
+    protected override List<DonationFormParameter> GetLockedParameters(IReadOnlyDictionary<string, object> content) {
+        var alias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedParameters);
+        var lockedParameters = GetDataListValues<OurDonationFormParameter>(content, alias);
+
+        if (!lockedParameters.HasAny()) {
+            return null;
+        }
+
+        return lockedParameters.Select(x => x.ToEnum<DonationFormParameter>().GetValueOrThrow()).ToList();
     }
 
     protected override void PopulateAdditionalData(IReadOnlyDictionary<string, object> content,
                                                    Dictionary<string, object> previewData,
                                                    PublishedDonationForm publishedDonationForm) {
         var donationItem = GetDonationItem(content);
-        var fixedGiftType = GetFixedGiftType(content);
         
         var fundDimensionOptions = new PublishedFundDimensionOptions();
         fundDimensionOptions.Dimension1 = donationItem.FundDimensionOptions.Dimension1?.Select(x => x.Name).ToList();
@@ -94,11 +105,8 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         var publishedDonationItem = new PublishedDonationItem();
         publishedDonationItem.Id = donationItem.Id;
         publishedDonationItem.Name = donationItem.Name;
-        publishedDonationItem.AllowOneTime = fixedGiftType != OurGiftTypes.Recurring &&
-                                             donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.Donation);
-        publishedDonationItem.AllowRecurring = fixedGiftType != OurGiftTypes.OneTime &&
-                                               donationItem.AllowedGivingTypes
-                                                           .HasAny(x => x == GivingTypes.RegularGiving);
+        publishedDonationItem.AllowOneTime = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.Donation);
+        publishedDonationItem.AllowRecurring = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.RegularGiving);
         publishedDonationItem.FundDimensionOptions = fundDimensionOptions;
         
         if (donationItem.HasPricing()) {
@@ -116,12 +124,6 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
     
     private DonationItem GetDonationItem(IReadOnlyDictionary<string, object> content) {
         return GetDataListValue<DonationItem>(content, AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem));
-    }
-
-    private OurGiftType GetFixedGiftType(IReadOnlyDictionary<string, object> content) {
-        var alias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.FixedGiftType);
-
-        return GetDataListValue<OurGiftType>(content, alias);
     }
 
     private OurGiftType GetSuggestedGiftType(IReadOnlyDictionary<string, object> content) {
