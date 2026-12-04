@@ -92,7 +92,10 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormState.CartItem.Value = new MoneyRes();
         publishedOffering.FormState.CartItem.Value.Currency = currency;
         publishedOffering.FormState.CartItem.Value.Amount = 0d;
-        publishedOffering.FormState.LockedParameters = GetLockedParameters(content);
+
+        if (!HasCustomFormState(content)) {
+            publishedOffering.FormState.LockedParameters = GetLockedParameters(content);
+        }
 
         if (publishedOffering.FormState.CartItem.Type == CartItemType.NewGiving) {
             publishedOffering.FormState.CartItem.NewGiving = new PublishedNewGiving();
@@ -135,6 +138,12 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedFundDimensions.Dimension4 = dimension4?.Name ?? (fundDimensionOptions.Dimension4.IsSingle() ? fundDimensionOptions.Dimension4.Single()?.Name : null);
 
         return publishedFundDimensions;
+    }
+
+    private bool HasCustomFormState(IReadOnlyDictionary<string, object> content) {
+        var alias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.CustomFormState);
+
+        return content.ContainsKey(alias) && content[alias]?.ToString().HasValue() == true;
     }
 
     private MediaWithCrops GetMediaWithCrops(IReadOnlyDictionary<string, object> content, string alias) {
