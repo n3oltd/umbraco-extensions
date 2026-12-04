@@ -16,4 +16,12 @@ public partial class DonationFormStateReqMapping {
 
         return lockedParameters.Select(x => x.ToEnum<DonationFormParameter>().GetValueOrThrow()).ToList();
     }
+
+    private void SetRegularGivingWhenGiftTypeLocked(DonationFormStateReq dest) {
+        if (dest.LockedParameters.OrEmpty().Contains(DonationFormParameter.GiftType) &&
+            dest.CartItem?.Type == CartItemType.NewGiving) {
+            dest.CartItem.NewGiving.Options = new ConnectGivingOptionsReq();
+            dest.CartItem.NewGiving.Options.Type = GivingType.Regular;
+        }
+    }
 }
