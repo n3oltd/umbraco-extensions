@@ -23,6 +23,7 @@ public class PlatformsSchemaPlan : MigrationPlan {
     ];
 
     public static IReadOnlyList<string> RequiredDataTypes => [
+        DataTypeNames.DonationFormParametersMultiple,
         DataTypeNames.ElementEmbedCodeLabel,
         DataTypeNames.FundraiserTag,
         DataTypeNames.GiftTypesMultiple,
