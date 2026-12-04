@@ -5,8 +5,10 @@ using N3O.Umbraco.Extensions;
 using System;
 using System.Linq.Expressions;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
+using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
+using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
 using Shared = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.SharedDataTypes;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -111,10 +113,16 @@ public partial class PlatformsContentTypeSeeder {
         designer.InFolder(Folders.Platforms, Folders.DonationForms);
         designer.WithDeterministicId();
 
-        designer.Group(Groups.General)
-                .ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
-                .DataType(Shared.DonationItem)
-                .Mandatory();
+        var general = designer.Group(Groups.General);
+
+        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
+               .DataType(Shared.DonationItem)
+               .Mandatory();
+
+        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.LockedParameters))
+               .Name(Names.Locked)
+               .DataType(DataTypeNames.DonationFormParametersMultiple)
+               .Description(Descriptions.Locked);
 
         var suggestions = designer.Group(Groups.Suggestions);
 

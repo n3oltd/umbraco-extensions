@@ -12,6 +12,9 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsContentTypesMigrationV6 = "2026.11.08";
         public const string MainPlatformsContentTypesMigrationV6 = "2026.11.10";
         public const string MainPlatformsDataTypesMigrationV5 = "2026.11.10.1";
+        public const string PlatformsContentTypesMigrationV7 = "2026.12.01.1";
+        public const string MainPlatformsContentTypesMigrationV7 = "2026.12.01";
+        public const string MainV7PlatformsDataTypesMigrationV5 = "2026.12.01.2";
     }
 
     public static class Folders {
@@ -31,6 +34,7 @@ public static class PlatformsSchemaConstants {
         public const string CampaignsMultiple = "Platforms Campaigns Data List (0, n)";
         public const string CampaignsSingle = "Platforms Campaigns Data List (0, 1)";
         public const string DonateButtonAction = "Platforms Donate Button Action Data List (0, 1)";
+        public const string DonationFormParametersMultiple = "Platforms Donation Form Parameters Data List (0, n)";
         public const string ECommerceStage = "Platforms Ecommerce Stage Data List (0, 1)";
         public const string ElementEmbedCodeLabel = "Platforms Element Embed Code Label";
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
@@ -93,12 +97,14 @@ public static class PlatformsSchemaConstants {
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
+        public const string Locked = "The values donors cannot change, taken from this form state. Fund offerings only";
     }
 
     public static class Names {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
         public const string Fundraiser = "Fundraiser";
+        public const string Locked = "Locked";
     }
 
     public static class Tabs {
