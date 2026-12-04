@@ -56,12 +56,18 @@ public class PlatformsContentTypesMigrationV7 : PlatformsContentTypesMigration {
         }
 
         var group = contentType.PropertyGroups.Single(x => x.PropertyTypes.Contains(LockedParametersAlias));
+        var lockedParameters = group.PropertyTypes.Single(x => x.Alias == LockedParametersAlias);
+
+        if (!group.PropertyTypes.Contains(DonationItemAlias) ||
+            lockedParameters.SortOrder == donationItem.SortOrder + 1) {
+            return;
+        }
 
         foreach (var propertyType in group.PropertyTypes.Where(x => x.SortOrder > donationItem.SortOrder)) {
             propertyType.SortOrder++;
         }
 
-        group.PropertyTypes.Single(x => x.Alias == LockedParametersAlias).SortOrder = donationItem.SortOrder + 1;
+        lockedParameters.SortOrder = donationItem.SortOrder + 1;
 
         Save(contentType);
     }
