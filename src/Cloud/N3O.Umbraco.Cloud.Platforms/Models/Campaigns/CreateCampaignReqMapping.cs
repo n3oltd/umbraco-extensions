@@ -66,9 +66,7 @@ public class CreateCampaignReqMapping : IMapDefinition {
                 throw UnrecognisedValueException.For(src.Giving.Type);
             }
         } else if (src.Type == CampaignTypes.Telethon) {
-            dest.Telethon = new TelethonCampaignOptionsReq();
-            dest.Telethon.Begin = src.Telethon.BeginAt.ToLocalDateTime().ToString("o", null);
-            dest.Telethon.End = src.Telethon.EndAt.ToLocalDateTime().ToString("o", null);
+            dest.Telethon = src.Telethon.TelethonId.TrimOrNull();
         }
     }
 }

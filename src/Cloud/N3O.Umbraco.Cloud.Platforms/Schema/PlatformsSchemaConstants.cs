@@ -10,8 +10,10 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsContentTypesMigrationV4 = "2026.10.27";
         public const string PlatformsDataTypesMigrationV5 = "2026.10.30";
         public const string PlatformsContentTypesMigrationV6 = "2026.11.08";
+        public const string PlatformsContentTypesMigrationV7 = "2026.12.06.v17";
         public const string MainPlatformsContentTypesMigrationV6 = "2026.11.10";
         public const string MainPlatformsDataTypesMigrationV5 = "2026.11.10.1";
+        public const string MainPlatformsContentTypesMigrationV7 = "2026.12.06";
     }
 
     public static class Folders {
@@ -98,6 +100,7 @@ public static class PlatformsSchemaConstants {
     public static class Names {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
+        public const string EventsTelethonId = "Events Telethon ID";
         public const string Fundraiser = "Fundraiser";
     }
 
