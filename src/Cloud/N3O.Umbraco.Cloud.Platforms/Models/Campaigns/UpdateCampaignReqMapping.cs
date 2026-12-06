@@ -118,7 +118,7 @@ public class UpdateCampaignReqMapping : IMapDefinition {
     }
 
     private IReadOnlyDictionary<string, string> GetTags(CampaignContent campaign) {
-        var publishedTagValues = _tagValuesAccessor.Get();
+        var publishedTagValues = _tagValuesAccessor.Get(TaggableKinds.Campaign);
 
         if (publishedTagValues == null) {
             return null;

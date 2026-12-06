@@ -1,3 +1,4 @@
+using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,7 @@ public class TagValuesDataSource : IContentmentDataSource {
     }
 
     public string Name => "Tag Values";
-    public string Description => "Data source for the published values of a tag";
+    public string Description => "Data source for the published values of a tag that can be used on campaigns";
     public string Icon => "icon-tags";
     public Dictionary<string, object> DefaultValues => null;
     public IEnumerable<ContentmentConfigurationField> Fields => [GetTagKeyField()];
@@ -26,7 +27,7 @@ public class TagValuesDataSource : IContentmentDataSource {
 
     public IEnumerable<DataListItem> GetItems(Dictionary<string, object> config) {
         var tagKey = config.GetOrDefault(TagKeyField)?.ToString();
-        var publishedTagValues = _tagValuesAccessor.Get();
+        var publishedTagValues = _tagValuesAccessor.Get(TaggableKinds.Campaign);
 
         var entry = publishedTagValues.OrEmpty(x => x.Entries).SingleOrDefault(x => x.Key.EqualsInvariant(tagKey));
 
