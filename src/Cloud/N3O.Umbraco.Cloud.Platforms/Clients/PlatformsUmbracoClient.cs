@@ -602,7 +602,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public ConnectGivingOptionsReq Giving { get; set; }
 
         [Newtonsoft.Json.JsonProperty("telethon", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public TelethonCampaignOptionsReq Telethon { get; set; }
+        public string Telethon { get; set; }
 
     }
 
@@ -912,7 +912,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public ConnectGivingOptionsReq Giving { get; set; }
 
         [Newtonsoft.Json.JsonProperty("telethon", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public TelethonCampaignOptionsReq Telethon { get; set; }
+        public string Telethon { get; set; }
 
     }
 
@@ -5710,6 +5710,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     public partial class PublishedTelethonCampaign
     {
 
+        [Newtonsoft.Json.JsonProperty("telethon", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Telethon { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("reference", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Reference { get; set; }
+
         [Newtonsoft.Json.JsonProperty("begin", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Begin { get; set; }
 
@@ -6656,21 +6662,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// The telethon options for the campaign
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class TelethonCampaignOptionsReq
-    {
-
-        [Newtonsoft.Json.JsonProperty("begin", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Begin { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("end", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string End { get; set; }
-
-    }
-
-    /// <summary>
     /// The textarea content
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -6762,7 +6753,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public ConnectGivingOptionsReq Giving { get; set; }
 
         [Newtonsoft.Json.JsonProperty("telethon", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public TelethonCampaignOptionsReq Telethon { get; set; }
+        public string Telethon { get; set; }
 
     }
 
