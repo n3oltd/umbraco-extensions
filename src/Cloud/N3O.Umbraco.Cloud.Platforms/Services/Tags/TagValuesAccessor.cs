@@ -14,19 +14,15 @@ public class TagValuesAccessor : ITagValuesAccessor {
     }
 
     public PublishedTagValues Get(TaggableKind taggableKind) {
-        var publishedTagValues = _cdnClient.DownloadSubscriptionContentAsync<PublishedTagValues>(SubscriptionFiles.TagValues,
-                                                                                                 JsonSerializers.JsonProvider)
-                                           .GetAwaiter()
-                                           .GetResult();
+        var publishedTagValues = Download<PublishedTagValues>(SubscriptionFiles.TagValues,
+                                                              JsonSerializers.JsonProvider);
 
         if (publishedTagValues == null) {
             return null;
         }
 
-        var publishedTagDefinitions = _cdnClient.DownloadSubscriptionContentAsync<PublishedTagDefinitions>(SubscriptionFiles.TagDefinitions,
-                                                                                                           JsonSerializers.Simple)
-                                                .GetAwaiter()
-                                                .GetResult();
+        var publishedTagDefinitions = Download<PublishedTagDefinitions>(SubscriptionFiles.TagDefinitions,
+                                                                        JsonSerializers.Simple);
 
         var tagValues = new PublishedTagValues();
         tagValues.Entries = publishedTagValues.OrEmpty(x => x.Entries)
@@ -34,5 +30,11 @@ public class TagValuesAccessor : ITagValuesAccessor {
                                               .ToList();
 
         return tagValues;
+    }
+
+    private T Download<T>(SubscriptionFile subscriptionFile, JsonSerializer jsonSerializer) {
+        return _cdnClient.DownloadSubscriptionContentAsync<T>(subscriptionFile, jsonSerializer)
+                         .GetAwaiter()
+                         .GetResult();
     }
 }
