@@ -3,7 +3,7 @@
 namespace N3O.Umbraco.Cloud.Lookups;
 
 public abstract class TagDataSource<T> : LookupsDataSource<T> where T : Tag {
-    public TagDataSource(ILookups lookups) : base(lookups) { }
+    protected TagDataSource(ILookups lookups) : base(lookups) { }
 
     public override string Name => $"{TaggableKind.Name} Tags";
     public override string Description => $"Data source for {TaggableKind.Name.ToLowerInvariant()} tags";

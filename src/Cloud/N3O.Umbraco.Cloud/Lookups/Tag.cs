@@ -27,9 +27,12 @@ public abstract class Tags<T> : ApiLookupsCollection<T> where T : Tag {
                                                                                                                  JsonSerializers.Simple,
                                                                                                                  cancellationToken);
 
+        var usableDefinitions = publishedTagDefinitions.OrEmpty(x => x.Definitions)
+                                                       .Where(x => x.CanBeUsedOn(TaggableKind));
+
         var tags = new List<T>();
 
-        foreach (var publishedTagDefinition in publishedTagDefinitions.OrEmpty(x => x.Definitions).Where(x => x.CanBeUsedOn(TaggableKind))) {
+        foreach (var publishedTagDefinition in usableDefinitions) {
             var tag = CreateTag(publishedTagDefinition);
 
             tags.Add(tag);
