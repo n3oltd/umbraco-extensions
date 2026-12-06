@@ -7,5 +7,6 @@ public class TaggableKind : NamedLookup {
 }
 
 public class TaggableKinds : StaticLookupsCollection<TaggableKind> {
+    public static readonly TaggableKind Account = new("account", "Account");
     public static readonly TaggableKind Campaign = new("campaign", "Campaign");
 }
