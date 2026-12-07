@@ -1,0 +1,54 @@
+{
+    "$schema": "http://json.schemastore.org/umbraco-package.json",
+    "id": "N3O.Umbraco.Data.ExternalValue",
+    "name": "N3O External Value",
+    "version": "17.0.0",
+    "extensions": [
+        {
+            "type": "propertyEditorUi",
+            "alias": "N3O.Umbraco.Data.ExternalValue",
+            "name": "N3O External Value",
+            "element": "/App_Plugins/N3O.Umbraco.Data.ExternalValue/external-value.js",
+            "meta": {
+                "label": "N3O External Value",
+                "icon": "icon-cloud",
+                "group": "common",
+                "propertyEditorSchemaAlias": "N3O.Umbraco.Data.ExternalValue",
+                "settings": {
+                    "properties": [
+                        {
+                            "alias": "source",
+                            "label": "Source",
+                            "description": "The system the record comes from, such as p3.",
+                            "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
+                        },
+                        {
+                            "alias": "path",
+                            "label": "Path",
+                            "description": "Dotted path to the value in the record, such as beneficiaries.total.",
+                            "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
+                        },
+                        {
+                            "alias": "format",
+                            "label": "Format",
+                            "propertyEditorUiAlias": "Umb.PropertyEditorUi.RadioButtonList",
+                            "config": [
+                                {
+                                    "alias": "items",
+                                    "value": [
+                                        { "name": "Text", "value": "text" },
+                                        { "name": "Number", "value": "number" },
+                                        { "name": "Date", "value": "date" }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "defaultData": [
+                        { "alias": "format", "value": "text" }
+                    ]
+                }
+            }
+        }
+    ]
+}
