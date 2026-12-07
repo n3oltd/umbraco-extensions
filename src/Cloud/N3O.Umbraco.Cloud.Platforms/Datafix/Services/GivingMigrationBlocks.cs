@@ -95,11 +95,12 @@ public static class GivingMigrationBlocks {
         JArray array;
 
         try {
-            using var reader = new JsonTextReader(new StringReader(json));
-            reader.DateParseHandling = DateParseHandling.None;
-            reader.FloatParseHandling = FloatParseHandling.Decimal;
+            using (var reader = new JsonTextReader(new StringReader(json))) {
+                reader.DateParseHandling = DateParseHandling.None;
+                reader.FloatParseHandling = FloatParseHandling.Decimal;
 
-            array = JArray.Load(reader);
+                array = JArray.Load(reader);
+            }
         } catch (JsonException) {
             return null;
         }
@@ -141,7 +142,8 @@ public static class GivingMigrationBlocks {
                                                         IReadOnlyCollection<string> cultures) {
         var aligned = new List<BlockPropertyValue>();
 
-        var groups = values.GroupBy(x => (x.Alias, Segment: x.PropertyType?.VariesBySegment() == true ? x.Segment : null));
+        var groups = values.GroupBy(x => (x.Alias,
+                                          Segment: x.PropertyType?.VariesBySegment() == true ? x.Segment : null));
 
         foreach (var group in groups) {
             var invariant = group.FirstOrDefault(x => !x.Culture.HasValue());
@@ -176,11 +178,13 @@ public static class GivingMigrationBlocks {
     private static IEnumerable<BlockItemVariation> GetExpose(BlockItemData item,
                                                              IContentType elementType,
                                                              IReadOnlyCollection<string> cultures) {
-        IEnumerable<string> exposedCultures = elementType.VariesByCulture() && cultures.HasAny() ? cultures : [null];
+        var exposedCultures = elementType.VariesByCulture() && cultures.HasAny()
+                                  ? cultures
+                                  : (IEnumerable<string>) [null];
 
-        IEnumerable<string> segments = elementType.VariesBySegment()
-                                           ? item.Values.Select(x => x.Segment).Concat([null]).Distinct()
-                                           : [null];
+        var segments = elementType.VariesBySegment()
+                           ? item.Values.Select(x => x.Segment).Concat([null]).Distinct()
+                           : (IEnumerable<string>) [null];
 
         return exposedCultures.SelectMany(x => segments.Select(y => new BlockItemVariation(item.Key, x, y)))
                               .ToList();

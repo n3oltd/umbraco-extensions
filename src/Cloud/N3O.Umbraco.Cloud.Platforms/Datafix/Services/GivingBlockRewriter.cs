@@ -321,7 +321,9 @@ public class GivingBlockRewriter : IGivingBlockRewriter {
                 detail = "The content is in the recycle bin, which the rewrite skips, but it can be restored after " +
                          "the purge and would then hold a reference to deleted content. Empty the bin, or restore " +
                          "it and run the rewrite again";
-            } else if (repairable && dataTypeKey.HasValue && IsRepointed(property, propertyAliases, dataTypeKey.Value)) {
+            } else if (repairable &&
+                       dataTypeKey.HasValue &&
+                       IsRepointed(property, propertyAliases, dataTypeKey.Value)) {
                 kind = GivingMigrationConstants.IssueKinds.ResidualReference;
                 detail = "The content still references a legacy node that the purge would delete. Run the rewrite " +
                          "to replace it";
@@ -739,9 +741,9 @@ public class GivingBlockRewriter : IGivingBlockRewriter {
 
         var culture = entry[BlockKeys.Culture]?.ToString();
 
-        IReadOnlyCollection<string> cultures = culture.HasValue() && context.Cultures.HasAny()
-                                                   ? [culture]
-                                                   : context.Cultures;
+        var cultures = culture.HasValue() && context.Cultures.HasAny()
+                           ? (IReadOnlyCollection<string>) [culture]
+                           : context.Cultures;
 
         entry[BlockKeys.EditorAlias] = context.DataType.EditorAlias;
         entry[BlockKeys.Value] = BuildDonationFormValue(context.ItemContentType, campaign, cultures);
@@ -847,17 +849,18 @@ public class GivingBlockRewriter : IGivingBlockRewriter {
     }
 
     private static JToken ParseJson(string json) {
-        using var reader = new JsonTextReader(new StringReader(json));
-        reader.DateParseHandling = DateParseHandling.None;
-        reader.FloatParseHandling = FloatParseHandling.Decimal;
+        using (var reader = new JsonTextReader(new StringReader(json))) {
+            reader.DateParseHandling = DateParseHandling.None;
+            reader.FloatParseHandling = FloatParseHandling.Decimal;
 
-        var token = JToken.ReadFrom(reader);
+            var token = JToken.ReadFrom(reader);
 
-        if (reader.Read()) {
-            throw new JsonReaderException("Additional text found after the JSON value");
+            if (reader.Read()) {
+                throw new JsonReaderException("Additional text found after the JSON value");
+            }
+
+            return token;
         }
-
-        return token;
     }
 
     private string BuildDonationFormValue(IContentType itemContentType,
