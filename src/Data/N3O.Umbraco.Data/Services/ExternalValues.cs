@@ -7,7 +7,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NodaTime;
 using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -16,7 +16,7 @@ using Umbraco.Extensions;
 namespace N3O.Umbraco.Data;
 
 public class ExternalValues : IExternalValues {
-    private readonly Dictionary<EntityId, ExternalRecord> _records = new();
+    private readonly ConcurrentDictionary<EntityId, ExternalRecord> _records = new();
     private readonly ILogger<ExternalValues> _logger;
     private readonly IRepository<ExternalRecord> _repository;
 
@@ -77,8 +77,8 @@ public class ExternalValues : IExternalValues {
 
         try {
             return ConvertRecordValue(token, configuration.Format);
-        } catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException or
-                                         JsonException) {
+        } catch (Exception ex) when (ex is ArgumentException or FormatException or InvalidCastException or
+                                         OverflowException or JsonException) {
             _logger.LogWarning(ex,
                                "{Source} record {Key} holds {Value} at {Path}, which is not a {Format}",
                                configuration.Source,
@@ -91,14 +91,8 @@ public class ExternalValues : IExternalValues {
         }
     }
 
-    private async Task<ExternalRecord> GetRecordAsync(EntityId id) {
-        if (!_records.TryGetValue(id, out var record)) {
-            record = await _repository.GetAsync(id);
-
-            _records[id] = record;
-        }
-
-        return record;
+    private Task<ExternalRecord> GetRecordAsync(EntityId id) {
+        return _records.GetOrAddAtomicAsync(id, () => _repository.GetAsync(id));
     }
 
     private object ConvertOverride(object value, string format) {

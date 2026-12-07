@@ -19,7 +19,7 @@
                         {
                             "alias": "source",
                             "label": "Source",
-                            "description": "The system the record comes from, such as p3.",
+                            "description": "A short name for the system the record comes from.",
                             "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
                         },
                         {

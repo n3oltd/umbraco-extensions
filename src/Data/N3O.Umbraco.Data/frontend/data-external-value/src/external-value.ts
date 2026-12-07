@@ -11,11 +11,15 @@ interface ExternalValueRes {
     text: string | null;
 }
 
-let current: { unique: string; request: Promise<ExternalValueRes[]> } | undefined;
+interface LoadedDocument {
+    unique: string;
+}
 
-function getExternalValues(authFetch: AuthFetch, unique: string): Promise<ExternalValueRes[]> {
-    if (current?.unique !== unique) {
-        const request = authFetch(`/umbraco/backoffice/api/ExternalValues/${unique}`, {
+let current: { document: LoadedDocument; request: Promise<ExternalValueRes[]> } | undefined;
+
+function getExternalValues(authFetch: AuthFetch, document: LoadedDocument): Promise<ExternalValueRes[]> {
+    if (current?.document !== document) {
+        const request = authFetch(`/umbraco/backoffice/api/ExternalValues/${document.unique}`, {
             headers: { Accept: 'application/json' },
         }).then(async (res) => {
             if (res.status === 404) {
@@ -35,7 +39,7 @@ function getExternalValues(authFetch: AuthFetch, unique: string): Promise<Extern
             }
         });
 
-        current = { unique, request };
+        current = { document, request };
     }
 
     return current.request;
@@ -53,7 +57,7 @@ export class N3oExternalValueElement
     @state() private _text: string | undefined;
 
     #alias: string | undefined;
-    #unique: string | undefined;
+    #document: LoadedDocument | undefined;
 
     constructor() {
         super();
@@ -67,8 +71,8 @@ export class N3oExternalValueElement
         });
 
         this.consumeContext(UMB_DOCUMENT_WORKSPACE_CONTEXT, (context) => {
-            this.observe(context?.unique, (unique) => {
-                this.#unique = unique ?? undefined;
+            this.observe(context?.persistedData, (document) => {
+                this.#document = document ?? undefined;
 
                 void this.#load();
             });
@@ -80,12 +84,12 @@ export class N3oExternalValueElement
     }
 
     async #load(): Promise<void> {
-        if (!this.authFetch || !this.#alias || !this.#unique) {
+        if (!this.authFetch || !this.#alias || !this.#document) {
             return;
         }
 
         try {
-            const values = await getExternalValues(this.authFetch, this.#unique);
+            const values = await getExternalValues(this.authFetch, this.#document);
 
             this._text = values.find((x) => x.alias === this.#alias)?.text ?? undefined;
             this._hasError = false;

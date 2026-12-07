@@ -12,6 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Extensions;
+using OurDataTypes = N3O.Umbraco.Data.Lookups.DataTypes;
 
 namespace N3O.Umbraco.Data.Handlers;
 
@@ -34,7 +35,7 @@ public class GetExternalValuesHandler :
 
     public async Task<IEnumerable<ExternalValueRes>> Handle(GetExternalValuesQuery req,
                                                            CancellationToken cancellationToken) {
-        var content = req.ContentId.Run(x => _contentService.GetById(x), true);
+        var content = req.ContentId.Run(_contentService.GetById, true);
         var properties = content.Properties
                                 .Where(x => x.PropertyType
                                              .PropertyEditorAlias
@@ -67,9 +68,10 @@ public class GetExternalValuesHandler :
     private string ToText(object value) {
         return value switch {
             null => null,
-            decimal number when number == decimal.Truncate(number) => _formatter.Number.Format((long) number),
-            decimal number => _formatter.Number.Format(number),
-            LocalDate date => _formatter.DateTime.FormatDate(date),
+            decimal number when number == decimal.Truncate(number) =>
+                OurDataTypes.Integer.ToText(_formatter, (long) number),
+            decimal number => OurDataTypes.Decimal.ToText(_formatter, number),
+            LocalDate date => OurDataTypes.Date.ToText(_formatter, date),
             _ => value.ToString()
         };
     }
