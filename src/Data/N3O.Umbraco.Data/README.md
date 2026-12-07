@@ -16,5 +16,14 @@ cell does not lose the rest of the file. Date patterns and the decimal separator
 parse settings, because the same digits mean different dates and different numbers depending on
 them, and a wrong setting produces a file that imports without error and with wrong values.
 
+Values another system owns are kept outside content as external records: one per source and key,
+holding the record as JSON in the entity store, with an id worked out from the source and key so
+every node with the same key shares one record. Writing a record never saves or publishes content.
+The External Value property editor shows a record's value on a node, read-only, and stores nothing;
+each data type names the source, the property on the node that holds the key, a dotted path into the
+record and whether the value is text, a number or a date. `IExternalValues` gives a site the
+effective value: the `<alias>Override` property when it is filled, otherwise the record's value.
+External Value properties are left out of imports and exports.
+
 It also carries the table and workbook builders the rest of the estate uses to produce spreadsheets,
 where attributes on a row class declare the column title, order, formatting and alignment.
