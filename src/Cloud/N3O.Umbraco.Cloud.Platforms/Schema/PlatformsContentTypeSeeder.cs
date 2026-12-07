@@ -4,19 +4,23 @@ using N3O.Umbraco.DataTypes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public partial class PlatformsContentTypeSeeder : IPlatformsContentTypeSeeder {
     private readonly IContentTypeEditor _contentTypeEditor;
     private readonly IDataTypeEditor _dataTypeEditor;
+    private readonly IDataTypeService _dataTypeService;
     private readonly ILogger<PlatformsContentTypeSeeder> _logger;
 
     public PlatformsContentTypeSeeder(IContentTypeEditor contentTypeEditor,
                                       IDataTypeEditor dataTypeEditor,
+                                      IDataTypeService dataTypeService,
                                       ILogger<PlatformsContentTypeSeeder> logger) {
         _contentTypeEditor = contentTypeEditor;
         _dataTypeEditor = dataTypeEditor;
+        _dataTypeService = dataTypeService;
         _logger = logger;
     }
 
@@ -38,6 +42,10 @@ public partial class PlatformsContentTypeSeeder : IPlatformsContentTypeSeeder {
             (PlatformsConstants.DonationFormState.Qurbani, SeedQurbaniDonationFormState),
             (PlatformsConstants.DonationFormState.Sponsorship, SeedSponsorshipDonationFormState),
 
+            (PlatformsConstants.DonationFormItems.CompositionAlias, SeedDonationFormItem),
+            (PlatformsConstants.DonationFormItems.Campaign, SeedCampaignDonationFormItem),
+            (PlatformsConstants.DonationFormItems.Offering, SeedOfferingDonationFormItem),
+
             (PlatformsConstants.Platforms.Alias, SeedPlatforms),
 
             (PlatformsConstants.Campaigns.CompositionAlias, SeedCampaign),
@@ -58,6 +66,10 @@ public partial class PlatformsContentTypeSeeder : IPlatformsContentTypeSeeder {
             (PlatformsConstants.Zakat.Settings.Calculator.Section.Alias, SeedZakatCalculatorSection),
             (PlatformsConstants.Zakat.Settings.Calculator.Alias, SeedZakatCalculatorSettings)
         ];
+    }
+
+    private string FindDataTypeKey(Guid key, string name) {
+        return PlatformsDataTypes.Find(_dataTypeService, _dataTypeEditor, key, name)?.Key.ToString() ?? name;
     }
 
     private bool HasDataType(string name) {
