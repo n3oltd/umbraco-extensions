@@ -23,6 +23,12 @@
                             "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
                         },
                         {
+                            "alias": "keyAlias",
+                            "label": "Key property",
+                            "description": "Alias of the property on the same page that holds the record's key in the source.",
+                            "propertyEditorUiAlias": "Umb.PropertyEditorUi.TextBox"
+                        },
+                        {
                             "alias": "path",
                             "label": "Path",
                             "description": "Dotted path to the value in the record, such as beneficiaries.total.",

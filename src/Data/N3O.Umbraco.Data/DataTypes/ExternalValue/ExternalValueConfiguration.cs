@@ -6,6 +6,9 @@ public class ExternalValueConfiguration {
     [ConfigurationField("format")]
     public string Format { get; set; }
 
+    [ConfigurationField("keyAlias")]
+    public string KeyAlias { get; set; }
+
     [ConfigurationField("path")]
     public string Path { get; set; }
 

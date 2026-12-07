@@ -33,6 +33,7 @@ public class DataComposer : Composer {
         builder.PropertyValueConverters().Append<ImportDataEditorValueConverter>();
         
         builder.Services.AddTransient<ISummaryFieldsBuilder, SummaryFieldsBuilder>();
+        builder.Services.AddScoped<IExternalValues, ExternalValues>();
 
         RegisterApis(builder);
         RegisterContentSummarisers(builder);
