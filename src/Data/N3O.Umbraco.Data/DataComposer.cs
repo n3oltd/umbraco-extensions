@@ -54,6 +54,7 @@ public class DataComposer : Composer {
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.ContentTypes);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.DataTypes);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Exports);
+        builder.Services.AddOpenApiDocument(DataConstants.ApiNames.ExternalValues);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Imports);
     }
     

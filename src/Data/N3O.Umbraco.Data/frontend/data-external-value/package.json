@@ -1,0 +1,14 @@
+{
+    "name": "@n3oltd/data-external-value",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "tsc --noEmit && vite build",
+        "watch": "vite build --watch"
+    },
+    "devDependencies": {
+        "@repo/build-config": "*",
+        "@n3oltd/backoffice-core": "*"
+    }
+}
