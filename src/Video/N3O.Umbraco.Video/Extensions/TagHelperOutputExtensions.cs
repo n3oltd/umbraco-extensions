@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Video.Models;
 using System.Globalization;
 using Umbraco.Extensions;
@@ -48,9 +49,9 @@ public static class TagHelperOutputExtensions {
             output.Content.SetHtmlContent(iframeTag.ToHtmlString());
         }
 
-        if (videoEmbed.Script != null) {
+        if (videoEmbed.JavaScript.HasValue()) {
             var scriptTag = new TagBuilder("script");
-            scriptTag.InnerHtml.AppendHtml(videoEmbed.Script);
+            scriptTag.InnerHtml.AppendHtml(videoEmbed.JavaScript);
 
             output.Content.AppendHtml(scriptTag);
         }
