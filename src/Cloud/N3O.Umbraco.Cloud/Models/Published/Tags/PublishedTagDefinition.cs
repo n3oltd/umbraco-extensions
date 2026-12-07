@@ -6,4 +6,5 @@ public class PublishedTagDefinition : PublishedNamedLookup {
     public PublishedNamedLookup Type { get; set; }
     public IEnumerable<PublishedNamedLookup> AppliesTo { get; set; }
     public IEnumerable<string> Keys { get; set; }
+    public PublishedNamedLookup Scope { get; set; }
 }
