@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace N3O.Umbraco.Video.Instagram;
 
 public class InstagramVideoPlatform : IVideoPlatform {
-    private const string ResizeScript = """
+    private static readonly HtmlString ResizeScript = new("""
         (function () {
           var script = document.currentScript;
           var wrapper = script && script.parentNode;
@@ -57,7 +57,7 @@ public class InstagramVideoPlatform : IVideoPlatform {
             box.style.height = height + 'px';
           });
         })();
-        """;
+        """);
 
     private static readonly Regex PostRegex = new(@"^https?://([A-Za-z0-9-]+\.)*instagram\.com/([A-Za-z0-9_.]+/)?((?<reel>reels?)|p|tv)/(?!audio/)(?<shortcode>[A-Za-z0-9_-]+)",
                                                   RegexOptions.Compiled |
@@ -75,9 +75,9 @@ public class InstagramVideoPlatform : IVideoPlatform {
         var shortcode = match.Groups["shortcode"].Value;
 
         if (match.Groups["reel"].Success) {
-            return new VideoEmbed($"https://www.instagram.com/reel/{shortcode}/embed/", 9, 16, 540, new HtmlString(ResizeScript));
+            return new VideoEmbed($"https://www.instagram.com/reel/{shortcode}/embed/", 9, 16, 540, ResizeScript);
         } else {
-            return new VideoEmbed($"https://www.instagram.com/p/{shortcode}/embed/", 4, 5, 540, new HtmlString(ResizeScript));
+            return new VideoEmbed($"https://www.instagram.com/p/{shortcode}/embed/", 4, 5, 540, ResizeScript);
         }
     }
 }
