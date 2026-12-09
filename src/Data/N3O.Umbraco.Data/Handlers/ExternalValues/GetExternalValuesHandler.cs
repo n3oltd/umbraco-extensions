@@ -66,13 +66,18 @@ public class GetExternalValuesHandler :
     }
 
     private string ToText(object value) {
-        return value switch {
-            null => null,
-            decimal number when number == decimal.Truncate(number) =>
-                OurDataTypes.Integer.ToText(_formatter, (long) number),
-            decimal number => OurDataTypes.Decimal.ToText(_formatter, number),
-            LocalDate date => OurDataTypes.Date.ToText(_formatter, date),
-            _ => value.ToString()
-        };
+        switch (value) {
+            case decimal number when number == decimal.Truncate(number):
+                return OurDataTypes.Integer.ToText(_formatter, (long) number);
+
+            case decimal number:
+                return OurDataTypes.Decimal.ToText(_formatter, number);
+
+            case LocalDate date:
+                return OurDataTypes.Date.ToText(_formatter, date);
+
+            default:
+                return value?.ToString();
+        }
     }
 }
