@@ -11,14 +11,14 @@ public static class PublishedTagDefinitionExtensions {
     private const string KindScopeSuffix = "Label";
 
     public static bool CanBeUsedOn(this PublishedTagDefinition publishedTagDefinition, TaggableKind taggableKind) {
-        var appliesTo = GetAppliesTo(publishedTagDefinition);
+        var restrictedTo = GetRestrictedTo(publishedTagDefinition);
 
-        return appliesTo.None() || appliesTo.Contains(taggableKind.Id);
+        return restrictedTo.None() || restrictedTo.Contains(taggableKind.Id);
     }
 
-    private static IReadOnlyList<string> GetAppliesTo(PublishedTagDefinition publishedTagDefinition) {
-        if (publishedTagDefinition.AppliesTo != null) {
-            return publishedTagDefinition.AppliesTo.Select(x => x.Id).ToList();
+    private static IReadOnlyList<string> GetRestrictedTo(PublishedTagDefinition publishedTagDefinition) {
+        if (publishedTagDefinition.RestrictedTo != null) {
+            return publishedTagDefinition.RestrictedTo.Select(x => x.Id).ToList();
         }
 
         var scopeId = publishedTagDefinition.Scope?.Id;
