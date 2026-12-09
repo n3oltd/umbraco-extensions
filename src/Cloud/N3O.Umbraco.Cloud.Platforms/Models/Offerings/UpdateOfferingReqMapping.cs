@@ -61,7 +61,7 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         dest.FormState = ctx.Map<OfferingContent, DonationFormStateReq>(src);
 
         if (!src.FormState.CustomFormState.HasValue()) {
-            dest.FormState.LockedParameters = GetLockedParameters(src);
+            dest.FormState.LockedParameters = src.FormState.Fund?.LockedParameters.ToLockedParameters();
 
             SetRegularGivingWhenGiftTypeLocked(dest.FormState);
         }
@@ -72,16 +72,6 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         if (src.Content().IsPublished()) {
             dest.Activate = true;
         }
-    }
-
-    private List<DonationFormParameter> GetLockedParameters(OfferingContent src) {
-        var lockedParameters = src.FormState.Fund?.LockedParameters.OrEmpty().ToList();
-
-        if (!lockedParameters.HasAny()) {
-            return null;
-        }
-
-        return lockedParameters.Select(x => x.ToEnum<DonationFormParameter>().GetValueOrThrow()).ToList();
     }
 
     private void SetRegularGivingWhenGiftTypeLocked(DonationFormStateReq formState) {

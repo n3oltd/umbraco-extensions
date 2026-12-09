@@ -3,9 +3,12 @@ using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations;
+using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,10 +22,14 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
     private static readonly string RecurringSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts);
     private static readonly string SuggestedGiftTypeAlias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.SuggestedGiftType);
 
+    private readonly IFundStructureAccessor _fundStructureAccessor;
     private readonly ILookups _lookups;
 
-    public FundDonationFormStateValidator(IContentHelper contentHelper, ILookups lookups)
+    public FundDonationFormStateValidator(IContentHelper contentHelper,
+                                          ILookups lookups,
+                                          IFundStructureAccessor fundStructureAccessor)
         : base(contentHelper, lookups) {
+        _fundStructureAccessor = fundStructureAccessor;
         _lookups = lookups;
     }
 
@@ -49,38 +56,70 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
     }
 
     private void ValidateAmountLock(IContentProperty property, DonationItem donationItem) {
-        if (donationItem != null && donationItem.Pricing?.Price?.Locked != true) {
+        if (donationItem != null && !donationItem.HasLockedPrice()) {
             ErrorResult(property,
                         $"can only include {DonationFormParameters.Amount.Name} when {donationItem.Name} " +
                         "has a locked price");
         }
     }
 
+    private void ValidateFundDimensionLock<T>(ContentProperties content,
+                                              IContentProperty property,
+                                              IReadOnlyList<DonationFormParameter> lockedParameters,
+                                              DonationFormParameter parameter,
+                                              IFundDimension fundDimension,
+                                              IFundDimensionOptions fundDimensionOptions,
+                                              Func<IFundDimensionOptions, IEnumerable<T>> getAllowedValues,
+                                              string propertyAlias)
+        where T : FundDimensionValue<T> {
+        var isLocked = lockedParameters.Contains(parameter);
+
+        if (isLocked && !fundDimension.IsActive) {
+            ErrorResult(property, $"cannot include {parameter.Name} as that fund dimension is not in use");
+        } else if (fundDimensionOptions != null) {
+            HasFixedDimension(content, getAllowedValues(fundDimensionOptions), propertyAlias, isLocked);
+        }
+    }
+
     private void ValidateFundDimensionLocks(ContentProperties content,
+                                            IContentProperty property,
                                             IReadOnlyList<DonationFormParameter> lockedParameters,
                                             DonationItem donationItem) {
         var fundDimensionOptions = donationItem?.FundDimensionOptions;
+        var fundStructure = _fundStructureAccessor.GetFundStructure();
 
-        if (fundDimensionOptions == null) {
-            return;
-        }
-
-        HasFixedDimension(content,
-                          fundDimensionOptions.Dimension1,
-                          AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1),
-                          lockedParameters.Contains(DonationFormParameters.FundDimension1));
-        HasFixedDimension(content,
-                          fundDimensionOptions.Dimension2,
-                          AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2),
-                          lockedParameters.Contains(DonationFormParameters.FundDimension2));
-        HasFixedDimension(content,
-                          fundDimensionOptions.Dimension3,
-                          AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3),
-                          lockedParameters.Contains(DonationFormParameters.FundDimension3));
-        HasFixedDimension(content,
-                          fundDimensionOptions.Dimension4,
-                          AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4),
-                          lockedParameters.Contains(DonationFormParameters.FundDimension4));
+        ValidateFundDimensionLock(content,
+                                  property,
+                                  lockedParameters,
+                                  DonationFormParameters.FundDimension1,
+                                  fundStructure.Dimension1,
+                                  fundDimensionOptions,
+                                  x => x.Dimension1,
+                                  AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1));
+        ValidateFundDimensionLock(content,
+                                  property,
+                                  lockedParameters,
+                                  DonationFormParameters.FundDimension2,
+                                  fundStructure.Dimension2,
+                                  fundDimensionOptions,
+                                  x => x.Dimension2,
+                                  AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2));
+        ValidateFundDimensionLock(content,
+                                  property,
+                                  lockedParameters,
+                                  DonationFormParameters.FundDimension3,
+                                  fundStructure.Dimension3,
+                                  fundDimensionOptions,
+                                  x => x.Dimension3,
+                                  AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3));
+        ValidateFundDimensionLock(content,
+                                  property,
+                                  lockedParameters,
+                                  DonationFormParameters.FundDimension4,
+                                  fundStructure.Dimension4,
+                                  fundDimensionOptions,
+                                  x => x.Dimension4,
+                                  AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4));
     }
 
     private void ValidateGiftTypeLock(ContentProperties content, IContentProperty property, DonationItem donationItem) {
@@ -126,7 +165,7 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
             ValidateGiftTypeLock(content, property, donationItem);
         }
 
-        ValidateFundDimensionLocks(content, lockedParameters, donationItem);
+        ValidateFundDimensionLocks(content, property, lockedParameters, donationItem);
     }
 
     private void ValidateSuggestedAmount(ContentProperties content,
