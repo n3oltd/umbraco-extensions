@@ -5,11 +5,13 @@ using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.DataTypes;
 using N3O.Umbraco.Extensions;
 using System;
+using Umbraco.Cms.Core.Services;
 using DataTypeKeys = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypeKeys;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
 using QurbaniItemDataSource = N3O.Umbraco.Giving.Allocations.Lookups.QurbaniItemDataSource;
 using TagKeys = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.TagKeys;
+using UmbracoPropertyEditors = Umbraco.Cms.Core.Constants.PropertyEditors;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
@@ -17,10 +19,14 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
     private const string EmbedCodeTemplate = "<label>{{ model.value | escape }}</label>";
 
     private readonly IDataTypeEditor _dataTypeEditor;
+    private readonly IDataTypeService _dataTypeService;
     private readonly ILogger<PlatformsDataTypeSeeder> _logger;
 
-    public PlatformsDataTypeSeeder(IDataTypeEditor dataTypeEditor, ILogger<PlatformsDataTypeSeeder> logger) {
+    public PlatformsDataTypeSeeder(IDataTypeEditor dataTypeEditor,
+                                   IDataTypeService dataTypeService,
+                                   ILogger<PlatformsDataTypeSeeder> logger) {
         _dataTypeEditor = dataTypeEditor;
+        _dataTypeService = dataTypeService;
         _logger = logger;
     }
 
@@ -28,6 +34,8 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         Seed(DataTypeNames.CampaignsMultiple, SeedCampaigns);
         Seed(DataTypeNames.CampaignsSingle, SeedCampaign);
         Seed(DataTypeNames.DonateButtonAction, SeedDonateButtonAction);
+        Seed(DataTypeNames.DonationFormCampaign, SeedDonationFormCampaign, DataTypeKeys.DonationFormCampaign);
+        Seed(DataTypeNames.DonationFormOffering, SeedDonationFormOffering, DataTypeKeys.DonationFormOffering);
         Seed(DataTypeNames.DonationFormParametersMultiple, SeedDonationFormParameters);
         Seed(DataTypeNames.ECommerceStage, SeedECommerceStage);
         Seed(DataTypeNames.ElementEmbedCodeLabel, SeedElementEmbedCodeLabel);
@@ -40,7 +48,30 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         Seed(DataTypeNames.Summary, SeedSummary);
     }
 
-    private void Seed(string name, Action seed) {
+    public void SeedDonationFormList() {
+        var existing = PlatformsDataTypes.Find(_dataTypeService,
+                                               _dataTypeEditor,
+                                               DataTypeKeys.DonationFormList,
+                                               DataTypeNames.DonationFormList);
+
+        if (existing != null && !existing.EditorAlias.EqualsInvariant(UmbracoPropertyEditors.Aliases.BlockList)) {
+            _logger.LogWarning("Platforms data type {Name} uses editor {EditorAlias} rather than {BlockList}, so it " +
+                               "was left as it is. Convert it and its stored values to Block List to use it",
+                               existing.Name,
+                               existing.EditorAlias,
+                               UmbracoPropertyEditors.Aliases.BlockList);
+
+            return;
+        }
+
+        Seed(DataTypeNames.DonationFormList, SeedDonationFormBlockList, DataTypeKeys.DonationFormList);
+    }
+
+    private void Seed(string name, Action seed, Guid? key = null) {
+        if (key.HasValue && _dataTypeService.GetAsync(key.Value).GetAwaiter().GetResult() != null) {
+            return;
+        }
+
         if (_dataTypeEditor.Find(name) != null) {
             return;
         }
@@ -81,6 +112,40 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         designer.Limit(1);
         designer.InFolder(Folders.Platforms);
         designer.WithDeterministicId(DataTypeNames.DonateButtonAction);
+
+        designer.Save();
+    }
+
+    private void SeedDonationFormBlockList() {
+        var designer = _dataTypeEditor.NewBlockList(DataTypeNames.DonationFormList);
+
+        designer.AllowBlocks(PlatformsConstants.DonationFormItems.Campaign,
+                             PlatformsConstants.DonationFormItems.Offering);
+        designer.Limit(0, 1);
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithId(DataTypeKeys.DonationFormList);
+
+        designer.Save();
+    }
+
+    private void SeedDonationFormCampaign() {
+        var designer = _dataTypeEditor.NewContentmentDataList(DataTypeNames.DonationFormCampaign);
+
+        designer.DataSource<DonationFormCampaignElementKindDataSource>();
+        designer.Limit(1);
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithId(DataTypeKeys.DonationFormCampaign);
+
+        designer.Save();
+    }
+
+    private void SeedDonationFormOffering() {
+        var designer = _dataTypeEditor.NewContentmentDataList(DataTypeNames.DonationFormOffering);
+
+        designer.DataSource<DonationFormOfferingElementKindDataSource>();
+        designer.Limit(1);
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithId(DataTypeKeys.DonationFormOffering);
 
         designer.Save();
     }

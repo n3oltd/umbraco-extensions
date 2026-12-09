@@ -1,86 +1,30 @@
 using N3O.Umbraco.Cloud.Platforms.Content;
-using N3O.Umbraco.Content;
 using N3O.Umbraco.ContentTypes;
 using N3O.Umbraco.Extensions;
-using System;
-using System.Linq;
-using Umbraco.Cms.Core.Models;
-using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Infrastructure.Migrations;
-using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
-using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
 using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
-using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
+using Shared = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.SharedDataTypes;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class PlatformsContentTypesMigrationV7 : PlatformsContentTypesMigration {
-    private static readonly string DonationItemAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem);
-
-    private static readonly string LockedParametersAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedParameters);
-
-    private readonly IContentTypeService _contentTypeService;
-
-    public PlatformsContentTypesMigrationV7(IMigrationContext context,
-                                            IContentTypeEditor contentTypeEditor,
-                                            IContentTypeService contentTypeService)
-        : base(context, contentTypeEditor) {
-        _contentTypeService = contentTypeService;
-    }
+    public PlatformsContentTypesMigrationV7(IMigrationContext context, IContentTypeEditor contentTypeEditor)
+        : base(context, contentTypeEditor) { }
 
     protected override void Migrate() {
-        if (!Exists(PlatformsConstants.DonationFormState.Fund)) {
+        if (!Exists(PlatformsConstants.Campaigns.Telethon)) {
             return;
         }
 
-        AddFundDonationFormStateLockedParameters();
-    }
+        var designer = ForExistingDocument<TelethonCampaignContent>();
 
-    private void AddFundDonationFormStateLockedParameters() {
-        var designer = ForExisting(PlatformsConstants.DonationFormState.Fund);
-
-        designer.Group(Groups.General)
-                .ContentmentDataList(LockedParametersAlias)
-                .Name(Names.Locked)
-                .DataType(DataTypeNames.DonationFormParametersMultiple)
-                .Description(Descriptions.Locked);
+        designer.Group(Groups.Options)
+                .TextBox(x => x.TelethonId)
+                .Name(Names.EventsTelethonId)
+                .DataType(Shared.TextBox)
+                .Mandatory();
 
         designer.Save();
-
-        var contentType = _contentTypeService.Get(PlatformsConstants.DonationFormState.Fund);
-        var donationItem = contentType.PropertyTypes.SingleOrDefault(x => x.Alias == DonationItemAlias);
-
-        if (donationItem == null) {
-            return;
-        }
-
-        var group = contentType.PropertyGroups.Single(x => x.PropertyTypes.Contains(LockedParametersAlias));
-        var lockedParameters = group.PropertyTypes.Single(x => x.Alias == LockedParametersAlias);
-
-        if (!group.PropertyTypes.Contains(DonationItemAlias) ||
-            lockedParameters.SortOrder == donationItem.SortOrder + 1) {
-            return;
-        }
-
-        foreach (var propertyType in group.PropertyTypes.Where(x => x.SortOrder > donationItem.SortOrder)) {
-            propertyType.SortOrder++;
-        }
-
-        lockedParameters.SortOrder = donationItem.SortOrder + 1;
-
-        Save(contentType);
-    }
-
-    private void Save(IContentType contentType) {
-        var attempt = _contentTypeService.UpdateAsync(contentType, UmbracoSecurity.SuperUserKey)
-                                         .GetAwaiter()
-                                         .GetResult();
-
-        if (!attempt.Success) {
-            throw new Exception($"Failed to save content type {contentType.Alias.Quote()}: {attempt.Result}");
-        }
     }
 }

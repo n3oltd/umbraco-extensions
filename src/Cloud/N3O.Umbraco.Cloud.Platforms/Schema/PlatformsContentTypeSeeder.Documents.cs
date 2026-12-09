@@ -250,6 +250,7 @@ public partial class PlatformsContentTypeSeeder {
 
         var options = designer.Group(Groups.Options);
 
+        options.TextBox(x => x.TelethonId).Name(Names.EventsTelethonId).DataType(Shared.TextBox).Mandatory();
         options.DateTime(x => x.BeginAt).DataType(Shared.DateTime).Mandatory();
         options.DateTime(x => x.EndAt).DataType(Shared.DateTime).Mandatory();
 

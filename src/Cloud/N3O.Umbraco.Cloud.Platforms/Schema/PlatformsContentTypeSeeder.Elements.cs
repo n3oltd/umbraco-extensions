@@ -4,6 +4,7 @@ using N3O.Umbraco.ContentTypes;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Linq.Expressions;
+using DataTypeKeys = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypeKeys;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
@@ -33,6 +34,23 @@ public partial class PlatformsContentTypeSeeder {
         designer.Save();
     }
 
+    private void SeedCampaignDonationFormItem() {
+        var designer = _contentTypeEditor.NewElement("Platforms Donation Form Item (Campaign)",
+                                                     PlatformsConstants.DonationFormItems.Campaign);
+
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithDeterministicId();
+        designer.SetIcon("icon-categories color-black");
+        designer.AddComposition(PlatformsConstants.DonationFormItems.CompositionAlias);
+
+        designer.Group(Groups.General)
+                .ContentmentDataList(PlatformsConstants.DonationFormItems.Properties.Campaign)
+                .DataType(FindDataTypeKey(DataTypeKeys.DonationFormCampaign, DataTypeNames.DonationFormCampaign))
+                .Mandatory();
+
+        designer.Save();
+    }
+
     private void SeedDonationFormContent() {
         var designer = _contentTypeEditor.NewElement("Donation Form Content",
                                                      PlatformsConstants.DonationFormContent.CompositionAlias);
@@ -57,6 +75,17 @@ public partial class PlatformsContentTypeSeeder {
         general.Textarea(Of((DonationFormContentContent x) => x.Summary))
                .DataType(DataTypeNames.Summary)
                .Mandatory();
+
+        designer.Save();
+    }
+
+    private void SeedDonationFormItem() {
+        var designer = _contentTypeEditor.NewElement("Platforms Donation Form Item",
+                                                     PlatformsConstants.DonationFormItems.CompositionAlias);
+
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithDeterministicId();
+        designer.SetIcon("icon-donate color-black");
 
         designer.Save();
     }
@@ -131,6 +160,23 @@ public partial class PlatformsContentTypeSeeder {
 
         suggestions.BlockList(Of((FundDonationFormStateContent x) => x.RecurringSuggestedAmounts))
                    .DataType(DataTypeNames.SuggestedAmounts);
+
+        designer.Save();
+    }
+
+    private void SeedOfferingDonationFormItem() {
+        var designer = _contentTypeEditor.NewElement("Platforms Donation Form Item (Offering)",
+                                                     PlatformsConstants.DonationFormItems.Offering);
+
+        designer.InFolder(Folders.Platforms, Folders.DonationForms);
+        designer.WithDeterministicId();
+        designer.SetIcon("icon-donate color-black");
+        designer.AddComposition(PlatformsConstants.DonationFormItems.CompositionAlias);
+
+        designer.Group(Groups.General)
+                .ContentmentDataList(PlatformsConstants.DonationFormItems.Properties.Offering)
+                .DataType(FindDataTypeKey(DataTypeKeys.DonationFormOffering, DataTypeNames.DonationFormOffering))
+                .Mandatory();
 
         designer.Save();
     }

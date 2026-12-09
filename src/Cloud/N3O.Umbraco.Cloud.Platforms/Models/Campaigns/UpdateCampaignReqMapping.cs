@@ -113,15 +113,12 @@ public class UpdateCampaignReqMapping : IMapDefinition {
                 throw UnrecognisedValueException.For(src.Giving.Type);
             }
         } else if (src.Type == CampaignTypes.Telethon) {
-            dest.Telethon = new TelethonCampaignOptionsReq();
-            
-            dest.Telethon.Begin = src.Telethon.BeginAt.ToLocalDateTime().ToString("o", null);
-            dest.Telethon.End = src.Telethon.EndAt.ToLocalDateTime().ToString("o", null);
+            dest.Telethon = src.Telethon.TelethonId.TrimOrNull();
         }
     }
 
     private IReadOnlyDictionary<string, string> GetTags(CampaignContent campaign) {
-        var publishedTagValues = _tagValuesAccessor.Get();
+        var publishedTagValues = _tagValuesAccessor.Get(TaggableKinds.Campaign);
 
         if (publishedTagValues == null) {
             return null;
