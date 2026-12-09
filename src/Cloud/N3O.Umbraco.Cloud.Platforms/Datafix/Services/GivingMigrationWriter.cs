@@ -5,6 +5,7 @@ using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
+using N3O.Umbraco.Lookups;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -34,27 +35,33 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
     ];
 
     private readonly IContentEditor _contentEditor;
+    private readonly IContentHelper _contentHelper;
     private readonly IContentService _contentService;
     private readonly IContentTypeService _contentTypeService;
     private readonly IDataTypeService _dataTypeService;
     private readonly IJsonSerializer _jsonSerializer;
     private readonly ILanguageService _languageService;
     private readonly ILogger<GivingMigrationWriter> _logger;
+    private readonly ILookups _lookups;
 
     public GivingMigrationWriter(IContentEditor contentEditor,
+                                 IContentHelper contentHelper,
                                  IContentService contentService,
                                  IContentTypeService contentTypeService,
                                  IDataTypeService dataTypeService,
                                  IJsonSerializer jsonSerializer,
                                  ILanguageService languageService,
-                                 ILogger<GivingMigrationWriter> logger) {
+                                 ILogger<GivingMigrationWriter> logger,
+                                 ILookups lookups) {
         _contentEditor = contentEditor;
+        _contentHelper = contentHelper;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
         _dataTypeService = dataTypeService;
         _jsonSerializer = jsonSerializer;
         _languageService = languageService;
         _logger = logger;
+        _lookups = lookups;
     }
 
     public Guid? GetCampaignsContainerId() {
@@ -450,7 +457,14 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         CopyVerbatimState(option, publisher);
-        CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+
+        var lockedGiftType = CopyGiftTypeLock(offering, option, publisher, problems);
+
+        if (lockedGiftType == null) {
+            CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+        } else {
+            Set(publisher, GivingMigrationConstants.Properties.SuggestedGiftType, BuildDataListJson(lockedGiftType.Id));
+        }
 
         CopySuggestedAmounts(option,
                              publisher,
@@ -515,6 +529,25 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         Set(publisher, target, JsonConvert.SerializeObject(giftTypes));
+    }
+
+    private GiftType CopyGiftTypeLock(GivingMigrationOfferingRes offering,
+                                      IContent option,
+                                      IContentPublisher publisher,
+                                      ICollection<string> problems) {
+        var target = GivingMigrationConstants.Properties.LockedParameters;
+        var hasTarget = publisher.HasProperty(target) &&
+                        publisher.HasProperty(GivingMigrationConstants.Properties.SuggestedGiftType);
+
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+
+        if (problem != null) {
+            problems.Add(offering.OfferingName + ": " + problem);
+        } else if (giftType != null) {
+            Set(publisher, target, BuildDataListJson(DonationFormParameters.GiftType.Id));
+        }
+
+        return giftType;
     }
 
     private static string Describe(Exception ex) {
