@@ -1,4 +1,5 @@
-﻿using N3O.Umbraco.Extensions;
+﻿using N3O.Umbraco.Constants;
+using N3O.Umbraco.Extensions;
 using System;
 using System.Linq;
 
@@ -10,7 +11,7 @@ public static class HtmlIds {
             throw new Exception("At least one non-null context value must be specified");
         }
 
-        var context = string.Join("þ", contextValues.Select(x => x ?? "[null]"));
+        var context = string.Join(StringSeparators.Data, contextValues.Select(x => x ?? "[null]"));
 
         return $"id_{context.Sha1().Substring(0, 6)}";
     }
