@@ -1,3 +1,4 @@
+using N3O.Umbraco.Constants;
 using N3O.Umbraco.Entities;
 using Newtonsoft.Json.Linq;
 using Umbraco.Extensions;
@@ -10,6 +11,6 @@ public partial class ExternalRecord : Entity {
     public JObject Data { get; private set; }
 
     public static EntityId GetId(string source, string key) {
-        return $"{nameof(ExternalRecord)}|{source}|{key}".ToGuid();
+        return string.Join(StringSeparators.Data, nameof(ExternalRecord), source, key).ToGuid();
     }
 }

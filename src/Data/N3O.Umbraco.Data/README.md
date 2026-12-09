@@ -18,7 +18,8 @@ them, and a wrong setting produces a file that imports without error and with wr
 
 Values another system owns are kept outside content as external records: one per source and key,
 holding the record as JSON in the entity store, with an id worked out from the source and key so
-every node with the same key shares one record. Writing a record never saves or publishes content.
+every node with the same key shares one record. The source and key reserve thorn (`þ`) for the ID
+separator. Writing a record never saves or publishes content.
 The External Value property editor shows a record's value on a node as read-only text. The value
 comes with Umbraco's normal document response and is resolved after the document permission check.
 Each data type names the source, the property on the node that holds the key, a dotted path into
