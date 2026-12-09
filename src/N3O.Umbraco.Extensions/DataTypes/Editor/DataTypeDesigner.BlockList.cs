@@ -57,15 +57,15 @@ public class BlockListDataTypeDesigner : DataTypeDesigner {
     }
 
     protected override object BuildConfiguration(IDataType existing) {
-        var configuration = new BlockListConfiguration();
+        var limits = new BlockListConfiguration.NumberRange();
+        limits.Min = _minBlocks;
+        limits.Max = _maxBlocks;
 
-        configuration.Blocks = _blocks.Select(x => x.Build(_contentTypeService.GetOrThrow)).ToArray();
-        configuration.UseSingleBlockMode = _useSingleBlockMode;
-
-        if (_minBlocks.HasValue() || _maxBlocks.HasValue()) {
-            configuration.ValidationLimit.Min = _minBlocks;
-            configuration.ValidationLimit.Max = _maxBlocks;
-        }
+        var configuration = new Dictionary<string, object>();
+        configuration["blocks"] = _blocks.Select(x => x.BuildEditorConfiguration(_contentTypeService.GetOrThrow))
+                                         .ToArray();
+        configuration["useSingleBlockMode"] = _useSingleBlockMode;
+        configuration["validationLimit"] = limits;
 
         return configuration;
     }
@@ -78,10 +78,17 @@ public class BlockListDataTypeDesigner : DataTypeDesigner {
 public class BlockListBlockBuilder {
     private readonly string _elementTypeAlias;
 
+    private string _label;
     private string _settingsElementTypeAlias;
 
     public BlockListBlockBuilder(string elementTypeAlias) {
         _elementTypeAlias = elementTypeAlias;
+    }
+
+    public BlockListBlockBuilder WithLabel(string label) {
+        _label = label;
+
+        return this;
     }
 
     public BlockListBlockBuilder WithSettings(string settingsElementTypeAlias) {
@@ -100,5 +107,19 @@ public class BlockListBlockBuilder {
         }
 
         return block;
+    }
+
+    public IReadOnlyDictionary<string, object> BuildEditorConfiguration(Func<string, IContentType> resolveElementType) {
+        var block = Build(resolveElementType);
+        var configuration = new Dictionary<string, object>();
+
+        configuration["contentElementTypeKey"] = block.ContentElementTypeKey;
+        configuration["settingsElementTypeKey"] = block.SettingsElementTypeKey;
+
+        if (_label != null) {
+            configuration["label"] = _label;
+        }
+
+        return configuration;
     }
 }
