@@ -8,7 +8,6 @@ public static class DataConstants {
         public const string ContentTypes = "ContentTypes";
         public const string DataTypes = "DataTypes";
         public const string Exports = "Exports";
-        public const string ExternalValues = "ExternalValues";
         public const string Imports = "Imports";
     }
 

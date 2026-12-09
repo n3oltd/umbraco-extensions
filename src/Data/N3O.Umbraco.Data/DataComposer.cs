@@ -4,14 +4,18 @@ using N3O.Umbraco.Data.Builders;
 using N3O.Umbraco.Data.Converters;
 using N3O.Umbraco.Data.DataTypes;
 using N3O.Umbraco.Data.Filters;
+using N3O.Umbraco.Data.Presentation;
 using N3O.Umbraco.Data.Providers;
 using N3O.Umbraco.Data.UIBuilder;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Utilities;
 using OfficeOpenXml;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Umbraco.Cms.Api.Management;
+using Umbraco.Cms.Api.Management.Factories;
 using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
@@ -23,6 +27,7 @@ using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Data;
 
+[ComposeAfter(typeof(ManagementApiComposer))]
 public class DataComposer : Composer {
     public override void Compose(IUmbracoBuilder builder) {
         ExcelPackage.License.SetNonCommercialOrganization("N3O");
@@ -34,6 +39,7 @@ public class DataComposer : Composer {
         
         builder.Services.AddTransient<ISummaryFieldsBuilder, SummaryFieldsBuilder>();
         builder.Services.AddScoped<IExternalValues, ExternalValues>();
+        RegisterExternalValuePresentation(builder);
 
         RegisterApis(builder);
         RegisterContentSummarisers(builder);
@@ -54,8 +60,39 @@ public class DataComposer : Composer {
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.ContentTypes);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.DataTypes);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Exports);
-        builder.Services.AddOpenApiDocument(DataConstants.ApiNames.ExternalValues);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Imports);
+    }
+
+    private void RegisterExternalValuePresentation(IUmbracoBuilder builder) {
+        var services = builder.Services;
+        var registration = services.LastOrDefault(x => x.ServiceType == typeof(IDocumentPresentationFactory) &&
+                                                       !x.IsKeyedService);
+
+        if (registration == null) {
+            return;
+        }
+
+        var innerKey = typeof(ExternalValueDocumentPresentationFactory);
+        services.Remove(registration);
+
+        if (registration.ImplementationInstance is IDocumentPresentationFactory instance) {
+            services.AddKeyedSingleton<IDocumentPresentationFactory>(innerKey, instance);
+        } else {
+            var innerRegistration = ServiceDescriptor.DescribeKeyed(
+                typeof(IDocumentPresentationFactory),
+                innerKey,
+                (sp, _) => registration.ImplementationFactory?.Invoke(sp) ??
+                           ActivatorUtilities.CreateInstance(sp, registration.ImplementationType),
+                registration.Lifetime);
+
+            services.Add(innerRegistration);
+        }
+
+        services.AddTransient<IDocumentPresentationFactory>(sp => {
+            var inner = sp.GetRequiredKeyedService<IDocumentPresentationFactory>(innerKey);
+
+            return ActivatorUtilities.CreateInstance<ExternalValueDocumentPresentationFactory>(sp, inner);
+        });
     }
     
     private void RegisterContentSummarisers(IUmbracoBuilder builder) {

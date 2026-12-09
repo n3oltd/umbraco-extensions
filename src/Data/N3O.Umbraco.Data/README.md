@@ -19,11 +19,14 @@ them, and a wrong setting produces a file that imports without error and with wr
 Values another system owns are kept outside content as external records: one per source and key,
 holding the record as JSON in the entity store, with an id worked out from the source and key so
 every node with the same key shares one record. Writing a record never saves or publishes content.
-The External Value property editor shows a record's value on a node, read-only, and stores nothing;
-each data type names the source, the property on the node that holds the key, a dotted path into the
-record and whether the value is text, a number or a date. `IExternalValues` gives a site the
+The External Value property editor shows a record's value on a node as read-only text. The value
+comes with Umbraco's normal document response and is resolved after the document permission check.
+Each data type names the source, the property on the node that holds the key, a dotted path into
+the record and whether the value is text, a number or a date. `IExternalValues` gives a site the
 effective value: the `<alias>Override` property when it is filled, otherwise the record's value.
-External Value properties are left out of imports and exports.
+External Value properties store nothing and are left out of imports and exports.
+Use a server-managed, read-only key to link documents to records with restricted values. If the key
+varies by culture or segment, configure the External Value property to vary along the same dimension.
 
 It also carries the table and workbook builders the rest of the estate uses to produce spreadsheets,
 where attributes on a row class declare the column title, order, formatting and alignment.

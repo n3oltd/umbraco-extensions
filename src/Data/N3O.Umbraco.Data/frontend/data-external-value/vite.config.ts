@@ -5,5 +5,4 @@ export default n3oPluginConfig({
         'N3O.Umbraco.Data.ExternalValue/external-value': 'src/external-value.ts',
     },
     outDir: 'dist',
-    additionalExternals: ['@n3oltd/backoffice-core'],
 });

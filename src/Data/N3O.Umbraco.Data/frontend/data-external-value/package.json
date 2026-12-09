@@ -8,7 +8,6 @@
         "watch": "vite build --watch"
     },
     "devDependencies": {
-        "@repo/build-config": "*",
-        "@n3oltd/backoffice-core": "*"
+        "@repo/build-config": "*"
     }
 }
