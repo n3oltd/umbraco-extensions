@@ -82,6 +82,10 @@ public static class PlatformsConstants {
         public const string SuggestedAmount = "platformsDonationFormStateSuggestedAmount";
     }
 
+    public static class ElementLinkFragmentKeys {
+        public const string ElementLink = "n3o";
+    }
+
     public static class Feeds {
         public const string Alias = "feeds";
 
