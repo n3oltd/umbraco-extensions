@@ -69,7 +69,15 @@ public class ExternalValues : IExternalValues {
         }
 
         var record = await GetRecordAsync(ExternalRecord.GetId(configuration.Source, key));
-        var token = record?.Data?.SelectToken(configuration.Path);
+        var token = (JToken) record?.Data;
+
+        foreach (var part in (configuration.Path ?? string.Empty).Split('.')) {
+            if (string.IsNullOrWhiteSpace(part) || token is not JObject obj) {
+                return null;
+            }
+
+            token = obj[part];
+        }
 
         if (token == null || token.Type == JTokenType.Null) {
             return null;
