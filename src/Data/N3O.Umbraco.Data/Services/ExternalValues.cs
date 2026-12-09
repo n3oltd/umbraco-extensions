@@ -95,14 +95,23 @@ public class ExternalValues : IExternalValues {
         return _records.GetOrAddAtomicAsync(id, () => _repository.GetAsync(id));
     }
 
+    private LocalDate ConvertDateOverride(object value) {
+        switch (value) {
+            case DateTime dateTime:
+                return dateTime.ToLocalDate();
+
+            case DateOnly dateOnly:
+                return LocalDate.FromDateOnly(dateOnly);
+
+            default:
+                throw new Exception($"A {value.GetType().Name} override is not a date");
+        }
+    }
+
     private object ConvertOverride(object value, string format) {
         switch (format) {
             case DataConstants.ExternalValueFormats.Date:
-                return value switch {
-                    DateTime dateTime => dateTime.ToLocalDate(),
-                    DateOnly dateOnly => LocalDate.FromDateOnly(dateOnly),
-                    _ => throw new Exception($"A {value.GetType().Name} override is not a date")
-                };
+                return ConvertDateOverride(value);
 
             case DataConstants.ExternalValueFormats.Number:
                 return Convert.ToDecimal(value, CultureInfo.InvariantCulture);
