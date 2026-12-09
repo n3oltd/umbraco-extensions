@@ -17,6 +17,10 @@ public static class TypesenseHelper {
     public static IReadOnlyList<CollectionInfo> GetAllCollections() => CollectionsMap.Values.ToList();
     
     public static CollectionInfo GetCollection<TDocument>() => CollectionsMap.GetValueOrDefault(typeof(TDocument));
+
+    public static string GetContentCollectionFilter(Guid collectionKey) {
+        return $"{TypesenseConstants.Fields.CollectionIds}:=[{collectionKey}]";
+    }
     
     public static void RegisterCollectionFor<TDocument>(params string[] contentTypeAliases) {
         var attribute = typeof(TDocument).GetCustomAttribute<CollectionAttribute>();

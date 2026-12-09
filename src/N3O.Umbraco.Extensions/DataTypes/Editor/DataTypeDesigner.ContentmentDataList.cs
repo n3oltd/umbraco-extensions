@@ -9,6 +9,8 @@ using Umbraco.Cms.Core.Services;
 namespace N3O.Umbraco.DataTypes;
 
 public class ContentmentDataListDataTypeDesigner : DataTypeDesigner {
+    private const string CheckboxListEditor =
+        "Umbraco.Community.Contentment.DataEditors.CheckboxListDataListEditor, Umbraco.Community.Contentment";
     private const string ItemPickerEditor =
         "Umbraco.Community.Contentment.DataEditors.ItemPickerDataListEditor, Umbraco.Community.Contentment";
 
@@ -16,6 +18,7 @@ public class ContentmentDataListDataTypeDesigner : DataTypeDesigner {
     private Type _dataSourceType;
     private bool _enableMultiple;
     private int _maxItems;
+    private bool _useCheckboxList;
 
     public ContentmentDataListDataTypeDesigner(IDataTypeService dataTypeService,
                                                IDataTypeContainerService dataTypeContainerService,
@@ -51,11 +54,43 @@ public class ContentmentDataListDataTypeDesigner : DataTypeDesigner {
         return this;
     }
 
+    public ContentmentDataListDataTypeDesigner UseCheckboxList() {
+        _useCheckboxList = true;
+
+        return this;
+    }
+
     protected override object BuildConfiguration(IDataType existing) {
         if (!_dataSourceType.HasValue()) {
             throw new Exception($"Data list {Name.Quote()} has no data source");
         }
 
+        var listEditor = new Dictionary<string, object>();
+
+        listEditor["key"] = _useCheckboxList ? CheckboxListEditor : ItemPickerEditor;
+        listEditor["value"] = _useCheckboxList ? BuildCheckboxListConfiguration() : BuildItemPickerConfiguration();
+
+        var configuration = new Dictionary<string, object>();
+
+        configuration["dataSource"] = BuildContentmentDataSource(_dataSourceType, new Dictionary<string, object>());
+        configuration["listEditor"] = new[] { listEditor };
+        configuration["preview"] = null;
+
+        return configuration;
+    }
+
+    private Dictionary<string, object> BuildCheckboxListConfiguration() {
+        var configuration = new Dictionary<string, object>();
+
+        configuration["checkAll"] = "0";
+        configuration["showDescriptions"] = "0";
+        configuration["showIcons"] = "0";
+        configuration["allowClear"] = _allowClear ? "1" : "0";
+
+        return configuration;
+    }
+
+    private Dictionary<string, object> BuildItemPickerConfiguration() {
         var listEditorValue = new Dictionary<string, object>();
 
         listEditorValue["overlaySize"] = "small";
@@ -69,18 +104,7 @@ public class ContentmentDataListDataTypeDesigner : DataTypeDesigner {
             listEditorValue["enableMultiple"] = "1";
         }
 
-        var listEditor = new Dictionary<string, object>();
-
-        listEditor["key"] = ItemPickerEditor;
-        listEditor["value"] = listEditorValue;
-
-        var configuration = new Dictionary<string, object>();
-
-        configuration["dataSource"] = BuildContentmentDataSource(_dataSourceType, new Dictionary<string, object>());
-        configuration["listEditor"] = new[] { listEditor };
-        configuration["preview"] = null;
-
-        return configuration;
+        return listEditorValue;
     }
 
     protected override string EditorAlias => "Umbraco.Community.Contentment.DataList";

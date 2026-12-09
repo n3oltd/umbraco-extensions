@@ -36,3 +36,16 @@ missing it resolves as null rather than failing at startup, so a site without Ty
 normally and fails at the point something searches. `SearchApiKey` is the key handed to the browser
 and should be search-only — `ApiKey` can write to the index. The connection is always made over
 HTTPS.
+
+## Collection Search
+
+A site opts in by appending `CollectionSearchSchema` to its Umbraco components and adding the
+`collectionSearch` composition to its collection document type. The composition provides the
+Search tab, including the index, facets, sort choices, page sizes, and empty state. A site supplies
+its sort options through a lookup collection of `SearchSortOption`.
+
+The index picker offers registered schemas with an indexed `collection_ids` string array. The
+site's indexer fills that array with the content collection keys, and
+`TypesenseHelper.GetContentCollectionFilter` builds the matching search filter. The facet picker
+reads the selected schema. A range requires a sortable numeric facet and excludes its upper
+bound. The listing layout chooses its view and browser results template.
