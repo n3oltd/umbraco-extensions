@@ -28,3 +28,15 @@ absolute origin that media URLs sent to the cloud are rewritten onto, because th
 them outside this site and a site-relative path would not resolve there. Left unset, it falls back
 to the production base URL held in Umbraco settings content, and a site with neither raises an error
 when it first has to build a media URL.
+
+## Element links
+
+A shareable element link on the site's own domain, `/e/<element>/<action>?<parameters>`, opens the
+app where it is installed. Without the app the site answers it, always with a temporary redirect
+and never a 404. The redirect goes to the page the published campaigns file gives for the link's
+`offering`, or for its `campaign` when it names no offering, rebased onto the site; a giving
+campaign's offering goes to its campaign's page. The link rides in the fragment, percent-encoded,
+as `#n3o=<element>/<action>?<parameters>`, for platforms.js to open on arrival. A link whose
+campaign or offering is missing, or that names neither, goes to the Donate page with the same
+fragment, and the site root when no Donate page is set. When the campaigns file can't be read, the
+site answers 503, as it does for a platforms page whose file can't be read.
