@@ -76,8 +76,8 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
 
         if (isLocked && !fundDimension.IsActive) {
             ErrorResult(property, $"cannot include {parameter.Name} as that fund dimension is not in use");
-        } else if (fundDimensionOptions != null) {
-            HasFixedDimension(content, getAllowedValues(fundDimensionOptions), propertyAlias, isLocked);
+        } else if (isLocked) {
+            HasFixedDimension(content, fundDimensionOptions.IfNotNull(getAllowedValues), propertyAlias, true);
         }
     }
 

@@ -279,7 +279,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                 blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
                                    GivingMigrationConstants.Severities.Blocker,
                                    propertyAlias: string.Join(", ", missingAliases),
-                                   detail: "The fund donation form state is missing " +
+                                   detail: "The fund offering type is missing " +
                                            string.Join(" and ", missingAliases) + ", so the hide settings on " +
                                            affected + " fund options would be lost. Restore " + pronoun + " by " +
                                            "restarting the site so the platforms schema migrations add " + pronoun +
