@@ -17,7 +17,9 @@ missing, rather than falling back to a name another site could also resolve.
 
 Content is indexed when it is published and removed when it is unpublished or deleted, including
 when the change arrives by a uSync push, since each environment maintains its own collection.
-Commands exist to index one item or everything of a type, which is how a site is first populated or
+A published item is also re-indexed when something it depends on changes, such as an external
+record it reads or a page it picks (see "Dependency changes" in the Scheduler README). Commands
+exist to index one item or everything of a type, which is how a site is first populated or
 repaired.
 
 ```json
