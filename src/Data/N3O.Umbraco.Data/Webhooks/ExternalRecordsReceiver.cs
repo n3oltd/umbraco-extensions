@@ -1,9 +1,11 @@
+using AsyncKeyedLock;
 using N3O.Umbraco.Constants;
 using N3O.Umbraco.Data.Entities;
 using N3O.Umbraco.Data.Models;
 using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
+using N3O.Umbraco.Utilities;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -18,10 +20,14 @@ namespace N3O.Umbraco.Data.Webhooks;
 [WebhookReceiver(HookIds.ExternalRecords)]
 public class ExternalRecordsReceiver : WebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
+    private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
 
-    public ExternalRecordsReceiver(IJsonProvider jsonProvider, IRepository<ExternalRecord> repository) {
+    public ExternalRecordsReceiver(IJsonProvider jsonProvider,
+                                   AsyncKeyedLocker<string> locker,
+                                   IRepository<ExternalRecord> repository) {
         _jsonProvider = jsonProvider;
+        _locker = locker;
         _repository = repository;
     }
 
@@ -33,14 +39,19 @@ public class ExternalRecordsReceiver : WebhookReceiver {
         var source = webhookExternalRecord.Source;
         var key = webhookExternalRecord.Key;
         var data = webhookExternalRecord.Data;
-        var externalRecord = await _repository.GetAsync(ExternalRecord.GetId(source, key), cancellationToken);
+        var id = ExternalRecord.GetId(source, key);
+        var lockKey = LockKey.Generate<ExternalRecordsReceiver>(id);
 
-        if (externalRecord == null) {
-            await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
-        } else {
-            externalRecord.Update(data);
+        using (await _locker.LockAsync(lockKey, cancellationToken)) {
+            var externalRecord = await _repository.GetAsync(id, cancellationToken);
 
-            await _repository.UpdateAsync(externalRecord);
+            if (externalRecord == null) {
+                await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
+            } else {
+                externalRecord.Update(data);
+
+                await _repository.UpdateAsync(externalRecord);
+            }
         }
     }
 
