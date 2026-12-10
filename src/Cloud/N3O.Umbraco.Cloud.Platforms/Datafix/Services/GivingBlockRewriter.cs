@@ -17,6 +17,7 @@ using Umbraco.Cms.Core.PropertyEditors;
 using Umbraco.Cms.Core.Serialization;
 using Umbraco.Cms.Core.Services;
 using BlockKeys = N3O.Umbraco.Cloud.Platforms.GivingMigrationConstants.Blocks;
+using JToken = Newtonsoft.Json.Linq.JToken;
 using UmbracoPropertyEditors = Umbraco.Cms.Core.Constants.PropertyEditors;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 using UmbracoUdi = Umbraco.Cms.Core.Constants.UdiEntityType;
