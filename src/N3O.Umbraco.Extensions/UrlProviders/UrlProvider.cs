@@ -115,7 +115,9 @@ public abstract class UrlProvider : IUrlProvider {
 
             var contentDefaultUrl = _defaultUrlProvider.GetUrl(content, mode, culture, current);
 
-            return UrlInfo.AsUrl(contentDefaultUrl.Url?.ToString().Replace(collection.Url(), page.Url()), Alias, culture);
+            var url = contentDefaultUrl.Url?.ToString().Replace(collection.Url(), page.Url());
+
+            return UrlInfo.AsUrl(url, Alias, culture);
         }
 
         return null;

@@ -46,7 +46,9 @@ public abstract class ContentFinder : IContentFinder {
         }
         
         if (!contentCollections.IsSingle()) {
-            throw new Exception($"Found multiple content collections for {contentCollectionTypeAlias}: {contentCollections.Select(x => x.Id).ToCsv(true)}");
+            var ids = contentCollections.Select(x => x.Id).ToCsv(true);
+
+            throw new Exception($"Found multiple content collections for {contentCollectionTypeAlias}: {ids}");
         }
 
         return FindRelocatedContentAsync(pages.Single(), contentCollections.Single(), contentTypeAlias, request);
