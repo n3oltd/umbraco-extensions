@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using N3O.Umbraco.Dependencies;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Mediator;
 using N3O.Umbraco.Scheduler.Attributes;
@@ -33,6 +34,7 @@ public class SchedulerComposer : IComposer {
     public void Compose(IUmbracoBuilder builder) {
         builder.Services.AddSingleton<IJobUrlProvider, JobUrlProvider>();
         builder.Services.AddTransient<IBackgroundJob, BackgroundJob>();
+        builder.Services.AddTransient<IDependencyChanges, DependencyChanges>();
 
         var settings = builder.Config.GetSection(SchedulerSettings.SectionName).Get<SchedulerSettings>() ??
                        new SchedulerSettings();
