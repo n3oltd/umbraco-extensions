@@ -3,7 +3,6 @@ using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Extensions;
-using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Media;
 using Slugify;
 using System.Collections.Generic;
@@ -11,8 +10,6 @@ using System.Linq;
 using Umbraco.Cms.Core.Mapping;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Extensions;
-using FundDimensionValues = N3O.Umbraco.Giving.Allocations.Models.FundDimensionValues;
-using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
@@ -64,14 +61,7 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         dest.FormState = ctx.Map<OfferingContent, DonationFormStateReq>(src);
 
         if (!src.FormState.CustomFormState.HasValue()) {
-            var fundDimensions = new FundDimensionValues(src.FormState.Dimension1,
-                                                         src.FormState.Dimension2,
-                                                         src.FormState.Dimension3,
-                                                         src.FormState.Dimension4);
-
-            dest.FormState.LockedParameters = GetLockedParameters(fundDimensions,
-                                                                  src.FormState.Fund?.LockedAmount ?? 0m,
-                                                                  src.FormState.Fund?.LockedGiftType).ToList();
+            dest.FormState.LockedParameters = GetLockedParameters(src.FormState).ToList();
         }
 
         dest.Options = new OfferingOptionsReq();
@@ -82,9 +72,11 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         }
     }
 
-    private static IReadOnlyList<DonationFormParameter> GetLockedParameters(IFundDimensionValues fundDimensions,
-                                                                            decimal amount,
-                                                                            OurGiftType giftType) {
+    private static IReadOnlyList<DonationFormParameter> GetLockedParameters(DonationFormStateContent formState) {
+        var amount = formState.Fund?.LockedAmount ?? 0m;
+        var fundDimensions = formState.GetFixedFundDimensionValues();
+        var giftType = formState.Fund?.LockedGiftType;
+
         var lockedParameters = new List<DonationFormParameter>();
 
         if (amount.IsGreaterThanZero()) {
