@@ -3,7 +3,8 @@
 Gives editors the content types behind the giving platform — campaigns, offerings, cross-sells,
 crowdfunding campaigns, donation form content and state, Qurbani seasons and the Zakat calculator —
 and publishes what they edit to the cloud, so the front end reads it from the platform rather than
-from Umbraco.
+from Umbraco. The Zakat calculator is the exception: the Zakat service no longer receives its
+settings, so publishing them sends nothing.
 
 Publication is event-driven. Saving, publishing, unpublishing or deleting one of these content items
 raises a notification whose handler builds the corresponding request and queues it as a background
