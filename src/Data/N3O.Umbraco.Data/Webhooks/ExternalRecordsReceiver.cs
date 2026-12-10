@@ -22,13 +22,16 @@ public class ExternalRecordsReceiver : WebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
+    private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
-                                   IRepository<ExternalRecord> repository) {
+                                   IRepository<ExternalRecord> repository,
+                                   ExternalRecordsSettings settings) {
         _jsonProvider = jsonProvider;
         _locker = locker;
         _repository = repository;
+        _settings = settings;
     }
 
     protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
@@ -53,6 +56,13 @@ public class ExternalRecordsReceiver : WebhookReceiver {
                 await _repository.UpdateAsync(externalRecord);
             }
         }
+    }
+
+    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
+        var suppliedKey = payload.GetHeader(Headers.ExternalRecordsKey);
+        var isAuthorised = _settings.Key.HasValue() && suppliedKey.EqualsSecret(_settings.Key);
+
+        return Task.FromResult(isAuthorised);
     }
 
     private bool IsValidIdPart(string value) {
