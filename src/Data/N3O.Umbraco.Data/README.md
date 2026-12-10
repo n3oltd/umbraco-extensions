@@ -24,9 +24,9 @@ Another system writes a record by posting it to the `ExternalRecords` webhook as
 `key` and `data`. The first post for a source and key adds the record, and each post processed after
 it replaces its data, whichever was sent first. A post is processed only when its
 `N3O-External-Records-Key` header matches `N3O:ExternalRecords:SharedSecret` in the site's
-configuration, so a site with no shared secret configured writes no records. A post without a source, a key or data, or with a
-thorn in the source or key, writes nothing: the webhook still answers it, and processing it fails
-with an error.
+configuration, so a site with no shared secret configured writes no records. A post without a
+source, a key or data, or with a thorn in the source or key, writes nothing: the webhook still
+answers it, and processing it fails with an error.
 Code that reacts to a record change registers a `ChangeFeed<ExternalRecord>`.
 The External Value property editor shows a record's value on a node as read-only text. The value
 comes with Umbraco's normal document response and is resolved after the document permission check.
