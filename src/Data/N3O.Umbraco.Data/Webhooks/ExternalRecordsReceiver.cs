@@ -1,0 +1,68 @@
+using N3O.Umbraco.Constants;
+using N3O.Umbraco.Data.Entities;
+using N3O.Umbraco.Data.Models;
+using N3O.Umbraco.Entities;
+using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Json;
+using N3O.Umbraco.Webhooks.Attributes;
+using N3O.Umbraco.Webhooks.Extensions;
+using N3O.Umbraco.Webhooks.Models;
+using N3O.Umbraco.Webhooks.Receivers;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using static N3O.Umbraco.Data.DataConstants.Webhooks;
+
+namespace N3O.Umbraco.Data.Webhooks;
+
+[WebhookReceiver(HookIds.ExternalRecords)]
+public class ExternalRecordsReceiver : WebhookReceiver {
+    private readonly IJsonProvider _jsonProvider;
+    private readonly IRepository<ExternalRecord> _repository;
+
+    public ExternalRecordsReceiver(IJsonProvider jsonProvider, IRepository<ExternalRecord> repository) {
+        _jsonProvider = jsonProvider;
+        _repository = repository;
+    }
+
+    protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+        var webhookExternalRecord = payload.GetBody<WebhookExternalRecord>(_jsonProvider);
+
+        Validate(webhookExternalRecord);
+
+        var source = webhookExternalRecord.Source;
+        var key = webhookExternalRecord.Key;
+        var data = webhookExternalRecord.Data;
+        var externalRecord = await _repository.GetAsync(ExternalRecord.GetId(source, key), cancellationToken);
+
+        if (externalRecord == null) {
+            await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
+        } else {
+            externalRecord.Update(data);
+
+            await _repository.UpdateAsync(externalRecord);
+        }
+    }
+
+    private bool IsValidIdPart(string value) {
+        return value.HasValue() && !value.Contains(StringSeparators.Data);
+    }
+
+    private void Validate(WebhookExternalRecord webhookExternalRecord) {
+        if (webhookExternalRecord == null) {
+            throw new Exception("No external record specified");
+        }
+
+        if (!IsValidIdPart(webhookExternalRecord.Source)) {
+            throw new Exception("Invalid source specified");
+        }
+
+        if (!IsValidIdPart(webhookExternalRecord.Key)) {
+            throw new Exception("Invalid key specified");
+        }
+
+        if (webhookExternalRecord.Data == null) {
+            throw new Exception("No record data specified");
+        }
+    }
+}

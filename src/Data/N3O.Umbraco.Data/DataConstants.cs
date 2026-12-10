@@ -86,6 +86,7 @@ public static class DataConstants {
 
     public static class Webhooks {
         public static class HookIds {
+            public const string ExternalRecords = nameof(ExternalRecords);
             public const string Import = nameof(Import);
         }
         
