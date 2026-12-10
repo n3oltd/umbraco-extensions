@@ -21,8 +21,10 @@ holding the record as JSON in the entity store, with an id worked out from the s
 every node with the same key shares one record. The source and key reserve thorn (`þ`) for the ID
 separator. Writing a record never saves or publishes content.
 Another system writes a record by posting it to the `ExternalRecords` webhook as JSON with `source`,
-`key` and `data`. The first post for a source and key adds the record, and every later one replaces
-its data. A post without a source, a key or data, or with a thorn in the source or key, is refused.
+`key` and `data`. The first post for a source and key adds the record, and each post processed after
+it replaces its data, whichever was sent first. A post without a source, a key or data, or with a
+thorn in the source or key, writes nothing: the webhook still answers it, and the job that processes
+it fails.
 Code that reacts to a record change registers a `ChangeFeed<ExternalRecord>`.
 The External Value property editor shows a record's value on a node as read-only text. The value
 comes with Umbraco's normal document response and is resolved after the document permission check.
