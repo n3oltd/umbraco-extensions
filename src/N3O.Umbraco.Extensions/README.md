@@ -14,3 +14,8 @@ exchange primitives; and the extension methods the rest of the estate shares.
 `OurAssemblies.Configure` must run before anything resolves types, which is why the host calls it
 first. Types carrying `[Experimental]` are skipped by `RegisterAll` unless the matching dev flag is
 set, so an experimental contribution compiles and ships without being wired up.
+
+Content kept in a folder outside the page tree, such as blog posts, events and vacancies, can be
+served under a page elsewhere: a `UrlProvider` and a `ContentFinder` relocate it under a special page,
+declared as a `SpecialContent` in an `ISpecialContents` class and picked in the site's URL Settings.
+Until the picker is set, the page is found by its document type instead.
