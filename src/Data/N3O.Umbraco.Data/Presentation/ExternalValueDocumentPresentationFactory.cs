@@ -43,32 +43,19 @@ public class ExternalValueDocumentPresentationFactory : IDocumentPresentationFac
     public async Task<DocumentResponseModel> CreateResponseModelAsync(IContent content,
                                                                       ContentScheduleCollection schedule) {
         var response = await _inner.CreateResponseModelAsync(content, schedule);
-        var editorAlias = DataConstants.PropertyEditorAliases.ExternalValue;
-        var properties = content.Properties
-                                .Where(x => x.PropertyType.PropertyEditorAlias.EqualsInvariant(editorAlias))
-                                .ToList();
 
-        if (properties.Count == 0) {
-            return response;
-        }
-
-        var values = response.Values.Where(x => !x.EditorAlias.EqualsInvariant(editorAlias)).ToList();
-
-        foreach (var property in properties) {
-            try {
-                await AddValuesAsync(content, property, response.Variants, values);
-            } catch (Exception ex) when (ex is not OperationCanceledException) {
-                LogLookupFailure(ex, content, property);
-            }
-        }
-
-        response.Values = values;
+        await AddExternalValuesAsync(content, response, published: false);
 
         return response;
     }
 
-    public Task<PublishedDocumentResponseModel> CreatePublishedResponseModelAsync(IContent content) =>
-        _inner.CreatePublishedResponseModelAsync(content);
+    public async Task<PublishedDocumentResponseModel> CreatePublishedResponseModelAsync(IContent content) {
+        var response = await _inner.CreatePublishedResponseModelAsync(content);
+
+        await AddExternalValuesAsync(content, response, published: true);
+
+        return response;
+    }
 
     public DocumentItemResponseModel CreateItemResponseModel(IDocumentEntitySlim entity) =>
         _inner.CreateItemResponseModel(entity);
@@ -82,8 +69,32 @@ public class ExternalValueDocumentPresentationFactory : IDocumentPresentationFac
     public DocumentTypeReferenceResponseModel CreateDocumentTypeReferenceResponseModel(IDocumentEntitySlim entity) =>
         _inner.CreateDocumentTypeReferenceResponseModel(entity);
 
+    private async Task AddExternalValuesAsync(IContent content, DocumentResponseModel response, bool published) {
+        var editorAlias = DataConstants.PropertyEditorAliases.ExternalValue;
+        var properties = content.Properties
+                                .Where(x => x.PropertyType.PropertyEditorAlias.EqualsInvariant(editorAlias))
+                                .ToList();
+
+        if (properties.Count == 0) {
+            return;
+        }
+
+        var values = response.Values.Where(x => !x.EditorAlias.EqualsInvariant(editorAlias)).ToList();
+
+        foreach (var property in properties) {
+            try {
+                await AddValuesAsync(content, property, published, response.Variants, values);
+            } catch (Exception ex) when (ex is not OperationCanceledException) {
+                LogLookupFailure(ex, content, property);
+            }
+        }
+
+        response.Values = values;
+    }
+
     private async Task AddValuesAsync(IContent content,
                                       IProperty property,
+                                      bool published,
                                       IEnumerable<DocumentVariantResponseModel> variants,
                                       List<DocumentValueResponseModel> values) {
         var dataType = await _dataTypeService.GetAsync(property.PropertyType.DataTypeKey);
@@ -113,7 +124,7 @@ public class ExternalValueDocumentPresentationFactory : IDocumentPresentationFac
         foreach (var (culture, segment) in variations) {
             var keyCulture = keyVariesByCulture ? culture : null;
             var keySegment = keyVariesBySegment ? segment : null;
-            var key = keyProperty.GetValue(keyCulture, keySegment)?.ToString();
+            var key = keyProperty.GetValue(keyCulture, keySegment, published)?.ToString();
 
             try {
                 var value = await _externalValues.GetRecordValueAsync(configuration, key);
