@@ -41,6 +41,12 @@ public static class DataConstants {
         }
     }
 
+    public static class ExternalValueFormats {
+        public const string Date = "date";
+        public const string Number = "number";
+        public const string Text = "text";
+    }
+
     public static class Limits {
         public static class Columns {
             public static readonly int MaxValues = 10;
@@ -54,6 +60,7 @@ public static class DataConstants {
     }
 
     public static class PropertyEditorAliases {
+        public const string ExternalValue = "N3O.Umbraco.Data.ExternalValue";
         public const string ImportNoticesViewer = "N3O.Umbraco.Data.ImportNoticesViewer";
         public const string ImportDataEditor = "N3O.Umbraco.Data.ImportDataEditor";
     }

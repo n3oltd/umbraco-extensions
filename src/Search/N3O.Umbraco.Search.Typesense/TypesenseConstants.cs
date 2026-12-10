@@ -3,6 +3,10 @@
 public static class TypesenseConstants {
     public const string BackOfficeApiName = "TypesenseDevTools";
 
+    public static class Fields {
+        public const string CollectionIds = "collection_ids";
+    }
+
     public static class Configuration {
         public static readonly string Section = "Typesense";
     }
