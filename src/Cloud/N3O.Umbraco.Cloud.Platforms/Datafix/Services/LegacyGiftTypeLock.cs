@@ -81,7 +81,7 @@ public static class LegacyGiftTypeLock {
 
         if (!hasTarget) {
             problem = hiddenAlias + " is set, but the fund offering type has no " +
-                      GivingMigrationConstants.Properties.LockedParameters + " property to carry it";
+                      GivingMigrationConstants.Properties.LockedGiftType + " property to carry it";
 
             return null;
         }

@@ -35,9 +35,9 @@ public class PlatformsSchemaPlan : MigrationPlan {
     ];
 
     public static IReadOnlyList<string> RequiredDataTypes => [
-        DataTypeNames.DonationFormParametersMultiple,
         DataTypeNames.ElementEmbedCodeLabel,
         DataTypeNames.FundraiserTag,
+        Shared.GiftType,
         DataTypeNames.GiftTypesMultiple,
         DataTypeNames.Percentage,
         Shared.Money,

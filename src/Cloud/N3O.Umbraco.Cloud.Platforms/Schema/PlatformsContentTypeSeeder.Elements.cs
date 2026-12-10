@@ -6,7 +6,6 @@ using System;
 using System.Linq.Expressions;
 using DataTypeKeys = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypeKeys;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
-using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
 using Folders = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Folders;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
 using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
@@ -104,16 +103,18 @@ public partial class PlatformsContentTypeSeeder {
         var options = designer.Group(Groups.Options);
 
         options.TextBox(Of((DonationFormStateContent x) => x.NotesLabel)).DataType(Shared.TextBox);
-        options.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension1)).DataType(Shared.FundDimension1);
-        options.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension2)).DataType(Shared.FundDimension2);
-        options.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension3)).DataType(Shared.FundDimension3);
+        options.Textarea(Of((DonationFormStateContent x) => x.CustomFormState)).DataType(Shared.Textarea);
+
+        var locked = designer.Group(Groups.Locked);
+
+        locked.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension1)).DataType(Shared.FundDimension1);
+        locked.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension2)).DataType(Shared.FundDimension2);
+        locked.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension3)).DataType(Shared.FundDimension3);
 
         if (HasDataType(Shared.FundDimension4)) {
-            options.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension4))
-                   .DataType(Shared.FundDimension4);
+            locked.ContentmentDataList(Of((DonationFormStateContent x) => x.Dimension4))
+                  .DataType(Shared.FundDimension4);
         }
-
-        options.Textarea(Of((DonationFormStateContent x) => x.CustomFormState)).DataType(Shared.Textarea);
 
         designer.Save();
     }
@@ -142,16 +143,20 @@ public partial class PlatformsContentTypeSeeder {
         designer.InFolder(Folders.Platforms, Folders.DonationForms);
         designer.WithDeterministicId();
 
-        var general = designer.Group(Groups.General);
+        designer.Group(Groups.General)
+                .ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
+                .DataType(Shared.DonationItem)
+                .Mandatory();
 
-        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.DonationItem))
-               .DataType(Shared.DonationItem)
-               .Mandatory();
+        var locked = designer.Group(Groups.Locked);
 
-        general.ContentmentDataList(Of((FundDonationFormStateContent x) => x.LockedParameters))
-               .Name(Names.Locked)
-               .DataType(DataTypeNames.DonationFormParametersMultiple)
-               .Description(Descriptions.Locked);
+        locked.ContentmentDataList(Of((FundDonationFormStateContent x) => x.LockedGiftType))
+              .Name(Names.GiftType)
+              .DataType(Shared.GiftType);
+
+        locked.Decimal(Of((FundDonationFormStateContent x) => x.LockedAmount))
+              .Name(Names.Amount)
+              .DataType(Shared.Money);
 
         var suggestions = designer.Group(Groups.Suggestions);
 

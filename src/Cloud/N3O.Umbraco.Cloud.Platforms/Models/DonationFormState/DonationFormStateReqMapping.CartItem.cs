@@ -23,15 +23,21 @@ public partial class DonationFormStateReqMapping {
         cartItem.Currency = currency;
 
         var amount = 0d;
-        
+        var lockedAmount = src.FormState.Fund?.LockedAmount ?? 0m;
+
         if (src is CrossSellContent crossSellContent && crossSellContent.Amount.HasValue()) {
             amount = (double) crossSellContent.Amount;
+        } else if (lockedAmount.IsGreaterThanZero()) {
+            amount = (double) lockedAmount;
         }
 
         var allocationIntent = await src.FormState.ToAllocationIntentReqAsync(_cdnClient, currency, amount);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        SetCartItemAllocation(cartItem, allocationIntent, src.FormState.SuggestedGiftType);
+        SetCartItemAllocation(cartItem,
+                              allocationIntent,
+                              src.FormState.SuggestedGiftType,
+                              src.FormState.Fund?.LockedGiftType);
 
         if (tags.HasAny()) {
             cartItem.Tags = tags.ToTagCollectionReq();
@@ -42,11 +48,17 @@ public partial class DonationFormStateReqMapping {
 
     private void SetCartItemAllocation(CartItemReq cartItem,
                                        AllocationIntentReq allocation,
-                                       OurGiftType suggestedGiftType) {
-        if (suggestedGiftType == GiftTypes.Recurring) {
+                                       OurGiftType suggestedGiftType,
+                                       OurGiftType lockedGiftType) {
+        if ((lockedGiftType ?? suggestedGiftType) == GiftTypes.Recurring) {
             cartItem.Type = CartItemType.NewGiving;
             cartItem.NewGiving = new NewGivingReq();
             cartItem.NewGiving.Allocation = allocation;
+
+            if (lockedGiftType != null) {
+                cartItem.NewGiving.Options = new ConnectGivingOptionsReq();
+                cartItem.NewGiving.Options.Type = GivingType.Regular;
+            }
         } else {
             cartItem.Type = CartItemType.NewDonation;
             cartItem.NewDonation = new NewDonationReq();

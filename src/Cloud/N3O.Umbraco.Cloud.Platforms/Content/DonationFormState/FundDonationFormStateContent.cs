@@ -9,7 +9,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Content;
 [UmbracoContent(PlatformsConstants.DonationFormState.Fund)]
 public class FundDonationFormStateContent : UmbracoContent<FundDonationFormStateContent> {
     public DonationItem DonationItem => GetValue(x => x.DonationItem);
-    public IEnumerable<DonationFormParameter> LockedParameters => GetValue(x => x.LockedParameters);
+    public decimal LockedAmount => GetValue(x => x.LockedAmount);
+    public GiftType LockedGiftType => GetValue(x => x.LockedGiftType);
     public IEnumerable<DonationFormStateSuggestedAmountElement> OneTimeSuggestedAmounts => GetNestedAs(x => x.OneTimeSuggestedAmounts);
     public IEnumerable<DonationFormStateSuggestedAmountElement> RecurringSuggestedAmounts => GetNestedAs(x => x.RecurringSuggestedAmounts);
 }

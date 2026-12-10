@@ -37,7 +37,6 @@ public static class PlatformsSchemaConstants {
         public const string DonationFormCampaign = "Platforms Donation Form Campaign Data List (0, 1)";
         public const string DonationFormList = "Platforms Donation Form Item Block List (0, 1)";
         public const string DonationFormOffering = "Platforms Donation Form Offering Data List (0, 1)";
-        public const string DonationFormParametersMultiple = "Platforms Donation Form Parameters Data List (0, n)";
         public const string ECommerceStage = "Platforms Ecommerce Stage Data List (0, 1)";
         public const string ElementEmbedCodeLabel = "Platforms Element Embed Code Label";
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
@@ -94,6 +93,7 @@ public static class PlatformsSchemaConstants {
         public const string Embed = "Embed";
         public const string Filters = "Filters";
         public const string General = "General";
+        public const string Locked = "Locked";
         public const string Options = "Options";
         public const string Settings = "Settings";
         public const string Suggestions = "Suggestions";
@@ -103,15 +103,15 @@ public static class PlatformsSchemaConstants {
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
-        public const string Locked = "The values donors cannot change, taken from this form state. Fund offerings only";
     }
 
     public static class Names {
+        public const string Amount = "Amount";
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
         public const string EventsTelethonId = "Events Telethon ID";
         public const string Fundraiser = "Fundraiser";
-        public const string Locked = "Locked";
+        public const string GiftType = "Gift Type";
     }
 
     public static class Tabs {

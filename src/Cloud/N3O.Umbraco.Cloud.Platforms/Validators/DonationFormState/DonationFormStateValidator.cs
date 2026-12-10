@@ -51,10 +51,10 @@ public abstract class DonationFormStateValidator<TDonationFormStateContent> : Co
         }
     }
 
-    protected void HasFixedDimension<T>(ContentProperties content,
-                                        IEnumerable<T> allowedValues,
-                                        string propertyAlias,
-                                        bool isActive)
+    private void HasFixedDimension<T>(ContentProperties content,
+                                      IEnumerable<T> allowedValues,
+                                      string propertyAlias,
+                                      bool isActive)
         where T : FundDimensionValue<T> {
         var property = content.GetPropertyByAlias(propertyAlias);
         var value = property.IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));

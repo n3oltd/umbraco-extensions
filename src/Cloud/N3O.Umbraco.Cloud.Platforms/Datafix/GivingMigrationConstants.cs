@@ -111,7 +111,7 @@ public static class GivingMigrationConstants {
         public const string HideRegularGiving = "hideRegularGiving";
         public const string Icon = "icon";
         public const string Image = "image";
-        public const string LockedParameters = "lockedParameters";
+        public const string LockedGiftType = "lockedGiftType";
         public const string OneTimeSuggestedAmounts = "oneTimeSuggestedAmounts";
         public const string PriceHandles = "priceHandles";
         public const string RecurringSuggestedAmounts = "recurringSuggestedAmounts";

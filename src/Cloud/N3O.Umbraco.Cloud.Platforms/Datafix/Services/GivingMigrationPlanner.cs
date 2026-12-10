@@ -262,29 +262,21 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
             return;
         }
 
-        var targetAliases = new[] {
-            GivingMigrationConstants.Properties.LockedParameters,
-            GivingMigrationConstants.Properties.SuggestedGiftType
-        };
-
-        var missingAliases = targetAliases.Where(x => !HasProperty(fundOffering, x)).ToList();
-        var hasTarget = missingAliases.Count == 0;
+        var target = GivingMigrationConstants.Properties.LockedGiftType;
+        var hasTarget = HasProperty(fundOffering, target);
 
         if (!hasTarget) {
             var affected = options.Count(IsLockable);
 
             if (affected > 0) {
-                var pronoun = missingAliases.Count == 1 ? "it" : "them";
-
                 blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
                                    GivingMigrationConstants.Severities.Blocker,
-                                   propertyAlias: string.Join(", ", missingAliases),
-                                   detail: "The fund offering type is missing " +
-                                           string.Join(" and ", missingAliases) + ", so the hide settings on " +
-                                           affected + " fund options would be lost. Restore " + pronoun + " by " +
-                                           "restarting the site so the platforms schema migrations add " + pronoun +
-                                           ", or, if a Settings import removed " + pronoun + ", by re-exporting " +
-                                           "and re-importing the site's uSync ContentTypes"));
+                                   propertyAlias: target,
+                                   detail: "The fund offering type is missing " + target + ", so the hide settings " +
+                                           "on " + affected + " fund options would be lost. Restore it by restarting " +
+                                           "the site so the platforms schema migrations add it, or, if a Settings " +
+                                           "import removed it, by re-exporting and re-importing the site's uSync " +
+                                           "ContentTypes"));
 
                 return;
             }

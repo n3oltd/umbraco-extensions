@@ -457,14 +457,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         CopyVerbatimState(option, publisher);
-
-        var lockedGiftType = CopyGiftTypeLock(offering, option, publisher, problems);
-
-        if (lockedGiftType == null) {
-            CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
-        } else {
-            Set(publisher, GivingMigrationConstants.Properties.SuggestedGiftType, BuildDataListJson(lockedGiftType.Id));
-        }
+        CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+        CopyGiftTypeLock(offering, option, publisher, problems);
 
         CopySuggestedAmounts(option,
                              publisher,
@@ -531,23 +525,20 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         Set(publisher, target, JsonConvert.SerializeObject(giftTypes));
     }
 
-    private GiftType CopyGiftTypeLock(GivingMigrationOfferingRes offering,
-                                      IContent option,
-                                      IContentPublisher publisher,
-                                      ICollection<string> problems) {
-        var target = GivingMigrationConstants.Properties.LockedParameters;
-        var hasTarget = publisher.HasProperty(target) &&
-                        publisher.HasProperty(GivingMigrationConstants.Properties.SuggestedGiftType);
+    private void CopyGiftTypeLock(GivingMigrationOfferingRes offering,
+                                  IContent option,
+                                  IContentPublisher publisher,
+                                  ICollection<string> problems) {
+        var target = GivingMigrationConstants.Properties.LockedGiftType;
+        var hasTarget = publisher.HasProperty(target);
 
         var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
 
         if (problem != null) {
             problems.Add(offering.OfferingName + ": " + problem);
         } else if (giftType != null) {
-            Set(publisher, target, BuildDataListJson(DonationFormParameters.GiftType.Id));
+            Set(publisher, target, BuildDataListJson(giftType.Id));
         }
-
-        return giftType;
     }
 
     private static string Describe(Exception ex) {

@@ -2,74 +2,111 @@ using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.ContentTypes;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Utilities;
 using System;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Cms.Core.Strings;
 using Umbraco.Cms.Infrastructure.Migrations;
-using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
-using Descriptions = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Descriptions;
+using Umbraco.Extensions;
 using Groups = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Groups;
 using Names = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Names;
+using Shared = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.SharedDataTypes;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
+    private static readonly string[] DimensionAliases = [
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1),
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2),
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3),
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4)
+    ];
+
     private static readonly string DonationItemAlias =
         AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem);
 
-    private static readonly string LockedParametersAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedParameters);
+    private static readonly string LockedAmountAlias =
+        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedAmount);
+
+    private static readonly string LockedGiftTypeAlias =
+        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedGiftType);
 
     private readonly IContentTypeService _contentTypeService;
+    private readonly IShortStringHelper _shortStringHelper;
 
     public PlatformsContentTypesMigrationV8(IMigrationContext context,
                                             IContentTypeEditor contentTypeEditor,
-                                            IContentTypeService contentTypeService)
+                                            IContentTypeService contentTypeService,
+                                            IShortStringHelper shortStringHelper)
         : base(context, contentTypeEditor) {
         _contentTypeService = contentTypeService;
+        _shortStringHelper = shortStringHelper;
     }
 
     protected override void Migrate() {
-        if (!Exists(PlatformsConstants.DonationFormState.Fund)) {
-            return;
+        if (Exists(PlatformsConstants.DonationFormState.CompositionAlias)) {
+            MoveDimensionsToLockedGroup();
         }
 
-        AddFundDonationFormStateLockedParameters();
+        if (Exists(PlatformsConstants.DonationFormState.Fund)) {
+            AddFundDonationFormStateLocks();
+        }
     }
 
-    private void AddFundDonationFormStateLockedParameters() {
-        var designer = ForExisting(PlatformsConstants.DonationFormState.Fund);
+    private void AddFundDonationFormStateLocks() {
+        var contentType = _contentTypeService.Get(PlatformsConstants.DonationFormState.Fund);
 
-        designer.Group(Groups.General)
-                .ContentmentDataList(LockedParametersAlias)
-                .Name(Names.Locked)
-                .DataType(DataTypeNames.DonationFormParametersMultiple)
-                .Description(Descriptions.Locked);
+        EnsureLockedGroup(contentType, DonationItemAlias);
+
+        Save(contentType);
+
+        var designer = ForExisting(PlatformsConstants.DonationFormState.Fund);
+        var locked = designer.Group(Groups.Locked);
+
+        locked.ContentmentDataList(LockedGiftTypeAlias).Name(Names.GiftType).DataType(Shared.GiftType);
+        locked.Decimal(LockedAmountAlias).Name(Names.Amount).DataType(Shared.Money);
 
         designer.Save();
+    }
 
-        var contentType = _contentTypeService.Get(PlatformsConstants.DonationFormState.Fund);
-        var donationItem = contentType.PropertyTypes.SingleOrDefault(x => x.Alias == DonationItemAlias);
+    private PropertyGroup EnsureLockedGroup(IContentType contentType, string anchorPropertyAlias) {
+        var alias = GetLockedGroupAlias(contentType, anchorPropertyAlias);
+        var group = contentType.PropertyGroups.FirstOrDefault(x => x.Alias.EqualsInvariant(alias));
 
-        if (donationItem == null) {
-            return;
+        if (group == null) {
+            contentType.AddPropertyGroup(alias, Groups.Locked);
+
+            group = contentType.PropertyGroups.First(x => x.Alias.EqualsInvariant(alias));
+            group.Key = UmbracoId.Deterministic(IdScope.ContentTypeContainer, contentType.Alias, alias);
+            group.Type = PropertyGroupType.Group;
         }
 
-        var group = contentType.PropertyGroups.Single(x => x.PropertyTypes.Contains(LockedParametersAlias));
-        var lockedParameters = group.PropertyTypes.Single(x => x.Alias == LockedParametersAlias);
+        return group;
+    }
 
-        if (!group.PropertyTypes.Contains(DonationItemAlias) ||
-            lockedParameters.SortOrder == donationItem.SortOrder + 1) {
-            return;
+    private string GetLockedGroupAlias(IContentType contentType, string anchorPropertyAlias) {
+        var lockedAlias = Groups.Locked.ToSafeAlias(_shortStringHelper, true);
+        var anchorGroup = contentType.PropertyGroups.FirstOrDefault(x => x.PropertyTypes.Contains(anchorPropertyAlias));
+        var tabEnd = anchorGroup?.Alias.LastIndexOf('/') ?? -1;
+
+        if (tabEnd < 0) {
+            return lockedAlias;
         }
 
-        foreach (var propertyType in group.PropertyTypes.Where(x => x.SortOrder > donationItem.SortOrder)) {
-            propertyType.SortOrder++;
-        }
+        return anchorGroup.Alias.Substring(0, tabEnd + 1) + lockedAlias;
+    }
 
-        lockedParameters.SortOrder = donationItem.SortOrder + 1;
+    private void MoveDimensionsToLockedGroup() {
+        var contentType = _contentTypeService.Get(PlatformsConstants.DonationFormState.CompositionAlias);
+        var dimensionAliases = DimensionAliases.Where(contentType.PropertyTypeExists).ToList();
+        var group = EnsureLockedGroup(contentType, dimensionAliases.First());
+
+        foreach (var dimensionAlias in dimensionAliases) {
+            contentType.MovePropertyType(dimensionAlias, group.Alias);
+        }
 
         Save(contentType);
     }
