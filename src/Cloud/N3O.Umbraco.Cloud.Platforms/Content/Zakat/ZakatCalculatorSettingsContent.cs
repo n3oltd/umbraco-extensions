@@ -1,10 +1,7 @@
 using N3O.Umbraco.Attributes;
 using N3O.Umbraco.Content;
-using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
-using System.Collections.Generic;
-using Umbraco.Extensions;
 
 namespace N3O.Umbraco.Cloud.Platforms.Content;
 
@@ -18,6 +15,4 @@ public class ZakatCalculatorSettingsContent : UmbracoContent<ZakatCalculatorSett
     public FundDimension2Value FundDimension2 => GetValue(x => x.FundDimension2);
     public FundDimension3Value FundDimension3 => GetValue(x => x.FundDimension3);
     public FundDimension4Value FundDimension4 => GetValue(x => x.FundDimension4);
-    public IReadOnlyList<ZakatCalculatorSectionSettingsContent> Sections =>
-        Content().Children().As<ZakatCalculatorSectionSettingsContent>();
 }
