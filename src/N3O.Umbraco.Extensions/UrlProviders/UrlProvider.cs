@@ -73,18 +73,26 @@ public abstract class UrlProvider : IUrlProvider {
                 throw new Exception($"Found multiple pages for {pageTypeAlias}: {pages.Select(x => x.Id).ToCsv(true)}");
             }
 
-            var urlSegment = GetUrlSegment(content, culture);
+            return GetRelocatedUrl(pages.Single(), content, mode, culture, current);
+        }
 
-            if (!urlSegment.HasValue()) {
+        return null;
+    }
+
+    protected UrlInfo TryGetRelocatedUrl(SpecialContent specialPage,
+                                         string contentTypeAlias,
+                                         IPublishedContent content,
+                                         UrlMode mode,
+                                         string culture,
+                                         Uri current) {
+        if (content != null && content.ContentType.Alias.EqualsInvariant(contentTypeAlias)) {
+            var page = _contentCache.Special(specialPage);
+
+            if (page == null) {
                 return null;
             }
 
-            var defaultUrl = _defaultUrlProvider.GetUrl(pages.Single(), mode, culture, current);
-            var url = new Url(defaultUrl.Url);
-
-            url.AppendPathSegment(urlSegment);
-
-            return UrlInfo.AsUrl(url.ToString(), Alias, culture);
+            return GetRelocatedUrl(page, content, mode, culture, current);
         }
 
         return null;
@@ -107,10 +115,31 @@ public abstract class UrlProvider : IUrlProvider {
 
             var contentDefaultUrl = _defaultUrlProvider.GetUrl(content, mode, culture, current);
 
-            return UrlInfo.AsUrl(contentDefaultUrl.Url?.ToString().Replace(collection.Url(), page.Url()), Alias, culture);
+            var url = contentDefaultUrl.Url?.ToString().Replace(collection.Url(), page.Url());
+
+            return UrlInfo.AsUrl(url, Alias, culture);
         }
 
         return null;
+    }
+
+    private UrlInfo GetRelocatedUrl(IPublishedContent page,
+                                    IPublishedContent content,
+                                    UrlMode mode,
+                                    string culture,
+                                    Uri current) {
+        var urlSegment = GetUrlSegment(content, culture);
+
+        if (!urlSegment.HasValue()) {
+            return null;
+        }
+
+        var defaultUrl = _defaultUrlProvider.GetUrl(page, mode, culture, current);
+        var url = new Url(defaultUrl.Url);
+
+        url.AppendPathSegment(urlSegment);
+
+        return UrlInfo.AsUrl(url.ToString(), Alias, culture);
     }
 
     private string GetUrlSegment(IPublishedContent content, string culture) {

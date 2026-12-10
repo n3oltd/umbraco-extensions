@@ -46,30 +46,32 @@ public abstract class ContentFinder : IContentFinder {
         }
         
         if (!contentCollections.IsSingle()) {
-            throw new Exception($"Found multiple content collections for {contentCollectionTypeAlias}: {contentCollections.Select(x => x.Id).ToCsv(true)}");
-        }
-    
-        var culture = request.Culture;
-        var pagePath = GetRelativePath(pages.Single(), culture);
-    
-        var path = GetRequestedPath(request.Uri, pagePath);
+            var ids = contentCollections.Select(x => x.Id).ToCsv(true);
 
-        if (path == null) {
+            throw new Exception($"Found multiple content collections for {contentCollectionTypeAlias}: {ids}");
+        }
+
+        return FindRelocatedContentAsync(pages.Single(), contentCollections.Single(), contentTypeAlias, request);
+    }
+
+    protected Task<bool> TryFindRelocatedContentAsync(SpecialContent specialPage,
+                                                      string contentTypeAlias,
+                                                      string contentCollectionTypeAlias,
+                                                      IPublishedRequestBuilder request) {
+        var page = ContentCache.Special(specialPage);
+        var contentCollections = ContentCache.All(contentCollectionTypeAlias);
+
+        if (page == null || contentCollections.None()) {
             return Task.FromResult(false);
         }
 
-        var match = contentCollections.Single()
-                                      .Descendants(culture)
-                                      .Where(x => x.ContentType.Alias.EqualsInvariant(contentTypeAlias))
-                                      .FirstOrDefault(x => StrippedPath(x, pagePath, culture).EqualsInvariant(path));
+        if (!contentCollections.IsSingle()) {
+            var ids = contentCollections.Select(x => x.Id).ToCsv(true);
 
-        if (match != null) {
-            request.SetPublishedContent(match);
-
-            return Task.FromResult(true);
+            throw new Exception($"Found multiple content collections for {contentCollectionTypeAlias}: {ids}");
         }
 
-        return Task.FromResult(false);
+        return FindRelocatedContentAsync(page, contentCollections.Single(), contentTypeAlias, request);
     }
 
     protected string GetRequestedPath(Uri url, string strip = null) {
@@ -85,6 +87,32 @@ public abstract class ContentFinder : IContentFinder {
     }
 
     protected IContentCache ContentCache { get; }
+
+    private Task<bool> FindRelocatedContentAsync(IPublishedContent page,
+                                                 IPublishedContent contentCollection,
+                                                 string contentTypeAlias,
+                                                 IPublishedRequestBuilder request) {
+        var culture = request.Culture;
+        var pagePath = GetRelativePath(page, culture);
+
+        var path = GetRequestedPath(request.Uri, pagePath);
+
+        if (path == null) {
+            return Task.FromResult(false);
+        }
+
+        var match = contentCollection.Descendants(culture)
+                                     .Where(x => x.ContentType.Alias.EqualsInvariant(contentTypeAlias))
+                                     .FirstOrDefault(x => StrippedPath(x, pagePath, culture).EqualsInvariant(path));
+
+        if (match != null) {
+            request.SetPublishedContent(match);
+
+            return Task.FromResult(true);
+        }
+
+        return Task.FromResult(false);
+    }
 
     private string StrippedPath(IPublishedContent content, string strip, string culture) {
         return GetRelativePath(content, culture).Substring(strip.Length).RemoveLeadingSlashes();

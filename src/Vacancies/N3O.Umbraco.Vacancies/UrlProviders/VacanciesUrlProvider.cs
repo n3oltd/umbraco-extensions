@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Vacancies.Content;
+using N3O.Umbraco.Vacancies.Lookups;
 using System;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Routing;
@@ -11,7 +12,6 @@ namespace N3O.Umbraco.Vacancies.UrlProviders;
 public class VacanciesUrlProvider : UrlProvider {
     public override string Alias => "vacanciesUrlProvider";
 
-    private static readonly string VacanciesPageAlias = AliasHelper<VacanciesPageContent>.ContentTypeAlias();
     private static readonly string VacancyAlias = AliasHelper<VacancyContent>.ContentTypeAlias();
     
     public VacanciesUrlProvider(ILogger<VacanciesUrlProvider> logger,
@@ -20,6 +20,6 @@ public class VacanciesUrlProvider : UrlProvider {
         : base(logger, defaultUrlProvider, contentCache) { }
 
     protected override UrlInfo ResolveUrl(IPublishedContent content, UrlMode mode, string culture, Uri current) {
-        return TryGetRelocatedUrl(VacanciesPageAlias, VacancyAlias, content, mode, culture, current);
+        return TryGetRelocatedUrl(VacanciesSpecialPages.Vacancies, VacancyAlias, content, mode, culture, current);
     }
 }
