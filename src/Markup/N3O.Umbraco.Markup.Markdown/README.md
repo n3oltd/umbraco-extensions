@@ -11,5 +11,8 @@ adding one is a matter of declaring the type. Pipe tables are enabled as well.
 
 Helpers are applied in attribute order, which matters when two of them could claim the same keyword.
 
-HTML typed into the source is kept as written, except that a tag it leaves open is closed in the
-rendered output, so one value cannot swallow the markup a page places after it.
+The rendered HTML is passed through HtmlAgilityPack, which closes any element the source leaves
+open. In doing so it writes void elements without a closing slash (`<br>`), lowercases tag and
+attribute names, normalises spacing inside tags and drops end tags that close nothing. An unclosed
+`<script>`, `<style>` or `<textarea>` keeps only its empty tags, and an unclosed comment or CDATA
+section is left as written, not closed.
