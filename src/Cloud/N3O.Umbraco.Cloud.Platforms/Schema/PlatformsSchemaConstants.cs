@@ -11,6 +11,7 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsDataTypesMigrationV5 = "2026.10.30";
         public const string PlatformsContentTypesMigrationV6 = "2026.11.08";
         public const string PlatformsContentTypesMigrationV7 = "2026.12.06.v17";
+        public const string PlatformsContentTypesMigrationV8 = "2026.12.13.v17";
         public const string MainPlatformsContentTypesMigrationV6 = "2026.11.10";
         public const string MainPlatformsDataTypesMigrationV5 = "2026.11.10.1";
         public const string MainPlatformsContentTypesMigrationV7 = "2026.12.06";
@@ -40,6 +41,7 @@ public static class PlatformsSchemaConstants {
         public const string ElementEmbedCodeLabel = "Platforms Element Embed Code Label";
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
         public const string GiftTypesMultiple = "Platforms Gift Types Data List (0, n)";
+        public const string OfferingsMultiple = "Platforms Offerings Data List (0, n)";
         public const string Percentage = "Platforms Percentage";
         public const string QurbaniItem = "Platforms Qurbani Item Data List (0, 1)";
         public const string QurbaniSeasonCategoryPicker = "Platforms Qurbani Season Category Picker (0, n)";

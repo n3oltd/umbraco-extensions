@@ -32,6 +32,7 @@ public class UpdateCrossSellReqMapping : IMapDefinition {
 
         dest.Targeting = new CrossSellTargetingReq();
         dest.Targeting.Campaigns = src.TargetCampaigns.OrEmpty().Select(x => x.Id).ToList();
+        dest.Targeting.Offerings = src.TargetOfferings.OrEmpty().Select(x => x.Id).ToList();
 
         if (src.TargetGiftTypes.HasAny()) {
             dest.Targeting.GiftTypes = src.TargetGiftTypes.Select(x => x.ToEnum<GiftType>().GetValueOrThrow()).ToList();
