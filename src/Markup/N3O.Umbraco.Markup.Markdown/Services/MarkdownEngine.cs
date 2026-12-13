@@ -1,3 +1,4 @@
+using HtmlAgilityPack;
 using Markdig;
 using Microsoft.AspNetCore.Html;
 
@@ -13,7 +14,10 @@ public class MarkdownEngine : IMarkupEngine {
     public HtmlString RenderHtml(string content) {
         var html = Markdig.Markdown.ToHtml(content, _pipeline);
 
-        return new HtmlString(html);
+        var document = new HtmlDocument();
+        document.LoadHtml(html);
+
+        return new HtmlString(document.DocumentNode.OuterHtml);
     }
 
     public bool Validate(string content) {
