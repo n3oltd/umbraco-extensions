@@ -209,10 +209,10 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         return forms.SelectMany(x => x.Options).Where(x => plannedOptionIds.Contains(x.Key)).ToList();
     }
 
-    private IEnumerable<GivingMigrationOfferingRes> GetPlannedOfferings(GivingMigrationCampaignRes campaign,
-                                                                       IReadOnlyCollection<Guid> migratedOptionIds) {
+    private IReadOnlyList<GivingMigrationOfferingRes> GetPlannedOfferings(GivingMigrationCampaignRes campaign,
+                                                                         IReadOnlyCollection<Guid> migratedOptionIds) {
         if (campaign.Status == GivingMigrationConstants.EntryStatuses.Planned) {
-            return campaign.Offerings;
+            return campaign.Offerings.ToList();
         }
 
         if (campaign.Status != GivingMigrationConstants.EntryStatuses.AlreadyMigrated ||
@@ -232,7 +232,8 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
 
         return campaign.Offerings
                        .Where(x => !migratedOptionIds.Contains(x.LegacyOptionId))
-                       .Where(x => !existingNames.Contains(x.OfferingName));
+                       .Where(x => !existingNames.Contains(x.OfferingName))
+                       .ToList();
     }
 
     private static void RecordDroppedProperties(IReadOnlyList<IContent> options,

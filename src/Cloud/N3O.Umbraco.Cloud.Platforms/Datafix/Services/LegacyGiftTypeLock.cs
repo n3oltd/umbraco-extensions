@@ -1,3 +1,4 @@
+using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -53,8 +54,8 @@ public static class LegacyGiftTypeLock {
             return null;
         }
 
-        var giftType = hideRegularGiving ? GiftTypes.OneTime : GiftTypes.Recurring;
         var givingType = hideRegularGiving ? GivingTypes.Donation : GivingTypes.RegularGiving;
+        var giftType = givingType.ToGiftType();
 
         var donationItem = GetDonationItem(contentHelper, lookups, option, out var error);
 
