@@ -14,5 +14,5 @@ Helpers are applied in attribute order, which matters when two of them could cla
 The rendered HTML is passed through HtmlAgilityPack, which closes any element the source leaves
 open. In doing so it writes void elements without a closing slash (`<br>`), lowercases tag and
 attribute names, normalises spacing inside tags and drops end tags that close nothing. An unclosed
-`<script>`, `<style>` or `<textarea>` keeps only its empty tags, and an unclosed comment or CDATA
-section is left as written, not closed.
+`<script>`, `<style>`, `<textarea>` or `<title>` becomes an empty element, and everything after it to
+the end of the value is dropped. An unclosed comment or CDATA section is left as written, not closed.
