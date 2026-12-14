@@ -17,7 +17,7 @@ public class SentryMonitoringComposer : Composer {
         builder.Services.AddTransient<ISentryEventProcessor, OurEventProcessor>();
 
         if (WebHostEnvironment.IsSentryEnabled()) {
-            builder.Services.AddSingleton<ILoggerSettings>(new SentryLoggerSettings());
+            builder.Services.AddSingleton<ILoggerSettings, SentryLoggerSettings>();
             builder.Services.AddTransient<IConfigureOptions<SentryAspNetCoreOptions>, OurSentryOptions>();
         }
 
