@@ -1,12 +1,12 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using N3O.Umbraco.Data.Lookups;
 using N3O.Umbraco.Data.Models;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Localization;
+using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,8 +14,11 @@ using System.Threading.Tasks;
 namespace N3O.Umbraco.Data;
 
 public class CsvWorkbook : ICsvWorkbook {
+    private const string NewLine = "\r\n";
+
     private ITable _table;
     private bool _headers = true;
+    private bool _writingHeaders;
     private TextEncoding _encoding = TextEncodings.Utf8;
 
     public void AddTable(ITable table) {
@@ -35,14 +38,14 @@ public class CsvWorkbook : ICsvWorkbook {
 
         await using (var memoryStream = new MemoryStream()) {
             await using (var writer = new StreamWriter(memoryStream, textEncoding)) {
-                var configuration = GetCsvConfiguration();
+                var options = GetCsvWriterOptions();
 
-                await using (var csv = new CsvWriter(writer, configuration)) {
+                await using (var csv = CsvWriter.Create(writer, options)) {
                     if (_headers) {
-                        await WriteHeadersAsync(csv, _table.Columns);
+                        await WriteHeadersAsync(csv, writer, _table.Columns);
                     }
 
-                    await WriteBodyAsync(csv, _table.Columns);
+                    await WriteBodyAsync(csv, writer, _table.Columns);
                 }
             }
 
@@ -60,10 +63,10 @@ public class CsvWorkbook : ICsvWorkbook {
 
         await using (var memoryStream = new MemoryStream()) {
             await using (var writer = new StreamWriter(memoryStream, textEncoding)) {
-                var configuration = GetCsvConfiguration();
+                var options = GetCsvWriterOptions();
 
-                await using (var csv = new CsvWriter(writer, configuration)) {
-                    await WriteHeadersAsync(csv, columns);
+                await using (var csv = CsvWriter.Create(writer, options)) {
+                    await WriteHeadersAsync(csv, writer, columns);
                 }
             }
 
@@ -74,37 +77,56 @@ public class CsvWorkbook : ICsvWorkbook {
         }
     }
 
-    private CsvConfiguration GetCsvConfiguration() {
-        var configuration = new CsvConfiguration(CultureInfo.InvariantCulture);
-        configuration.NewLine = "\r\n";
-        configuration.TrimOptions = TrimOptions.Trim;
-        configuration.ShouldQuote = args => Regex.IsMatch(args.Field ?? "",
-                                                          @"[\s\n,]",
-                                                          RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private CsvWriterOptions GetCsvWriterOptions() {
+        var shouldQuote = new CsvShouldQuote(ShouldQuote);
+        var options = CsvWriterOptions.Default with {
+            NewLine = NewLine,
+            ShouldQuote = shouldQuote,
+            ValidateFieldCount = false
+        };
 
-        return configuration;
+        return options;
     }
 
-    private async Task WriteHeadersAsync(CsvWriter csv, IEnumerable<Column> columns) {
-        foreach (var column in columns) {
-            csv.WriteField(column.Title);
+    private async Task WriteHeadersAsync(CsvWriter csv, TextWriter writer, IEnumerable<Column> columns) {
+        var fields = columns.Select(x => x.Title?.Trim()).ToList();
+
+        _writingHeaders = true;
+
+        try {
+            await WriteRecordAsync(csv, writer, fields);
+        } finally {
+            _writingHeaders = false;
         }
-
-        await csv.NextRecordAsync();
     }
 
-    private async Task WriteBodyAsync(CsvWriter csv, IEnumerable<Column> columns) {
+    private async Task WriteBodyAsync(CsvWriter csv, TextWriter writer, IEnumerable<Column> columns) {
         for (var row = 0; row < _table.RowCount; row++) {
-            foreach (var column in columns) {
-                var cell = _table[column, row];
+            var fields = columns.Select(x => GetCsvText(x.Formatter, _table[x, row])).ToList();
 
-                var csvText = GetCsvText(column.Formatter, cell);
+            await WriteRecordAsync(csv, writer, fields);
+        }
+    }
 
-                csv.WriteField(csvText, csvText.ContainsAny(',', '\n'));
+    private async Task WriteRecordAsync(CsvWriter csv, TextWriter writer, IReadOnlyList<string> fields) {
+        if (fields.Count > 1 || fields.Any(x => x.HasValue())) {
+            foreach (var field in fields) {
+                csv.WriteField(field);
             }
 
-            await csv.NextRecordAsync();
+            await csv.EndRecordAsync();
+        } else {
+            // CsvWriter refuses a record with no fields and quotes a lone empty one, and this export writes either
+            // as an empty line
+            await csv.FlushAsync();
+            await writer.WriteAsync(NewLine);
         }
+    }
+
+    private bool ShouldQuote(ReadOnlySpan<char> field, Type fieldType, int fieldIndex, long recordIndex) {
+        return _writingHeaders && Regex.IsMatch(field,
+                                                @"[\s\n,]",
+                                                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     private string GetCsvText(IFormatter formatter, Cell cell) {

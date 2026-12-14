@@ -1,12 +1,9 @@
-using CsvHelper;
-using CsvHelper.Configuration;
 using N3O.Umbraco.Data.Builders;
 using N3O.Umbraco.Data.Lookups;
 using N3O.Umbraco.Data.Models;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -24,6 +21,7 @@ public class CsvReader : ICsvReader {
     private readonly IReadOnlyList<string> _columnHeadings;
     private readonly Dictionary<string, int> _columnIndexMap = new();
     private bool? _firstRowResult;
+    private int _skippedRecords;
 
     public CsvReader(IParser parser,
                      ITableBuilder tableBuilder,
@@ -40,21 +38,16 @@ public class CsvReader : ICsvReader {
         _hasColumnHeadings = hasColumnHeadings;
         _streamReader = new StreamReader(stream, encoding, leaveOpen: true);
 
-        var csvConfiguration = new CsvConfiguration(CultureInfo.InvariantCulture);
-        csvConfiguration.Encoding = encoding;
-        csvConfiguration.HasHeaderRecord = hasColumnHeadings;
-        csvConfiguration.BadDataFound = null;
-        csvConfiguration.ReadingExceptionOccurred = OnReadingExceptionOccurred;
-        csvConfiguration.ShouldSkipRecord = ShouldSkipRecord;
-        csvConfiguration.TrimOptions = TrimOptions.Trim | TrimOptions.InsideQuotes;
-        csvConfiguration.Delimiter = delimiter;
+        _csv = CsvHelper.CsvReader.Create(_streamReader, GetOptions(delimiter));
 
-        _csv = new CsvHelper.CsvReader(_streamReader, csvConfiguration);
-        
         if (hasColumnHeadings) {
-            _csv.Read();
-            _csv.ReadHeader();
-            _columnHeadings = _csv.HeaderRecord.Select(x => x.HasValue() ? x.Trim() : null).ToList();
+            if (!_csv.Read()) {
+                _csv.Dispose();
+
+                throw new Exception("No header record was found");
+            }
+
+            _columnHeadings = _csv.Current.ToArray().Select(x => x.HasValue() ? x.Trim() : null).ToList();
             ColumnCount = _columnHeadings.Count;
             ReadRow(true);
         } else {
@@ -126,10 +119,6 @@ public class CsvReader : ICsvReader {
     
     public event EventHandler<CsvErrorEventArgs> OnRowError;
 
-    private bool OnReadingExceptionOccurred(ReadingExceptionOccurredArgs args) {
-        return true;
-    }
-
     private bool ReadRow(bool firstRead) {
         bool result;
         
@@ -141,13 +130,15 @@ public class CsvReader : ICsvReader {
             result = _csv.Read();
 
             if (result) {
+                // RowNumber counts only the records Read returns, and the row a user is told about counts the ones
+                // ShouldSkipRecord skipped as well
                 Row = new CsvRow(_parser,
-                                 _csv.Parser.Row,
-                                 () => _csv.Parser.Count,
+                                 (int) _csv.RowNumber + _skippedRecords,
+                                 () => _csv.FieldCount,
                                  GetColumnIndex,
                                  index => {
                                      try {
-                                         return (true, _csv.GetField(index));
+                                         return (true, _csv.GetString(index));
                                      } catch {
                                          return (false, null);
                                      }
@@ -192,7 +183,37 @@ public class CsvReader : ICsvReader {
         handler?.Invoke(this, e);
     }
     
-    private bool ShouldSkipRecord(ShouldSkipRecordArgs args) {
-        return args.Row.Parser.Record.OrEmpty().None(x => x.HasValue());
+    private CsvHelper.CsvReaderOptions GetOptions(string delimiter) {
+        if (delimiter?.Length != 1) {
+            throw new ArgumentException("The delimiter must be a single character", nameof(delimiter));
+        }
+
+        var shouldSkipRecord = new CsvHelper.CsvShouldSkipRecord(ShouldSkipRecord);
+
+        // Only the records ShouldSkipRecord sees are skipped when empty and counted in the row numbers users are told,
+        // so the header is read as a record and blank lines are not skipped before it sees them
+        var options = CsvHelper.CsvReaderOptions.Default with {
+            DetectSeparatorHint = false,
+            HasHeader = false,
+            MissingField = CsvHelper.CsvMissingFieldHandling.Throw,
+            Separator = delimiter[0],
+            ShouldSkipRecord = shouldSkipRecord,
+            SkipEmptyLines = false,
+            TrimInsideQuotes = true,
+            TrimWhitespace = true,
+            WhitespaceCharacters = " "
+        };
+
+        return options;
+    }
+
+    private bool ShouldSkipRecord(CsvHelper.CsvRow record) {
+        var skip = record.ToArray().None(x => x.HasValue());
+
+        if (skip) {
+            _skippedRecords++;
+        }
+
+        return skip;
     }
 }
