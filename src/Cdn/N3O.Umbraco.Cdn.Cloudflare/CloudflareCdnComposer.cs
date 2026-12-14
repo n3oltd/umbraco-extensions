@@ -36,7 +36,8 @@ public class CloudflareCdnComposer : Composer {
                 
                 refitSettings.HttpMessageHandlerFactory = () => new AddBearerAuthorizationHandler(token);
                 
-                client = RestService.For<IStreamsApiClient>($"https://api.cloudflare.com/client/v4/accounts/{accountId}/", refitSettings);
+                client = RestServiceReflectionExtensions.For<IStreamsApiClient>($"https://api.cloudflare.com/client/v4/accounts/{accountId}/",
+                                                                                refitSettings);
             }
 
             return client;

@@ -46,7 +46,8 @@
         <PackageReference Include="NodaTime.Serialization.JsonNet" Version="3.3.0" />
         <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
         <PackageReference Include="Umbraco.Community.Contentment" Version="6.3.5" />
-        <PackageReference Include="Refit.Newtonsoft.Json" Version="16.4.0" />
+        <PackageReference Include="Refit.Newtonsoft.Json" Version="17.1.0" />
+        <PackageReference Include="Refit.Reflection" Version="17.1.0" />
         <PackageReference Include="SixLabors.ImageSharp" Version="3.2.1" />
         <PackageReference Include="Slugify.Core" Version="5.2.0" />
         <PackageReference Include="Umbraco.Cms.Api.Common" Version="17.9.0" />
