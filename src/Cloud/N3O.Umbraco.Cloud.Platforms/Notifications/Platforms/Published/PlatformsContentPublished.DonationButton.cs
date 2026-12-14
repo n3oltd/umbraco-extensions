@@ -9,14 +9,18 @@ using N3O.Umbraco.Cloud.Platforms.Options;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Data;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations.Models;
+using N3O.Umbraco.Lookups;
 using N3O.Umbraco.Scheduler;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Mapping;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Services;
 using DonationButtonWebhookBodyReq = N3O.Umbraco.Cloud.Platforms.Clients.CustomElementWebhookBodyReqDonationButtonReq;
+using FundDimensionValuesReq = N3O.Umbraco.Cloud.Platforms.Clients.FundDimensionValuesReq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 
@@ -25,6 +29,7 @@ public class DonationButtonPublished : CloudContentPublished {
     private readonly IContentTypeService _contentTypeService;
     private readonly Lazy<IContentLocator> _contentLocator;
     private readonly Lazy<IExternalValues> _externalValues;
+    private readonly ILookups _lookups;
     private readonly IUmbracoMapper _mapper;
     private readonly IOptions<DonationButtonOptions> _options;
 
@@ -33,6 +38,7 @@ public class DonationButtonPublished : CloudContentPublished {
                                    IContentTypeService contentTypeService,
                                    Lazy<IContentLocator> contentLocator,
                                    Lazy<IExternalValues> externalValues,
+                                   ILookups lookups,
                                    IUmbracoMapper mapper,
                                    IOptions<DonationButtonOptions> options,
                                    ILogger<DonationButtonPublished> logger)
@@ -40,6 +46,7 @@ public class DonationButtonPublished : CloudContentPublished {
         _contentTypeService = contentTypeService;
         _contentLocator = contentLocator;
         _externalValues = externalValues;
+        _lookups = lookups;
         _mapper = mapper;
         _options = options;
     }
@@ -59,22 +66,31 @@ public class DonationButtonPublished : CloudContentPublished {
         return req;
     }
 
-    private async Task<string> GetFundDimensionAsync(IPublishedContent content, string sourceAlias) {
+    private async Task<string> GetFundDimensionAsync<T>(IPublishedContent content, string sourceAlias)
+        where T : FundDimensionValue<T> {
         if (!sourceAlias.HasValue()) {
             return null;
         }
 
-        return await _externalValues.Value.GetAsync<string>(content, sourceAlias);
+        var value = await _externalValues.Value.GetAsync<string>(content, sourceAlias);
+
+        if (!value.HasValue()) {
+            return null;
+        }
+
+        var fundDimension = _lookups.FindByName<T>(value).SingleOrDefault();
+
+        return fundDimension?.Name;
     }
 
     private async Task<FundDimensionValuesReq> GetFundDimensionsAsync(IPublishedContent content) {
         var sources = _options.Value.GetSources(content.ContentType.Alias);
 
         var fundDimensions = new FundDimensionValuesReq();
-        fundDimensions.Dimension1 = await GetFundDimensionAsync(content, sources?.FundDimension1);
-        fundDimensions.Dimension2 = await GetFundDimensionAsync(content, sources?.FundDimension2);
-        fundDimensions.Dimension3 = await GetFundDimensionAsync(content, sources?.FundDimension3);
-        fundDimensions.Dimension4 = await GetFundDimensionAsync(content, sources?.FundDimension4);
+        fundDimensions.Dimension1 = await GetFundDimensionAsync<FundDimension1Value>(content, sources?.FundDimension1);
+        fundDimensions.Dimension2 = await GetFundDimensionAsync<FundDimension2Value>(content, sources?.FundDimension2);
+        fundDimensions.Dimension3 = await GetFundDimensionAsync<FundDimension3Value>(content, sources?.FundDimension3);
+        fundDimensions.Dimension4 = await GetFundDimensionAsync<FundDimension4Value>(content, sources?.FundDimension4);
 
         return fundDimensions;
     }

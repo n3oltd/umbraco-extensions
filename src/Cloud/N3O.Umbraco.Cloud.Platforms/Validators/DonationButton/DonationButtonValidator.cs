@@ -94,7 +94,7 @@ public class DonationButtonValidator : ContentValidator {
             return null;
         }
 
-        var fundDimension = _lookups.FindById<T>(value);
+        var fundDimension = _lookups.FindByName<T>(value).SingleOrDefault();
 
         if (fundDimension == null || (allowedValues != null && !allowedValues.Contains(fundDimension))) {
             ErrorResult(property, $"{value} is not a permitted fund dimension value");
