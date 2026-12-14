@@ -63,66 +63,66 @@ public class QueueImportsHandler : IRequestHandler<QueueImportsCommand, QueueImp
         using (csvBlob.Stream) {
             var contentType = _contentTypeService.Get(req.ContentType);
 
-            using (var csvReader = _workspace.GetCsvReader(req.Model.DatePattern,
-                                                           DecimalSeparators.Point,
-                                                           BlobResolvers.Url(),
-                                                           TextEncodings.Utf8,
-                                                           csvBlob.Stream,
-                                                           true)) {
-                var columnHeadings = csvReader.GetColumnHeadings();
+            var csvReader = _workspace.GetCsvReader(req.Model.DatePattern,
+                                                    DecimalSeparators.Point,
+                                                    BlobResolvers.Url(),
+                                                    TextEncodings.Utf8,
+                                                    csvBlob.Stream,
+                                                    true);
 
-                if (req.Model.ZipFile != null) {
-                    await ExtractToStorageFolderAsync(req.Model.ZipFile, storageFolderName);
+            var columnHeadings = csvReader.GetColumnHeadings();
+
+            if (req.Model.ZipFile != null) {
+                await ExtractToStorageFolderAsync(req.Model.ZipFile, storageFolderName);
+            }
+            
+            var currentUser = _backOfficeSecurityAccessor.BackOfficeSecurity.CurrentUser;
+            var hasReplaceColumn = columnHeadings.Contains(_replacesColumnTitle, true);
+            var hasNameColumn = columnHeadings.Contains(_nameColumnTitle, true);
+            var hasContentIdColumn = columnHeadings.Contains(_contentIdColumnTitle, true);
+            var rowNumber = 1;
+            
+            while (csvReader.ReadRow()) {
+                if (rowNumber > MaxRowsCount) {
+                    _errorLog.AddError<Strings>(s => s.MaxRowsExceeded_1, MaxRowsCount);
+                    _errorLog.ThrowIfHasErrors();
                 }
-            
-                var currentUser = _backOfficeSecurityAccessor.BackOfficeSecurity.CurrentUser;
-                var hasReplaceColumn = columnHeadings.Contains(_replacesColumnTitle, true);
-                var hasNameColumn = columnHeadings.Contains(_nameColumnTitle, true);
-                var hasContentIdColumn = columnHeadings.Contains(_contentIdColumnTitle, true);
-                var rowNumber = 1;
-            
-                while (csvReader.ReadRow()) {
-                    if (rowNumber > MaxRowsCount) {
-                        _errorLog.AddError<Strings>(s => s.MaxRowsExceeded_1, MaxRowsCount);
-                        _errorLog.ThrowIfHasErrors();
+
+                var contentId = default(Guid?);
+
+                if (hasContentIdColumn) {
+                    var contentIdField = csvReader.Row.GetRawField(_contentIdColumnTitle);
+
+                    if (contentIdField.HasValue()) {
+                        contentId = Guid.Parse(contentIdField);
                     }
+                }
 
-                    var contentId = default(Guid?);
-
-                    if (hasContentIdColumn) {
-                        var contentIdField = csvReader.Row.GetRawField(_contentIdColumnTitle);
-
-                        if (contentIdField.HasValue()) {
-                            contentId = Guid.Parse(contentIdField);
-                        }
-                    }
-
-                    var name = hasNameColumn ? csvReader.Row.GetRawField(_nameColumnTitle) : null;
-                    var replacesCriteria = hasReplaceColumn ? csvReader.Row.GetRawField(_replacesColumnTitle) : null;
-                    var sourceValues = columnHeadings.ToDictionary(x => x, x => csvReader.Row.GetRawField(x));
+                var name = hasNameColumn ? csvReader.Row.GetRawField(_nameColumnTitle) : null;
+                var replacesCriteria = hasReplaceColumn ? csvReader.Row.GetRawField(_replacesColumnTitle) : null;
+                var sourceValues = columnHeadings.ToDictionary(x => x, x => csvReader.Row.GetRawField(x));
                 
-                    if (!replacesCriteria.HasValue() && !name.HasValue()) {
-                        _errorLog.AddError<Strings>(s => s.MissingName);
-                        _errorLog.ThrowIfHasErrors();
-                    }
-
-                    await _importQueue.AppendAsync(req.ContainerId.Value,
-                                                   contentType.Alias,
-                                                   csvBlob.Filename,
-                                                   rowNumber,
-                                                   instant,
-                                                   currentUser.Name,
-                                                   req.Model.DatePattern,
-                                                   storageFolderName,
-                                                   contentId,
-                                                   replacesCriteria,
-                                                   name,
-                                                   req.Model.MoveUpdatedContentToCurrentLocation.GetValueOrThrow(),
-                                                   sourceValues,
-                                                   cancellationToken);
-
-                    rowNumber++;
+                if (!replacesCriteria.HasValue() && !name.HasValue()) {
+                    _errorLog.AddError<Strings>(s => s.MissingName);
+                    _errorLog.ThrowIfHasErrors();
                 }
+
+                await _importQueue.AppendAsync(req.ContainerId.Value,
+                                               contentType.Alias,
+                                               csvBlob.Filename,
+                                               rowNumber,
+                                               instant,
+                                               currentUser.Name,
+                                               req.Model.DatePattern,
+                                               storageFolderName,
+                                               contentId,
+                                               replacesCriteria,
+                                               name,
+                                               req.Model.MoveUpdatedContentToCurrentLocation.GetValueOrThrow(),
+                                               sourceValues,
+                                               cancellationToken);
+
+                rowNumber++;
             }
 
             var count = await _importQueue.CommitAsync();
