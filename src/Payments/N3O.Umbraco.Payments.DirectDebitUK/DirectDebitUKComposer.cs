@@ -60,8 +60,9 @@ public class DirectDebitUKComposer : Composer {
 
                 refitSettings.HttpMessageHandlerFactory = () => new AppendApiKeyToQueryStringHandler("key", apiKey);
                 
-                client = RestServiceReflectionExtensions.For<ILoqateApiClient>("https://api.addressy.com/BankAccountValidation/Interactive",
-                                                                               refitSettings);
+                var baseUrl = "https://api.addressy.com/BankAccountValidation/Interactive";
+
+                client = RestServiceReflectionExtensions.For<ILoqateApiClient>(baseUrl, refitSettings);
             }
 
             return client;

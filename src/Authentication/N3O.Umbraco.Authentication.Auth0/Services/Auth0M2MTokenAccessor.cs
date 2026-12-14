@@ -28,8 +28,8 @@ public class Auth0M2MTokenAccessor {
             jsonSettings.ContractResolver = new SnakeCasePropertyNamesContractResolver();
             refitSettings.ContentSerializer = new NewtonsoftJsonContentSerializer(jsonSettings);
 
-            var apiClient = RestServiceReflectionExtensions.For<IAuth0TokenClient>($"https://{auth0Application.Domain}/",
-                                                                                   refitSettings);
+            var baseUrl = $"https://{auth0Application.Domain}/";
+            var apiClient = RestServiceReflectionExtensions.For<IAuth0TokenClient>(baseUrl, refitSettings);
             
             var req = new OAuthTokenReq();
 
