@@ -33,6 +33,7 @@ public static class PlatformsSchemaConstants {
         public const string CampaignsMultiple = "Platforms Campaigns Data List (0, n)";
         public const string CampaignsSingle = "Platforms Campaigns Data List (0, 1)";
         public const string DonateButtonAction = "Platforms Donate Button Action Data List (0, 1)";
+        public const string DonationButtonText = "Platforms Donation Button Text";
         public const string DonationFormCampaign = "Platforms Donation Form Campaign Data List (0, 1)";
         public const string DonationFormList = "Platforms Donation Form Item Block List (0, 1)";
         public const string DonationFormOffering = "Platforms Donation Form Offering Data List (0, 1)";

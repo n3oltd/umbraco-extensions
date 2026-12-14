@@ -42,8 +42,9 @@ feedback scheme, and the editor picks nothing else for it.
   dimensions; a dimension with no source is left for the donor to choose. Saving is refused when a
   sourced value is not one of the scheme's options, or is empty on a scheme that allows several.
 - `ContentIdCustomField` names the scheme's feedback custom field that receives the content's key.
-  Saving is refused when the scheme lacks that field, because checkout rejects a custom field its
-  scheme does not define.
+  Saving is refused when the scheme lacks that field, or when the field is not a text field long
+  enough to hold the key, because the platform rejects a custom field its scheme does not define and
+  a value of the wrong type or length.
 - The price is the composition's `price`, required on a scheme whose price for the content's fund
   dimensions is not locked and refused on one whose price is, because checkout accepts only the
   locked price.

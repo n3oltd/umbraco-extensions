@@ -57,20 +57,38 @@ public class DonationButtonValidator : ContentValidator {
 
         var sources = _options.Value.GetSources(content.ContentTypeAlias);
 
-        ValidateContentIdCustomField(schemeProperty, scheme, sources);
+        ValidateContentIdCustomField(content, schemeProperty, scheme, sources);
 
         var fundDimensions = ValidateFundDimensions(content, scheme, sources);
 
         ValidatePrice(content, scheme, fundDimensions);
     }
 
-    private void ValidateContentIdCustomField(IContentProperty schemeProperty,
+    private void ValidateContentIdCustomField(ContentProperties content,
+                                              IContentProperty schemeProperty,
                                               FeedbackScheme scheme,
                                               DonationButtonSources sources) {
         var alias = sources?.ContentIdCustomField;
 
-        if (alias.HasValue() && scheme.GetFeedbackCustomFieldDefinition(alias) == null) {
+        if (!alias.HasValue()) {
+            return;
+        }
+
+        var definition = scheme.GetFeedbackCustomFieldDefinition(alias);
+
+        if (definition == null) {
             ErrorResult(schemeProperty, $"must be a scheme with the custom field {alias.Quote()}");
+
+            return;
+        }
+
+        var contentId = new FeedbackNewCustomFieldReq();
+        contentId.Alias = alias;
+        contentId.Text = content.Id.ToString();
+
+        if (definition.Type != FeedbackCustomFieldTypes.Text || !contentId.PassesValidation(definition)) {
+            ErrorResult(schemeProperty,
+                        $"must be a scheme whose custom field {alias.Quote()} holds the content's key as text");
         }
     }
 
