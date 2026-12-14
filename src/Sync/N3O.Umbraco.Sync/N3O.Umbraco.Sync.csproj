@@ -36,7 +36,7 @@
         <ProjectReference Include="..\..\N3O.Umbraco.Extensions\N3O.Umbraco.Extensions.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="uSync.Complete" Version="13.2.4" />
+        <PackageReference Include="uSync.Complete" Version="13.4.0" />
     </ItemGroup>
     <ItemGroup>
         <None Update="README.md">
