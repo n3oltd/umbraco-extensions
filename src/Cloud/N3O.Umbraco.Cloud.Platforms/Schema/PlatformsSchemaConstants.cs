@@ -41,6 +41,7 @@ public static class PlatformsSchemaConstants {
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
         public const string GiftTypesMultiple = "Platforms Gift Types Data List (0, n)";
         public const string Percentage = "Platforms Percentage";
+        public const string Quantity = "Platforms Quantity";
         public const string QurbaniItem = "Platforms Qurbani Item Data List (0, 1)";
         public const string QurbaniSeasonCategoryPicker = "Platforms Qurbani Season Category Picker (0, n)";
         public const string SuggestedAmounts = "Platforms Suggested Amount Block List (0, 3)";
@@ -112,6 +113,7 @@ public static class PlatformsSchemaConstants {
 
     public static class Tabs {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
+        public const string Donation = "Donation";
     }
 
     public static class TagKeys {

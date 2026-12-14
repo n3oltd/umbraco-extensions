@@ -57,6 +57,7 @@ public partial class PlatformsContentTypeSeeder : IPlatformsContentTypeSeeder {
             (PlatformsConstants.Campaigns.RegularGiving, SeedRegularGivingCampaign),
             (PlatformsConstants.Offerings.CompositionAlias, SeedOffering),
             (PlatformsConstants.CrossSells.CompositionAlias, SeedCrossSell),
+            (PlatformsConstants.DonationButtons.CompositionAlias, SeedDonationButton),
             (PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Alias, SeedCrowdfundingCampaign),
             (PlatformsConstants.CrowdfundingCampaigns.Alias, SeedCrowdfundingCampaigns),
             (PlatformsConstants.Qurbani.Season.Category.Alias, SeedQurbaniSeasonCategory),

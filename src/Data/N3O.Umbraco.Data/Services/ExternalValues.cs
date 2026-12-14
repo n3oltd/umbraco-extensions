@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using N3O.Umbraco.Content;
 using N3O.Umbraco.Data.DataTypes;
 using N3O.Umbraco.Data.Entities;
 using N3O.Umbraco.Entities;
@@ -11,56 +12,64 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Models.PublishedContent;
+using Umbraco.Cms.Core.Services;
 using Umbraco.Extensions;
 
 namespace N3O.Umbraco.Data;
 
 public class ExternalValues : IExternalValues {
     private readonly ConcurrentDictionary<EntityId, ExternalRecord> _records = new();
+    private readonly IDataTypeService _dataTypeService;
     private readonly ILogger<ExternalValues> _logger;
     private readonly IRepository<ExternalRecord> _repository;
 
-    public ExternalValues(ILogger<ExternalValues> logger, IRepository<ExternalRecord> repository) {
+    public ExternalValues(IDataTypeService dataTypeService,
+                          ILogger<ExternalValues> logger,
+                          IRepository<ExternalRecord> repository) {
+        _dataTypeService = dataTypeService;
         _logger = logger;
         _repository = repository;
     }
 
+    public async Task<T> GetAsync<T>(ContentProperties content, string alias) {
+        var property = content.GetPropertyByAlias(alias);
+
+        EnsureExternalValue(property?.Type.PropertyEditorAlias, alias, content.ContentTypeAlias);
+
+        var dataType = await _dataTypeService.GetAsync(property.Type.DataTypeKey);
+        var configuration = dataType.ConfigurationAs<ExternalValueConfiguration>();
+        var overrideValue = content.GetPropertyByAlias(GetOverrideAlias(alias))?.Value;
+
+        if (overrideValue is string text && !text.HasValue()) {
+            overrideValue = null;
+        }
+
+        var keyProperty = content.GetPropertyByAlias(configuration.KeyAlias);
+
+        return await ResolveAsync<T>(alias,
+                                     configuration,
+                                     overrideValue,
+                                     keyProperty != null,
+                                     keyProperty?.Value,
+                                     content.ContentTypeAlias);
+    }
+
     public async Task<T> GetAsync<T>(IPublishedContent content, string alias) {
         var property = content.GetProperty(alias);
-        var editorAlias = property?.PropertyType.EditorAlias;
 
-        if (!editorAlias.EqualsInvariant(DataConstants.PropertyEditorAliases.ExternalValue)) {
-            throw new Exception($"{alias} is not an external value property of {content.ContentType.Alias}");
-        }
+        EnsureExternalValue(property?.PropertyType.EditorAlias, alias, content.ContentType.Alias);
 
         var configuration = property.PropertyType.DataType.ConfigurationAs<ExternalValueConfiguration>();
-        var valueType = GetValueType(configuration.Format);
+        var overrideProperty = content.GetProperty(GetOverrideAlias(alias));
+        var overrideValue = overrideProperty?.HasValue() == true ? overrideProperty.GetValue() : null;
+        var keyProperty = content.GetProperty(configuration.KeyAlias);
 
-        if (!typeof(T).IsAssignableFrom(valueType) && Nullable.GetUnderlyingType(typeof(T)) != valueType) {
-            throw new Exception($"{alias} holds a {valueType.Name}, not a {typeof(T).Name}");
-        }
-
-        var overrideProperty = content.GetProperty($"{alias}Override");
-
-        object value;
-
-        if (overrideProperty?.HasValue() == true) {
-            value = ConvertOverride(overrideProperty.GetValue(), configuration.Format);
-        } else {
-            var keyProperty = content.GetProperty(configuration.KeyAlias);
-
-            if (keyProperty == null) {
-                throw new Exception($"{configuration.KeyAlias} is not a property of {content.ContentType.Alias}");
-            }
-
-            value = await GetRecordValueAsync(configuration, keyProperty.GetValue()?.ToString());
-        }
-
-        if (value == null) {
-            return default;
-        }
-
-        return (T) value;
+        return await ResolveAsync<T>(alias,
+                                     configuration,
+                                     overrideValue,
+                                     keyProperty != null,
+                                     keyProperty?.GetValue(),
+                                     content.ContentType.Alias);
     }
 
     public async Task<object> GetRecordValueAsync(ExternalValueConfiguration configuration, string key) {
@@ -97,6 +106,45 @@ public class ExternalValues : IExternalValues {
 
             return null;
         }
+    }
+
+    private void EnsureExternalValue(string editorAlias, string alias, string contentTypeAlias) {
+        if (!editorAlias.EqualsInvariant(DataConstants.PropertyEditorAliases.ExternalValue)) {
+            throw new Exception($"{alias} is not an external value property of {contentTypeAlias}");
+        }
+    }
+
+    private string GetOverrideAlias(string alias) {
+        return $"{alias}Override";
+    }
+
+    private async Task<T> ResolveAsync<T>(string alias,
+                                          ExternalValueConfiguration configuration,
+                                          object overrideValue,
+                                          bool hasKeyProperty,
+                                          object key,
+                                          string contentTypeAlias) {
+        var valueType = GetValueType(configuration.Format);
+
+        if (!typeof(T).IsAssignableFrom(valueType) && Nullable.GetUnderlyingType(typeof(T)) != valueType) {
+            throw new Exception($"{alias} holds a {valueType.Name}, not a {typeof(T).Name}");
+        }
+
+        object value;
+
+        if (overrideValue != null) {
+            value = ConvertOverride(overrideValue, configuration.Format);
+        } else if (!hasKeyProperty) {
+            throw new Exception($"{configuration.KeyAlias} is not a property of {contentTypeAlias}");
+        } else {
+            value = await GetRecordValueAsync(configuration, key?.ToString());
+        }
+
+        if (value == null) {
+            return default;
+        }
+
+        return (T) value;
     }
 
     private Task<ExternalRecord> GetRecordAsync(EntityId id) {
