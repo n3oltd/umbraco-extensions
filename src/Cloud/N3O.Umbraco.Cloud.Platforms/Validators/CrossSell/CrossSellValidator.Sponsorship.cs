@@ -26,7 +26,7 @@ public class SponsorshipCrossSellValidator : CrossSellValidator {
         return false;
     }
 
-    protected override bool HasLockedPrice(ContentProperties content) {
+    protected override bool HasLockedPrice(ContentProperties content, IFundDimensionValues fundDimensionValues) {
         return false;
     }
 
