@@ -38,7 +38,7 @@ button when it is published, under the content's key, and deactivates the button
 unpublished or moved to the recycle bin. Beside it the content type composes the donation form state
 and one of its feedback, fund or sponsorship pieces, as an offering does; the button opens the
 donation form on that piece's scheme or donation item as a one-off gift. Saving is refused without a
-piece, or with the Qurbani piece.
+piece, with the Qurbani piece, or on a donation item that does not allow a one-off donation.
 
 - `FundDimension1` to `FundDimension4` name the external value properties that fix the gift's fund
   dimensions. A source with a value wins over the form state's own pick for that dimension; an empty
