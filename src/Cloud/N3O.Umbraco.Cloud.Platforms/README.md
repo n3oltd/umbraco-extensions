@@ -37,8 +37,9 @@ the alias of each content type that composes it. Such content publishes its own 
 button when it is published, under the content's key, and deactivates the button when the content is
 unpublished or moved to the recycle bin. Beside it the content type composes the donation form state
 and one of its feedback, fund or sponsorship pieces, as an offering does; the button opens the
-donation form on that piece's scheme or donation item as a one-off gift. Saving is refused without a
-piece, with the Qurbani piece, or on a donation item that does not allow a one-off donation.
+donation form on that piece's scheme or donation item, as a recurring gift when the form state's
+suggested gift type is Recurring and as a one-off gift otherwise. Saving is refused without a piece,
+with the Qurbani piece, or on a donation item that does not allow that gift type.
 
 - `FundDimension1` to `FundDimension4` name the external value properties that fix the gift's fund
   dimensions. A source with a value wins over the form state's own pick for that dimension; an empty

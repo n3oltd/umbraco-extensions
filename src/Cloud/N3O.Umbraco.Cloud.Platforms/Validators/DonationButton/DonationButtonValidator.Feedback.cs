@@ -44,7 +44,8 @@ public class FeedbackDonationButtonValidator : DonationButtonValidator<FeedbackS
         }
     }
 
-    protected override void ValidateItem(IContentProperty itemProperty,
+    protected override void ValidateItem(ContentProperties content,
+                                         IContentProperty itemProperty,
                                          FeedbackScheme item,
                                          IContentProperty priceProperty,
                                          decimal amount,

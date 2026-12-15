@@ -21,7 +21,8 @@ public class SponsorshipDonationButtonValidator : DonationButtonValidator<Sponso
                                               Lazy<IPriceCalculator> priceCalculator)
         : base(contentHelper, externalValues, fundStructureAccessor, lookups, options, priceCalculator) { }
 
-    protected override void ValidateItem(IContentProperty itemProperty,
+    protected override void ValidateItem(ContentProperties content,
+                                         IContentProperty itemProperty,
                                          SponsorshipScheme item,
                                          IContentProperty priceProperty,
                                          decimal amount,
