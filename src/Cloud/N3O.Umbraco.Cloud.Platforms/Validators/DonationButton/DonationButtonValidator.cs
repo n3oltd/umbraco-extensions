@@ -79,12 +79,6 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
         ValidateItem(itemProperty, item, priceProperty, amount, fundDimensions);
     }
 
-    protected abstract void ValidateItem(IContentProperty itemProperty,
-                                         TItem item,
-                                         IContentProperty priceProperty,
-                                         decimal amount,
-                                         IFundDimensionValues fundDimensions);
-
     protected virtual void ValidateContentIdCustomField(ContentProperties content,
                                                         IContentProperty itemProperty,
                                                         TItem item,
@@ -92,6 +86,12 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
         ErrorResult(itemProperty,
                     $"cannot take the custom field {alias.Quote()}, as only a feedback has custom fields");
     }
+
+    protected abstract void ValidateItem(IContentProperty itemProperty,
+                                         TItem item,
+                                         IContentProperty priceProperty,
+                                         decimal amount,
+                                         IFundDimensionValues fundDimensions);
 
     protected void ValidatePrice(IContentProperty priceProperty,
                                  decimal amount,
