@@ -62,7 +62,7 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
 
         var feedback = new FeedbackIntentReq();
         feedback.New = new NewFeedbackIntentReq();
-        feedback.New.Scheme = src.Scheme.Name;
+        feedback.New.Scheme = src.Scheme.Id;
         feedback.New.CustomFields = GetCustomFieldsReq(src);
 
         var allocation = new AllocationIntentReq();
