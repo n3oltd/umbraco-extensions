@@ -37,7 +37,7 @@ public static class AllocationIntentReqExtensions {
         } else if (formState.Type == AllocationTypes.Feedback) {
             allocationIntent.Feedback = new FeedbackIntentReq();
             allocationIntent.Feedback.New = new NewFeedbackIntentReq();
-            allocationIntent.Feedback.New.Scheme = formState.Feedback.Scheme.Name;
+            allocationIntent.Feedback.New.Scheme = formState.Feedback.Scheme.Id;
         } else if (formState.Type == AllocationTypes.Qurbani) {
             var season = await cdnClient.DownloadSubscriptionContentAsync<PublishedQurbaniSeason>(SubscriptionFiles.QurbaniSeason, JsonSerializers.JsonProvider);
             
@@ -48,7 +48,7 @@ public static class AllocationIntentReqExtensions {
         } else if (formState.Type == AllocationTypes.Sponsorship) {
             allocationIntent.Sponsorship = new SponsorshipIntentReq();
             allocationIntent.Sponsorship.New = new NewSponsorshipIntentReq();
-            allocationIntent.Sponsorship.New.Scheme = formState.Sponsorship.Scheme.Name;
+            allocationIntent.Sponsorship.New.Scheme = formState.Sponsorship.Scheme.Id;
         }
 
         return allocationIntent;
