@@ -124,7 +124,8 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
             try {
                 var client = _clientFactory.Value.Create(CloudApiTypes.Engage, bearerToken: null);
 
-                res = await client.InvokeAsync(x => x.CanEnableCrowdfundingCampaignAsync(campaignKey.ToString(),
+                res = await client.InvokeAsync(x => x.CanEnableCrowdfundingCampaignAsync(null,
+                                                                                         campaignKey.ToString(),
                                                                                          timeout.Token));
             } catch (Exception ex) when (IsNotFound(ex)) {
                 _logger.LogWarning(ex,
