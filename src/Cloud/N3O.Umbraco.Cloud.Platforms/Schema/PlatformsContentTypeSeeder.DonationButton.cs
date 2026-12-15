@@ -35,7 +35,6 @@ public partial class PlatformsContentTypeSeeder {
 
         var tab = designer.Tab(Tabs.Donation);
 
-        tab.ContentmentDataList(x => x.Scheme).DataType(Shared.FeedbackScheme).Mandatory();
         tab.Decimal(x => x.Price).DataType(Shared.Money);
         tab.Numeric(x => x.Quantity).DataType(DataTypeNames.Quantity).Description("Leave empty for 1");
         tab.TextBox(x => x.ButtonText).DataType(DataTypeNames.DonationButtonText).Mandatory();

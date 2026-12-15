@@ -16,8 +16,28 @@ using System.Linq;
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public class DonationButtonValidator : ContentValidator {
+    private static readonly string Dimension1Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1);
+
+    private static readonly string Dimension2Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2);
+
+    private static readonly string Dimension3Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3);
+
+    private static readonly string Dimension4Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4);
+
+    private static readonly string DonationItemAlias =
+        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem);
+
+    private static readonly string FeedbackSchemeAlias =
+        AliasHelper<FeedbackDonationFormStateContent>.PropertyAlias(x => x.Scheme);
+
     private static readonly string PriceAlias = AliasHelper<DonationButtonContent>.PropertyAlias(x => x.Price);
-    private static readonly string SchemeAlias = AliasHelper<DonationButtonContent>.PropertyAlias(x => x.Scheme);
+
+    private static readonly string SponsorshipSchemeAlias =
+        AliasHelper<SponsorshipDonationFormStateContent>.PropertyAlias(x => x.Scheme);
 
     private readonly Lazy<IExternalValues> _externalValues;
     private readonly IFundStructureAccessor _fundStructureAccessor;
@@ -44,12 +64,26 @@ public class DonationButtonValidator : ContentValidator {
     }
 
     public override void Validate(ContentProperties content) {
-        var schemeProperty = content.GetPropertyByAlias(SchemeAlias);
-        var scheme = schemeProperty.IfNotNull(x => ContentHelper.GetLookupValue<FeedbackScheme>(_lookups, x));
+        var type = GetAllocationType(content);
 
-        if (scheme == null) {
-            if (schemeProperty?.Value.HasValue() == true) {
-                ErrorResult(schemeProperty, "is not a scheme of this subscription");
+        if (type == null) {
+            ErrorResult("A donation button must also compose the feedback, fund or sponsorship donation form state");
+
+            return;
+        }
+
+        if (type == AllocationTypes.Qurbani) {
+            ErrorResult("A donation button cannot be a Qurbani donation");
+
+            return;
+        }
+
+        var itemProperty = content.GetPropertyByAlias(GetItemAlias(type));
+        var item = GetItem(itemProperty, type);
+
+        if (item == null) {
+            if (itemProperty?.Value.HasValue() == true) {
+                ErrorResult(itemProperty, "is not available on this subscription");
             }
 
             return;
@@ -57,16 +91,53 @@ public class DonationButtonValidator : ContentValidator {
 
         var sources = _options.Value.GetSources(content.ContentTypeAlias);
 
-        ValidateContentIdCustomField(content, schemeProperty, scheme, sources);
+        ValidateContentIdCustomField(content, type, itemProperty, item, sources);
 
-        var fundDimensions = ValidateFundDimensions(content, scheme, sources);
+        var fundDimensions = ValidateFundDimensions(content, item.FundDimensionOptions, sources);
 
-        ValidatePrice(content, scheme, fundDimensions);
+        ValidatePrice(content, type, item, fundDimensions);
+    }
+
+    private AllocationType GetAllocationType(ContentProperties content) {
+        if (content.IsComposedOf(PlatformsConstants.DonationFormState.Fund)) {
+            return AllocationTypes.Fund;
+        } else if (content.IsComposedOf(PlatformsConstants.DonationFormState.Feedback)) {
+            return AllocationTypes.Feedback;
+        } else if (content.IsComposedOf(PlatformsConstants.DonationFormState.Qurbani)) {
+            return AllocationTypes.Qurbani;
+        } else if (content.IsComposedOf(PlatformsConstants.DonationFormState.Sponsorship)) {
+            return AllocationTypes.Sponsorship;
+        } else {
+            return null;
+        }
+    }
+
+    private IHoldFundDimensionOptions GetItem(IContentProperty itemProperty, AllocationType type) {
+        if (itemProperty == null) {
+            return null;
+        } else if (type == AllocationTypes.Fund) {
+            return ContentHelper.GetLookupValue<DonationItem>(_lookups, itemProperty);
+        } else if (type == AllocationTypes.Feedback) {
+            return ContentHelper.GetLookupValue<FeedbackScheme>(_lookups, itemProperty);
+        } else {
+            return ContentHelper.GetLookupValue<SponsorshipScheme>(_lookups, itemProperty);
+        }
+    }
+
+    private string GetItemAlias(AllocationType type) {
+        if (type == AllocationTypes.Fund) {
+            return DonationItemAlias;
+        } else if (type == AllocationTypes.Feedback) {
+            return FeedbackSchemeAlias;
+        } else {
+            return SponsorshipSchemeAlias;
+        }
     }
 
     private void ValidateContentIdCustomField(ContentProperties content,
-                                              IContentProperty schemeProperty,
-                                              FeedbackScheme scheme,
+                                              AllocationType type,
+                                              IContentProperty itemProperty,
+                                              IHoldFundDimensionOptions item,
                                               DonationButtonSources sources) {
         var alias = sources?.ContentIdCustomField;
 
@@ -74,10 +145,18 @@ public class DonationButtonValidator : ContentValidator {
             return;
         }
 
+        if (type != AllocationTypes.Feedback) {
+            ErrorResult(itemProperty,
+                        $"cannot take the custom field {alias.Quote()}, as only a feedback has custom fields");
+
+            return;
+        }
+
+        var scheme = (FeedbackScheme) item;
         var definition = scheme.GetFeedbackCustomFieldDefinition(alias);
 
         if (definition == null) {
-            ErrorResult(schemeProperty, $"must be a scheme with the custom field {alias.Quote()}");
+            ErrorResult(itemProperty, $"must be a scheme with the custom field {alias.Quote()}");
 
             return;
         }
@@ -87,29 +166,33 @@ public class DonationButtonValidator : ContentValidator {
         contentId.Text = content.Id.ToString();
 
         if (definition.Type != FeedbackCustomFieldTypes.Text || !contentId.PassesValidation(definition)) {
-            ErrorResult(schemeProperty,
+            ErrorResult(itemProperty,
                         $"must be a scheme whose custom field {alias.Quote()} holds the content's key as text");
         }
     }
 
     private T ValidateFundDimension<T>(ContentProperties content,
                                        string sourceAlias,
+                                       string formStateAlias,
                                        IEnumerable<T> allowedValues,
                                        bool isActive)
         where T : FundDimensionValue<T> {
+        var formStateValue = content.GetPropertyByAlias(formStateAlias)
+                                    .IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
+
         if (!sourceAlias.HasValue()) {
-            return null;
+            return formStateValue;
         }
 
         var property = content.GetPropertyByAlias(sourceAlias);
         var value = _externalValues.Value.GetAsync<string>(content, sourceAlias).GetAwaiter().GetResult();
 
         if (!value.HasValue()) {
-            if (isActive && !allowedValues.IsSingle()) {
+            if (formStateValue == null && isActive && !allowedValues.IsSingle()) {
                 ErrorResult(property, $"{typeof(T).Name} should have a fixed value");
             }
 
-            return null;
+            return formStateValue;
         }
 
         var fundDimension = _lookups.FindByName<T>(value).SingleOrDefault();
@@ -122,38 +205,53 @@ public class DonationButtonValidator : ContentValidator {
     }
 
     private IFundDimensionValues ValidateFundDimensions(ContentProperties content,
-                                                        FeedbackScheme scheme,
+                                                        IFundDimensionOptions options,
                                                         DonationButtonSources sources) {
         var fundStructure = _fundStructureAccessor.GetFundStructure();
-        var options = scheme.FundDimensionOptions;
 
         var dimension1 = ValidateFundDimension(content,
                                                sources?.FundDimension1,
+                                               Dimension1Alias,
                                                options?.Dimension1,
                                                fundStructure.Dimension1.IsActive);
 
         var dimension2 = ValidateFundDimension(content,
                                                sources?.FundDimension2,
+                                               Dimension2Alias,
                                                options?.Dimension2,
                                                fundStructure.Dimension2.IsActive);
 
         var dimension3 = ValidateFundDimension(content,
                                                sources?.FundDimension3,
+                                               Dimension3Alias,
                                                options?.Dimension3,
                                                fundStructure.Dimension3.IsActive);
 
         var dimension4 = ValidateFundDimension(content,
                                                sources?.FundDimension4,
+                                               Dimension4Alias,
                                                options?.Dimension4,
                                                fundStructure.Dimension4.IsActive);
 
         return new FundDimensionValues(dimension1, dimension2, dimension3, dimension4);
     }
 
-    private void ValidatePrice(ContentProperties content, FeedbackScheme scheme, IFundDimensionValues fundDimensions) {
+    private void ValidatePrice(ContentProperties content,
+                               AllocationType type,
+                               IHoldFundDimensionOptions item,
+                               IFundDimensionValues fundDimensions) {
         var priceProperty = content.GetPropertyByAlias(PriceAlias);
         var amount = content.GetPropertyValueByAlias<decimal?>(PriceAlias).GetValueOrDefault();
-        var price = _priceCalculator.Value.InBaseCurrency(scheme.Pricing, fundDimensions);
+
+        if (type == AllocationTypes.Sponsorship) {
+            if (amount.IsGreaterThanZero()) {
+                ErrorResult(priceProperty, "cannot be specified for a sponsorship");
+            }
+
+            return;
+        }
+
+        var price = _priceCalculator.Value.InBaseCurrency(((IHoldPricing) item).Pricing, fundDimensions);
 
         if (price?.Locked == true) {
             if (amount.IsGreaterThanZero()) {
