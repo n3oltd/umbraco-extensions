@@ -17,6 +17,20 @@ public partial class PlatformsContentTypeSeeder {
         return AliasHelper<T>.PropertyAlias(expression);
     }
 
+    private void EnsureAllowedOfferingsDataType() {
+        if (HasDataType(DataTypeNames.AllowedOfferings)) {
+            return;
+        }
+
+        var designer = _dataTypeEditor.NewBlockList(DataTypeNames.AllowedOfferings);
+
+        designer.AddBlock(PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.AllowedOffering.Alias);
+        designer.InFolder(Folders.Platforms, Folders.CrowdfundingCampaigns);
+        designer.WithDeterministicId(DataTypeNames.AllowedOfferings);
+
+        designer.Save();
+    }
+
     private void EnsureSuggestedAmountsDataType() {
         if (HasDataType(DataTypeNames.SuggestedAmounts)) {
             return;
@@ -30,6 +44,26 @@ public partial class PlatformsContentTypeSeeder {
         designer.WithDeterministicId(DataTypeNames.SuggestedAmounts);
 
         designer.Save();
+    }
+
+    private void SeedAllowedOffering() {
+        EnsureSuggestedAmountsDataType();
+
+        var designer = _contentTypeEditor.NewElement<CrowdfundingCampaignAllowedOfferingElement>();
+
+        designer.SetName("Allowed Offering");
+        designer.InFolder(Folders.Platforms, Folders.CrowdfundingCampaigns);
+        designer.WithDeterministicId();
+        designer.SetIcon("icon-donate color-black");
+
+        var general = designer.Group(Groups.General);
+
+        general.ContentmentDataList(x => x.Offering).DataType(DataTypeNames.OfferingsSingle).Mandatory();
+        general.BlockList(x => x.SuggestedAmounts).DataType(DataTypeNames.SuggestedAmounts);
+
+        designer.Save();
+
+        EnsureAllowedOfferingsDataType();
     }
 
     private void SeedCampaignDonationFormItem() {

@@ -128,6 +128,7 @@ public partial class PlatformsContentTypeSeeder {
            .Mandatory()
            .Description(Descriptions.CrowdfundingCampaignCampaign);
 
+        tab.BlockList(x => x.AllowedOfferings).DataType(DataTypeNames.AllowedOfferings);
         tab.Textarea(x => x.ContentSyncStamp).DataType(Shared.Textarea);
 
         designer.Save();

@@ -44,6 +44,10 @@ public static class PlatformsConstants {
             public const string CampaignTakenError = "This campaign already has a crowdfunding campaign";
             public const string NewContentName = "New Crowdfunding Campaign";
 
+            public static class AllowedOffering {
+                public const string Alias = "platformsCrowdfundingCampaignAllowedOffering";
+            }
+
             public static class Properties {
                 public const string Campaign = "campaign";
                 public const string PageContent = "page";
