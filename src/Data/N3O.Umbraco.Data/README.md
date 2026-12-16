@@ -20,6 +20,9 @@ Values another system owns are kept outside content as external records: one per
 holding the record as JSON in the entity store, with an id worked out from the source and key so
 every node with the same key shares one record. The source and key reserve thorn (`þ`) for the ID
 separator. Writing a record never saves or publishes content.
+Adding or deleting a record, or changing its data, raises a dependency change for it (see
+"Dependency changes" in the Scheduler README), so the published pages that hold its key in the key
+property of an External Value property for its source are re-indexed.
 The External Value property editor shows a record's value on a node as read-only text. The value
 comes with Umbraco's normal document response and is resolved after the document permission check.
 Each data type names the source, the property on the node that holds the key, a dotted path into
