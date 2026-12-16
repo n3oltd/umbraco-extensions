@@ -1,8 +1,11 @@
 ﻿using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations.Models;
+using N3O.Umbraco.Lookups;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
@@ -11,6 +14,15 @@ using Umbraco.Extensions;
 namespace N3O.Umbraco.Cloud.Platforms.Extensions;
 
 public static class ContentExtensions {
+    private static readonly string Dimension1Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1);
+    private static readonly string Dimension2Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2);
+    private static readonly string Dimension3Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3);
+    private static readonly string Dimension4Alias =
+        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4);
+
     public static Guid? GetCampaignKey(this ContentProperties content) {
         var alias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
 
@@ -31,6 +43,34 @@ public static class ContentExtensions {
         } else {
             return null;
         }
+    }
+
+    public static IFundDimensionValues GetFixedFundDimensionValues(this ContentProperties content,
+                                                                   IContentHelper contentHelper,
+                                                                   ILookups lookups,
+                                                                   IFundDimensionOptions fundDimensionOptions) {
+        var dimension1 = GetFixedDimensionValue(content,
+                                                contentHelper,
+                                                lookups,
+                                                Dimension1Alias,
+                                                fundDimensionOptions?.Dimension1);
+        var dimension2 = GetFixedDimensionValue(content,
+                                                contentHelper,
+                                                lookups,
+                                                Dimension2Alias,
+                                                fundDimensionOptions?.Dimension2);
+        var dimension3 = GetFixedDimensionValue(content,
+                                                contentHelper,
+                                                lookups,
+                                                Dimension3Alias,
+                                                fundDimensionOptions?.Dimension3);
+        var dimension4 = GetFixedDimensionValue(content,
+                                                contentHelper,
+                                                lookups,
+                                                Dimension4Alias,
+                                                fundDimensionOptions?.Dimension4);
+
+        return new FundDimensionValues(dimension1, dimension2, dimension3, dimension4);
     }
 
     public static bool HasPlatformsUrl(this IContent content, IContentTypeService contentTypeService) {
@@ -107,6 +147,22 @@ public static class ContentExtensions {
         } else {
             return value;
         }
+    }
+
+    private static T GetFixedDimensionValue<T>(ContentProperties content,
+                                               IContentHelper contentHelper,
+                                               ILookups lookups,
+                                               string propertyAlias,
+                                               IEnumerable<T> allowedValues)
+        where T : FundDimensionValue<T> {
+        var property = content.GetPropertyByAlias(propertyAlias);
+        var value = property.IfNotNull(x => contentHelper.GetLookupValue<T>(lookups, x));
+
+        if (value == null && allowedValues.IsSingle()) {
+            value = allowedValues.Single();
+        }
+
+        return value;
     }
 
     private static bool HasComposition(IContentTypeService contentTypeService,

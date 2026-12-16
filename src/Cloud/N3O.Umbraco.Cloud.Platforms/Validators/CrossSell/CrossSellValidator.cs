@@ -1,4 +1,5 @@
 ﻿using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -6,7 +7,6 @@ using N3O.Umbraco.Giving.Allocations;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
@@ -85,7 +85,7 @@ public abstract class CrossSellValidator : ContentValidator {
             ErrorResult("Sponsorship item cannot have an amount or relative value");
         }
 
-        if (hasAmount && HasLockedPrice(content, GetFundDimensionValues(content))) {
+        if (hasAmount && HasLockedPrice(content, GetFixedFundDimensionValues(content))) {
             ErrorResult(content.GetPropertyByAlias(AmountAlias),
                         "cannot be specified for an item with a locked price");
         }
@@ -116,32 +116,8 @@ public abstract class CrossSellValidator : ContentValidator {
         }
     }
 
-    private IFundDimensionValues GetFundDimensionValues(ContentProperties content) {
-        var fundDimensionOptions = GetFundDimensionOptions(content);
-
-        var dimension1 = GetFixedDimensionValue(content, Dimension1Alias, fundDimensionOptions?.Dimension1);
-        var dimension2 = GetFixedDimensionValue(content, Dimension2Alias, fundDimensionOptions?.Dimension2);
-        var dimension3 = GetFixedDimensionValue(content, Dimension3Alias, fundDimensionOptions?.Dimension3);
-        var dimension4 = GetFixedDimensionValue(content, Dimension4Alias, fundDimensionOptions?.Dimension4);
-
-        return new FundDimensionValues(dimension1, dimension2, dimension3, dimension4);
-    }
-
-    private T GetFixedDimensionValue<T>(ContentProperties content, string propertyAlias, IEnumerable<T> allowedValues)
-        where T : FundDimensionValue<T> {
-        var value = GetDimensionValue<T>(content, propertyAlias);
-
-        if (value == null && allowedValues.IsSingle()) {
-            value = allowedValues.Single();
-        }
-
-        return value;
-    }
-
-    private T GetDimensionValue<T>(ContentProperties content, string propertyAlias) where T : FundDimensionValue<T> {
-        var property = content.GetPropertyByAlias(propertyAlias);
-
-        return property.IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
+    private IFundDimensionValues GetFixedFundDimensionValues(ContentProperties content) {
+        return content.GetFixedFundDimensionValues(ContentHelper, _lookups, GetFundDimensionOptions(content));
     }
 
     private void HasFixedDimension<T>(ContentProperties content,
@@ -150,7 +126,7 @@ public abstract class CrossSellValidator : ContentValidator {
                                       bool isActive)
         where T : FundDimensionValue<T> {
         var property = content.GetPropertyByAlias(propertyAlias);
-        var value = GetDimensionValue<T>(content, propertyAlias);
+        var value = property.IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
 
         if (isActive && value == null && !allowedValues.IsSingle()) {
             ErrorResult(property, $"{typeof(T).Name} should have a fixed value");
