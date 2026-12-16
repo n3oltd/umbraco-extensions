@@ -25,6 +25,10 @@ public class CrowdfundingCampaignValidator : ContentValidator {
 
         var allowedOfferings = ContentHelper.GetAllowedOfferings(content);
 
+        if (campaignKey != null && allowedOfferings.None()) {
+            ErrorResult(PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.AllowedOfferingRequiredError);
+        }
+
         if (!allowedOfferings.Select(x => x.OfferingId).AreItemsUnique()) {
             ErrorResult(PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.OfferingAllowedTwiceError);
         }
