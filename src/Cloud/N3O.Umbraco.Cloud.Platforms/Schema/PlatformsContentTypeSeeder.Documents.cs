@@ -155,7 +155,6 @@ public partial class PlatformsContentTypeSeeder {
 
         var general = designer.Group(Groups.General);
 
-        general.Toggle(x => x.AllowCrowdfunding).DataType(Shared.Toggle);
         general.Textarea(x => x.Notes).DataType(Shared.Textarea);
 
         var embed = designer.Group(Groups.Embed);

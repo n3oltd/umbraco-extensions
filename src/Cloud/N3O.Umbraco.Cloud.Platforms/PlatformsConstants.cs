@@ -113,6 +113,10 @@ public static class PlatformsConstants {
         public const string Fund = "platformsFundOffering";
         public const string Qurbani = "platformsQurbaniOffering";
         public const string Sponsorship = "platformsSponsorshipOffering";
+
+        public static class Properties {
+            public const string LegacyAllowCrowdfunding = "allowCrowdfunding";
+        }
     }
 
     public static class Platforms {

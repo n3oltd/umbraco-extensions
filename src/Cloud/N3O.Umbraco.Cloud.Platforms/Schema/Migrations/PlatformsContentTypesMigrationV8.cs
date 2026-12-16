@@ -5,6 +5,7 @@ using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.ContentTypes;
 using N3O.Umbraco.Extensions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
@@ -12,6 +13,7 @@ using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Infrastructure.Migrations;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Tabs = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Tabs;
+using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
@@ -40,6 +42,8 @@ public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
         foreach (var crowdfundingCampaign in _contentHelper.GetCrowdfundingCampaigns()) {
             PrefillAllowedOfferings(crowdfundingCampaign);
         }
+
+        RemoveOfferingAllowCrowdfunding();
     }
 
     private void AddCrowdfundingCampaignAllowedOfferings() {
@@ -57,7 +61,7 @@ public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
     }
 
     private IReadOnlyList<IContent> GetCrowdfundingOfferings(IContent campaign) {
-        var alias = AliasHelper<OfferingContent>.PropertyAlias(x => x.AllowCrowdfunding);
+        var alias = PlatformsConstants.Offerings.Properties.LegacyAllowCrowdfunding;
 
         return _contentHelper.GetChildren(campaign)
                              .Where(x => x.Published && !x.Trashed && x.IsOffering(_contentTypeService))
@@ -110,6 +114,24 @@ public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
         }
 
         Save(crowdfundingCampaign, publisher);
+    }
+
+    private void RemoveOfferingAllowCrowdfunding() {
+        var alias = PlatformsConstants.Offerings.Properties.LegacyAllowCrowdfunding;
+        var offering = _contentTypeService.Get(PlatformsConstants.Offerings.CompositionAlias);
+
+        if (!offering.PropertyTypeExists(alias)) {
+            return;
+        }
+
+        offering.RemovePropertyType(alias);
+
+        var save = _contentTypeService.UpdateAsync(offering, UmbracoSecurity.SuperUserKey);
+        var attempt = save.GetAwaiter().GetResult();
+
+        if (!attempt.Success) {
+            throw new Exception($"Failed to save content type {offering.Name.Quote()}: {attempt.Result}");
+        }
     }
 
     private void Save(IContent crowdfundingCampaign, IContentPublisher publisher) {

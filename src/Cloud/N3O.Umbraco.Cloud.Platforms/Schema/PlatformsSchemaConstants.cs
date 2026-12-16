@@ -85,7 +85,6 @@ public static class PlatformsSchemaConstants {
         public const string SponsorshipScheme = "Sponsorship Scheme Data List (0, 1)";
         public const string Textarea = "Textarea";
         public const string TextBox = "Textstring";
-        public const string Toggle = "YesNo Toggle";
         public const string ZakatFieldClassification = "Zakat Calculator Field Classification Data List (0, 1)";
         public const string ZakatFieldType = "Zakat Calculator Field Type Data List (0, 1)";
     }
