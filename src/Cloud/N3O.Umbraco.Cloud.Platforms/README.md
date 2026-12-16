@@ -1,7 +1,7 @@
 # N3O.Umbraco.Cloud.Platforms
 
 Gives editors the content types behind the giving platform — campaigns, offerings, cross-sells,
-crowdfunding campaigns, donation form content and state, Qurbani seasons and the Zakat calculator —
+donation buttons, crowdfunding campaigns, donation form content and state, Qurbani seasons and the Zakat calculator —
 and publishes what they edit to the cloud, so the front end reads it from the platform rather than
 from Umbraco.
 
