@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.Hosting;
+using N3O.Umbraco.Cloud.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Constants;
 using Umbraco.Extensions;
 
@@ -31,7 +33,7 @@ public class PlatformsJsTagHelper : TagHelper {
         scriptTag.Attributes.Add("data-subscription", _subscriptionAccessor.GetSubscription().Id.Code);
 
         if (_webHostEnvironment.IsStaging()) {
-            scriptTag.Attributes.Add("data-stage", "staging");
+            scriptTag.Attributes.Add("data-stage", PublishingStage.Staging.ToEnumString());
         }
 
         output.Content.AppendHtmlLine("<!-- N3O Platforms JS (https://n3o.ltd) -->");
