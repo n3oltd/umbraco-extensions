@@ -42,6 +42,6 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Umbraco.Forms" Version="13.9.13" />
+        <PackageReference Include="Umbraco.Forms" Version="13.9.14" />
     </ItemGroup>
 </Project>

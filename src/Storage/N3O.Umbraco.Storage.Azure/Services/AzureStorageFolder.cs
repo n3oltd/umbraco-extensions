@@ -1,4 +1,5 @@
 using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using Humanizer.Bytes;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Utilities;
@@ -30,7 +31,7 @@ public class AzureStorageFolder : IStorageFolder {
     }
 
     public async Task DeleteAllFilesAsync() {
-        var result = _container.GetBlobsAsync(prefix: _folderPath);
+        var result = _container.GetBlobsAsync(new GetBlobsOptions { Prefix = _folderPath });
 
         await foreach (var page in result.AsPages()) {
             foreach (var blob in page.Values) {

@@ -41,6 +41,6 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="GoCardless" Version="11.4.0" />
+        <PackageReference Include="GoCardless" Version="11.6.1" />
     </ItemGroup>
 </Project>
