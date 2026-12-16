@@ -12,14 +12,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public abstract class CrossSellValidator : ContentValidator {
     private static readonly string AmountAlias = AliasHelper<CrossSellContent>.PropertyAlias(x => x.Amount);
-    private static readonly string Dimension1Alias =
-        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1);
-    private static readonly string Dimension2Alias =
-        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2);
-    private static readonly string Dimension3Alias =
-        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3);
-    private static readonly string Dimension4Alias =
-        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4);
     private static readonly string MaximumAlias = AliasHelper<CrossSellContent>.PropertyAlias(x => x.Maximum);
     private static readonly string MinimumAlias = AliasHelper<CrossSellContent>.PropertyAlias(x => x.Minimum);
     private static readonly string PercentageAlias = AliasHelper<CrossSellContent>.PropertyAlias(x => x.Percentage);
@@ -62,10 +54,10 @@ public abstract class CrossSellValidator : ContentValidator {
     private void ValidateFixedDimension(ContentProperties content, IFundDimensionOptions fundDimensionOptions) {
         var fundStructure = _fundStructureAccessor.GetFundStructure();
             
-        HasFixedDimension(content, fundDimensionOptions.Dimension1, Dimension1Alias, fundStructure.Dimension1.IsActive);
-        HasFixedDimension(content, fundDimensionOptions.Dimension2, Dimension2Alias, fundStructure.Dimension2.IsActive);
-        HasFixedDimension(content, fundDimensionOptions.Dimension3, Dimension3Alias, fundStructure.Dimension3.IsActive);
-        HasFixedDimension(content, fundDimensionOptions.Dimension4, Dimension4Alias, fundStructure.Dimension4.IsActive);
+        HasFixedDimension(content, fundDimensionOptions.Dimension1, AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension1), fundStructure.Dimension1.IsActive);
+        HasFixedDimension(content, fundDimensionOptions.Dimension2, AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension2), fundStructure.Dimension2.IsActive);
+        HasFixedDimension(content, fundDimensionOptions.Dimension3, AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension3), fundStructure.Dimension3.IsActive);
+        HasFixedDimension(content, fundDimensionOptions.Dimension4, AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.Dimension4), fundStructure.Dimension4.IsActive);
     }
     
     private void ValidateValue(ContentProperties content) {
