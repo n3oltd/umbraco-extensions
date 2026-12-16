@@ -6,5 +6,6 @@ namespace N3O.Umbraco.Events.Lookups;
 public class EventsSpecialPages : ISpecialContents {
     public static readonly SpecialContent Events = new(AliasHelper<EventsPageContent>.ContentTypeAlias(),
                                                        "Events Page",
-                                                       "eventsPage");
+                                                       "eventsPage",
+                                                       AliasHelper<EventContent>.ContentTypeAlias());
 }

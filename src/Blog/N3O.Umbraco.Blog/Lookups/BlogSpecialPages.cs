@@ -6,5 +6,6 @@ namespace N3O.Umbraco.Blog.Lookups;
 public class BlogSpecialPages : ISpecialContents {
     public static readonly SpecialContent Blog = new(AliasHelper<BlogPageContent>.ContentTypeAlias(),
                                                      "Blog Page",
-                                                     "blogPage");
+                                                     "blogPage",
+                                                     AliasHelper<BlogPostContent>.ContentTypeAlias());
 }

@@ -6,5 +6,6 @@ namespace N3O.Umbraco.Vacancies.Lookups;
 public class VacanciesSpecialPages : ISpecialContents {
     public static readonly SpecialContent Vacancies = new(AliasHelper<VacanciesPageContent>.ContentTypeAlias(),
                                                           "Vacancies Page",
-                                                          "vacanciesPage");
+                                                          "vacanciesPage",
+                                                          AliasHelper<VacancyContent>.ContentTypeAlias());
 }
