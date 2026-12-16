@@ -20,6 +20,8 @@ using BlockKeys = N3O.Umbraco.Cloud.Platforms.GivingMigrationConstants.Blocks;
 using UmbracoPropertyEditors = Umbraco.Cms.Core.Constants.PropertyEditors;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 using UmbracoUdi = Umbraco.Cms.Core.Constants.UdiEntityType;
+using JObject = Newtonsoft.Json.Linq.JObject;
+using JToken = Newtonsoft.Json.Linq.JToken;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
