@@ -1,6 +1,14 @@
+using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Lookups;
+using N3O.Umbraco.Content;
 using N3O.Umbraco.ContentTypes;
 using N3O.Umbraco.Extensions;
+using System.Collections.Generic;
+using System.Linq;
+using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Services;
 using Umbraco.Cms.Infrastructure.Migrations;
 using DataTypeNames = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.DataTypes;
 using Tabs = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Tabs;
@@ -8,11 +16,30 @@ using Tabs = N3O.Umbraco.Cloud.Platforms.PlatformsSchemaConstants.Tabs;
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
-    public PlatformsContentTypesMigrationV8(IMigrationContext context, IContentTypeEditor contentTypeEditor)
-        : base(context, contentTypeEditor) { }
+    private readonly IContentEditor _contentEditor;
+    private readonly IContentHelper _contentHelper;
+    private readonly IContentService _contentService;
+    private readonly IContentTypeService _contentTypeService;
+
+    public PlatformsContentTypesMigrationV8(IMigrationContext context,
+                                            IContentEditor contentEditor,
+                                            IContentHelper contentHelper,
+                                            IContentService contentService,
+                                            IContentTypeEditor contentTypeEditor,
+                                            IContentTypeService contentTypeService)
+        : base(context, contentTypeEditor) {
+        _contentEditor = contentEditor;
+        _contentHelper = contentHelper;
+        _contentService = contentService;
+        _contentTypeService = contentTypeService;
+    }
 
     protected override void Migrate() {
         AddCrowdfundingCampaignAllowedOfferings();
+
+        foreach (var crowdfundingCampaign in _contentHelper.GetCrowdfundingCampaigns()) {
+            PrefillAllowedOfferings(crowdfundingCampaign);
+        }
     }
 
     private void AddCrowdfundingCampaignAllowedOfferings() {
@@ -27,5 +54,73 @@ public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
                 .DataType(DataTypeNames.AllowedOfferings);
 
         designer.Save();
+    }
+
+    private IReadOnlyList<IContent> GetCrowdfundingOfferings(IContent campaign) {
+        var alias = AliasHelper<OfferingContent>.PropertyAlias(x => x.AllowCrowdfunding);
+
+        return _contentHelper.GetChildren(campaign)
+                             .Where(x => x.Published && !x.Trashed && x.IsOffering(_contentTypeService))
+                             .Where(x => x.GetValue<bool>(alias, published: true))
+                             .OrderBy(x => x.SortOrder)
+                             .ToList();
+    }
+
+    private string GetFailure<T>(OperationResult<T> result) where T : struct {
+        return result.Success ? null : result.Result.ToString();
+    }
+
+    private bool HasAllowedOfferings(IContent crowdfundingCampaign) {
+        var contentProperties = _contentHelper.GetContentProperties(crowdfundingCampaign);
+
+        return _contentHelper.GetAllowedOfferings(contentProperties).HasAny();
+    }
+
+    private void PrefillAllowedOfferings(IContent crowdfundingCampaign) {
+        var campaignKey = crowdfundingCampaign.GetCampaignKey();
+
+        if (campaignKey == null || HasAllowedOfferings(crowdfundingCampaign)) {
+            return;
+        }
+
+        var campaign = _contentService.GetById(campaignKey.Value);
+
+        if (campaign == null) {
+            return;
+        }
+
+        var offerings = GetCrowdfundingOfferings(campaign);
+
+        if (offerings.None()) {
+            return;
+        }
+
+        var allowedOfferingAlias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.AllowedOffering.Alias;
+        var allowedOfferingsAlias = AliasHelper<CrowdfundingCampaignContent>.PropertyAlias(x => x.AllowedOfferings);
+        var offeringAlias = AliasHelper<CrowdfundingCampaignAllowedOfferingElement>.PropertyAlias(x => x.Offering);
+
+        var publisher = _contentEditor.ForExisting(crowdfundingCampaign.Key);
+        var allowedOfferings = publisher.Content.BlockList(allowedOfferingsAlias);
+
+        foreach (var offering in offerings) {
+            var lookup = new Offering(offering.Key.ToString(), offering.Name, null, campaign.Key.ToString());
+            var allowedOffering = allowedOfferings.Add(allowedOfferingAlias);
+
+            allowedOffering.DataList(offeringAlias).SetLookups(lookup);
+        }
+
+        Save(crowdfundingCampaign, publisher);
+    }
+
+    private void Save(IContent crowdfundingCampaign, IContentPublisher publisher) {
+        var failure = crowdfundingCampaign.Published && !crowdfundingCampaign.Edited
+                          ? GetFailure(publisher.SaveAndPublish())
+                          : GetFailure(publisher.SaveUnpublished());
+
+        if (failure != null) {
+            Logger.LogError("Could not pre-fill the allowed offerings of crowdfunding campaign {Key}: {Reason}",
+                            crowdfundingCampaign.Key,
+                            failure);
+        }
     }
 }
