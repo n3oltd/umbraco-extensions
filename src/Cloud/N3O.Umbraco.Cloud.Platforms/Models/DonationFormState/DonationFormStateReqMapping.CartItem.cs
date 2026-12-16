@@ -1,14 +1,12 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
-using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Currency = N3O.Umbraco.Financial.Currency;
-using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
@@ -31,27 +29,13 @@ public partial class DonationFormStateReqMapping {
         var allocationIntent = await src.FormState.ToAllocationIntentReqAsync(_cdnClient, currency, amount);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        SetCartItemAllocation(cartItem, allocationIntent, src.FormState.SuggestedGiftType);
+        cartItem.SetAllocation(allocationIntent, src.FormState.SuggestedGiftType);
 
         if (tags.HasAny()) {
             cartItem.Tags = tags.ToTagCollectionReq();
         }
 
         return cartItem;
-    }
-
-    private void SetCartItemAllocation(CartItemReq cartItem,
-                                       AllocationIntentReq allocation,
-                                       OurGiftType suggestedGiftType) {
-        if (suggestedGiftType == GiftTypes.Recurring) {
-            cartItem.Type = CartItemType.NewGiving;
-            cartItem.NewGiving = new NewGivingReq();
-            cartItem.NewGiving.Allocation = allocation;
-        } else {
-            cartItem.Type = CartItemType.NewDonation;
-            cartItem.NewDonation = new NewDonationReq();
-            cartItem.NewDonation.Allocation = allocation;
-        }
     }
 
     private PlatformsContributionInfoReq GetPlatformsContributionInfoReq(IHoldDonationFormStateContent src) {

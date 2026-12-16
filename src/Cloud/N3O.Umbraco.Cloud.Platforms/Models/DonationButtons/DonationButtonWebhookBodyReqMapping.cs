@@ -1,8 +1,8 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
 using System;
 using Umbraco.Cms.Core.Mapping;
-using GiftTypes = N3O.Umbraco.Cloud.Platforms.Lookups.GiftTypes;
 using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
@@ -44,16 +44,7 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
         var cartItem = new CartItemReq();
         cartItem.Id = Guid.NewGuid().ToString();
         cartItem.Currency = allocation.Value.Currency;
-
-        if (suggestedGiftType == GiftTypes.Recurring) {
-            cartItem.Type = CartItemType.NewGiving;
-            cartItem.NewGiving = new NewGivingReq();
-            cartItem.NewGiving.Allocation = allocation;
-        } else {
-            cartItem.Type = CartItemType.NewDonation;
-            cartItem.NewDonation = new NewDonationReq();
-            cartItem.NewDonation.Allocation = allocation;
-        }
+        cartItem.SetAllocation(allocation, suggestedGiftType);
 
         return cartItem;
     }
