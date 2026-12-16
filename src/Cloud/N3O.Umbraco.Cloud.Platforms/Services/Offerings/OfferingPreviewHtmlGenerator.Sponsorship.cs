@@ -16,6 +16,7 @@ using System.Linq;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Extensions;
 using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
+using JObject = Newtonsoft.Json.Linq.JObject;
 using OurAllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
 using PlatformsPublishedPrice = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPrice;
 using PlatformsPublishedSponsorshipScheme = N3O.Umbraco.Cloud.Platforms.Clients.PublishedSponsorshipScheme;
@@ -31,22 +32,20 @@ public class SponsorshipOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenera
                                                    ILookups lookups,
                                                    IMarkupEngine markupEngine,
                                                    IMediaLocator mediaLocator,
-                                                   IPublishedValueFallback publishedValueFallback,
-                                                   IBaseCurrencyAccessor baseCurrencyAccessor)
+                                                   IPublishedValueFallback publishedValueFallback)
         : base(cdnClient,
                jsonProvider,
                mediaUrl,
                lookups,
                markupEngine,
                mediaLocator,
-               publishedValueFallback,
-               baseCurrencyAccessor) {
+               publishedValueFallback) {
         _lookups = lookups;
     }
     
     protected override OurAllocationType OfferingAllocationType => AllocationTypes.Sponsorship;
 
-    protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content, PublishedAllocationIntent allocationIntent) {
+    protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content, PublishedAllocationIntentWithOptionalValue allocationIntent) {
         var scheme = GetSponsorshipScheme(content);
         
         allocationIntent.Type = AllocationType.Sponsorship;

@@ -36,23 +36,21 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
                                                 ILookups lookups,
                                                 IMarkupEngine markupEngine,
                                                 IMediaLocator mediaLocator,
-                                                IPublishedValueFallback publishedValueFallback,
-                                                IBaseCurrencyAccessor baseCurrencyAccessor)
+                                                IPublishedValueFallback publishedValueFallback)
         : base(cdnClient,
                jsonProvider,
                mediaUrl,
                lookups,
                markupEngine,
                mediaLocator,
-               publishedValueFallback,
-               baseCurrencyAccessor) {
+               publishedValueFallback) {
         _lookups = lookups;
     }
 
     protected override OurAllocationType OfferingAllocationType => AllocationTypes.Feedback;
 
     protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content,
-                                                     PublishedAllocationIntent allocationIntent) {
+                                                     PublishedAllocationIntentWithOptionalValue allocationIntent) {
         var feedbackScheme = GetFeedbackScheme(content); 
         
         allocationIntent.Type = AllocationType.Feedback;

@@ -28,23 +28,21 @@ public class QurbaniOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator 
                                                ILookups lookups,
                                                IMarkupEngine markupEngine,
                                                IMediaLocator mediaLocator,
-                                               IPublishedValueFallback publishedValueFallback,
-                                               IBaseCurrencyAccessor baseCurrencyAccessor)
+                                               IPublishedValueFallback publishedValueFallback)
         : base(cdnClient,
                jsonProvider,
                mediaUrl,
                lookups,
                markupEngine,
                mediaLocator,
-               publishedValueFallback,
-               baseCurrencyAccessor) {
+               publishedValueFallback) {
         _lookups = lookups;
     }
 
     protected override OurAllocationType OfferingAllocationType => AllocationTypes.Qurbani;
 
     protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content,
-                                                     PublishedAllocationIntent allocationIntent) {
+                                                     PublishedAllocationIntentWithOptionalValue allocationIntent) {
         var qurbaniItem = GetQurbaniItem(content);
 
         allocationIntent.Type = AllocationType.Qurbani;
