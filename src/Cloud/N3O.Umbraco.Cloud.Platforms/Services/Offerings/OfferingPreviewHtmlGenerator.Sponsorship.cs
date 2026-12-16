@@ -19,6 +19,7 @@ using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
 using OurAllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
 using PlatformsPublishedPrice = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPrice;
 using PlatformsPublishedSponsorshipScheme = N3O.Umbraco.Cloud.Platforms.Clients.PublishedSponsorshipScheme;
+using JObject = Newtonsoft.Json.Linq.JObject;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
