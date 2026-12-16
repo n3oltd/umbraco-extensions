@@ -16,6 +16,8 @@ using Umbraco.Cms.Core.Services;
 using UmbracoPropertyEditors = Umbraco.Cms.Core.Constants.PropertyEditors;
 using UmbracoSecurity = Umbraco.Cms.Core.Constants.Security;
 using UmbracoUdi = Umbraco.Cms.Core.Constants.UdiEntityType;
+using JObject = Newtonsoft.Json.Linq.JObject;
+using JToken = Newtonsoft.Json.Linq.JToken;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
