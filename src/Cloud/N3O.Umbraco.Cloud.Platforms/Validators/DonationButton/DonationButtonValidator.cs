@@ -117,9 +117,10 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
         where T : FundDimensionValue<T> {
         var formStateValue = content.GetPropertyByAlias(formStateAlias)
                                     .IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
+        var fixedValue = formStateValue ?? (allowedValues.IsSingle() ? allowedValues.Single() : null);
 
         if (!sourceAlias.HasValue()) {
-            return formStateValue;
+            return fixedValue;
         }
 
         var property = content.GetPropertyByAlias(sourceAlias);
@@ -130,7 +131,7 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
                 ErrorResult(property, $"{typeof(T).Name} should have a fixed value");
             }
 
-            return formStateValue;
+            return fixedValue;
         }
 
         var fundDimension = _lookups.FindByName<T>(value).SingleOrDefault();
