@@ -34,7 +34,7 @@ public class PayPalComposer : Composer {
                 refitSettings.HttpMessageHandlerFactory = () => new AuthorizationHandler(apiSettings.ClientId,
                                                                                          apiSettings.AccessToken);
 
-                client = RestService.For<IPayPalClient>(apiSettings.BaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IPayPalClient>(apiSettings.BaseUrl, refitSettings);
             }
             
             return client;
@@ -50,7 +50,7 @@ public class PayPalComposer : Composer {
                 refitSettings.HttpMessageHandlerFactory = () => new AuthorizationHandler(apiSettings.ClientId,
                                                                                          apiSettings.AccessToken);
 
-                client = RestService.For<IPlansClient>(apiSettings.BaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IPlansClient>(apiSettings.BaseUrl, refitSettings);
             }
             
             return client;
@@ -66,7 +66,7 @@ public class PayPalComposer : Composer {
                 refitSettings.HttpMessageHandlerFactory = () => new AuthorizationHandler(apiSettings.ClientId,
                                                                                          apiSettings.AccessToken);
 
-                client = RestService.For<IProductsClient>(apiSettings.BaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IProductsClient>(apiSettings.BaseUrl, refitSettings);
             }
             
             return client;
@@ -81,7 +81,7 @@ public class PayPalComposer : Composer {
                 refitSettings.ContentSerializer = new NewtonsoftJsonContentSerializer();
                 refitSettings.HttpMessageHandlerFactory = () => new AuthorizationHandler(apiSettings.ClientId, apiSettings.AccessToken);
 
-                client = RestService.For<ISubscriptionsClient>(apiSettings.BaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<ISubscriptionsClient>(apiSettings.BaseUrl, refitSettings);
             }
             
             return client;
