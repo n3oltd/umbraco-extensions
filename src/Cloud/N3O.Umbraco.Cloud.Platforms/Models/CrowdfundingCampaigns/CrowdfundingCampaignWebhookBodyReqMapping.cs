@@ -32,8 +32,21 @@ public class CrowdfundingCampaignWebhookBodyReqMapping : IMapDefinition {
         dest.AddOrUpdate = GetCrowdfundingCampaignReq(src, ctx);
     }
 
+    private CrowdfundingAllowedOfferingReq GetAllowedOffering(CrowdfundingCampaignAllowedOfferingElement src,
+                                                              MapperContext ctx) {
+        var req = new CrowdfundingAllowedOfferingReq();
+        req.OfferingId = src.OfferingId;
+        req.SuggestedAmounts = src.SuggestedAmounts
+                                  .Select(ctx.Map<DonationFormStateSuggestedAmountElement,
+                                                  DonationFormSuggestedAmountReq>)
+                                  .ToList();
+
+        return req;
+    }
+
     private CrowdfundingCampaignReq GetCrowdfundingCampaignReq(CrowdfundingCampaignContent src, MapperContext ctx) {
         var req = new CrowdfundingCampaignReq();
+        req.AllowedOfferings = src.AllowedOfferings.Select(x => GetAllowedOffering(x, ctx)).ToList();
         req.Enable = true;
 
         var items = new List<StoredContentReq>();

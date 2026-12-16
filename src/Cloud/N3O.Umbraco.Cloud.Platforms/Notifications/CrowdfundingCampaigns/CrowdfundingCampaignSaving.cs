@@ -3,7 +3,9 @@ using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Cloud.Exceptions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
+using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Collections.Generic;
@@ -31,17 +33,20 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
 
     private readonly Lazy<ClientFactory<CrowdfundingClient>> _clientFactory;
     private readonly ICrowdfundingCampaignContentCopier _contentCopier;
+    private readonly IContentHelper _contentHelper;
     private readonly IContentService _contentService;
     private readonly ILogger<CrowdfundingCampaignSaving> _logger;
     private readonly IPropertyValidationService _propertyValidationService;
 
     public CrowdfundingCampaignSaving(Lazy<ClientFactory<CrowdfundingClient>> clientFactory,
                                       ICrowdfundingCampaignContentCopier contentCopier,
+                                      IContentHelper contentHelper,
                                       IContentService contentService,
                                       ILogger<CrowdfundingCampaignSaving> logger,
                                       IPropertyValidationService propertyValidationService) {
         _clientFactory = clientFactory;
         _contentCopier = contentCopier;
+        _contentHelper = contentHelper;
         _contentService = contentService;
         _logger = logger;
         _propertyValidationService = propertyValidationService;
@@ -66,10 +71,12 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
                 continue;
             }
 
+            var allowedOfferingsAlias = AliasHelper<CrowdfundingCampaignContent>.PropertyAlias(x => x.AllowedOfferings);
             var campaignAlias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
 
-            if (creating || content.IsPropertyDirty(campaignAlias)) {
-                var blockers = await GetCrowdfundingBlockersAsync(campaignKey.Value, cancellationToken);
+            if (creating || content.IsPropertyDirty(campaignAlias) || content.IsPropertyDirty(allowedOfferingsAlias)) {
+                var offeringIds = GetOfferingIds(content);
+                var blockers = await GetCrowdfundingBlockersAsync(campaignKey.Value, offeringIds, cancellationToken);
 
                 if (blockers.HasAny()) {
                     foreach (var blocker in blockers) {
@@ -115,6 +122,7 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
     }
 
     private async Task<IReadOnlyCollection<string>> GetCrowdfundingBlockersAsync(Guid campaignKey,
+                                                                                IEnumerable<string> offeringIds,
                                                                                 CancellationToken cancellationToken) {
         CanEnableCrowdfundingCampaignRes res;
 
@@ -124,7 +132,7 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
             try {
                 var client = _clientFactory.Value.Create(CloudApiTypes.Engage, bearerToken: null);
 
-                res = await client.InvokeAsync(x => x.CanEnableCrowdfundingCampaignAsync(null,
+                res = await client.InvokeAsync(x => x.CanEnableCrowdfundingCampaignAsync(offeringIds,
                                                                                          campaignKey.ToString(),
                                                                                          timeout.Token));
             } catch (Exception ex) when (IsNotFound(ex)) {
@@ -179,6 +187,12 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
         } else {
             return message;
         }
+    }
+
+    private IReadOnlyList<string> GetOfferingIds(IContent content) {
+        var contentProperties = _contentHelper.GetContentProperties(content);
+
+        return _contentHelper.GetAllowedOfferings(contentProperties).Select(x => x.OfferingId).ToList();
     }
 
     private static bool IsNotFound(Exception exception) {

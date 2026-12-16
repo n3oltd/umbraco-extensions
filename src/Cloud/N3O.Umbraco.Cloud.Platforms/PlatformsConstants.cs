@@ -43,6 +43,8 @@ public static class PlatformsConstants {
             public const string Alias = "platformsCrowdfundingCampaign";
             public const string CampaignTakenError = "This campaign already has a crowdfunding campaign";
             public const string NewContentName = "New Crowdfunding Campaign";
+            public const string OfferingAllowedTwiceError = "An offering can only be allowed once";
+            public const string OfferingNotInCampaignError = "Allowed offerings must belong to the selected campaign";
 
             public static class AllowedOffering {
                 public const string Alias = "platformsCrowdfundingCampaignAllowedOffering";

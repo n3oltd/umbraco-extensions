@@ -3,8 +3,10 @@ using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Extensions;
 
@@ -30,6 +32,16 @@ public static class ContentExtensions {
             return content.GetValue<string>(alias);
         } else {
             return null;
+        }
+    }
+
+    public static string GetDataListItem(this IPublishedElement element, string alias) {
+        var value = element.GetProperty(alias)?.GetSourceValue();
+
+        if (value is IEnumerable<object> items) {
+            return items.FirstOrDefault()?.ToString();
+        } else {
+            return GetDataListItem(value?.ToString());
         }
     }
 
