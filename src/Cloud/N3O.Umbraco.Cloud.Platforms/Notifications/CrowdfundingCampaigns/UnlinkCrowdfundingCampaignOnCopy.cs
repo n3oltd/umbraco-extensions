@@ -1,4 +1,6 @@
+using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Content;
 using System.Threading;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Events;
@@ -10,10 +12,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 
 public class UnlinkCrowdfundingCampaignOnCopy : INotificationAsyncHandler<ContentCopyingNotification> {
     public Task HandleAsync(ContentCopyingNotification notification, CancellationToken cancellationToken) {
-        var alias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
+        var allowedOfferingsAlias = AliasHelper<CrowdfundingCampaignContent>.PropertyAlias(x => x.AllowedOfferings);
+        var campaignAlias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
 
-        if (notification.Copy.IsCrowdfundingCampaign() && CanUnlink(notification.Copy, alias)) {
-            notification.Copy.SetValue(alias, null);
+        if (notification.Copy.IsCrowdfundingCampaign()) {
+            Unlink(notification.Copy, allowedOfferingsAlias);
+            Unlink(notification.Copy, campaignAlias);
         }
 
         return Task.CompletedTask;
@@ -23,5 +27,11 @@ public class UnlinkCrowdfundingCampaignOnCopy : INotificationAsyncHandler<Conten
         var property = content.HasProperty(alias) ? content.Properties[alias] : null;
 
         return property != null && !property.PropertyType.VariesByCulture();
+    }
+
+    private void Unlink(IContent content, string alias) {
+        if (CanUnlink(content, alias)) {
+            content.SetValue(alias, null);
+        }
     }
 }
