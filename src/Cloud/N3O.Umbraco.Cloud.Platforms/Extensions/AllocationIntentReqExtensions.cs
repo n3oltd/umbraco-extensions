@@ -11,7 +11,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Extensions;
 
 public static class AllocationIntentReqExtensions {
     public static async Task<AllocationIntentWithOptionalValueReq> ToAllocationIntentWithOptionalValueReqAsync(this DonationFormStateContent formState,
-                                                                                                               ICdnClient cdnClient) {
+                                                                                                               ICdnClient cdnClient,
+                                                                                                               bool includeQurbaniSeason) {
         var fundDimensionValues = formState.GetFixedFundDimensionValues();
         
         var allocationIntent = new AllocationIntentWithOptionalValueReq();
@@ -31,12 +32,15 @@ public static class AllocationIntentReqExtensions {
             allocationIntent.Feedback.New = new NewFeedbackIntentReq();
             allocationIntent.Feedback.New.Scheme = formState.Feedback.Scheme.Name;
         } else if (formState.Type == AllocationTypes.Qurbani) {
-            var season = await cdnClient.DownloadSubscriptionContentAsync<PublishedQurbaniSeason>(SubscriptionFiles.QurbaniSeason, JsonSerializers.JsonProvider);
-            
             allocationIntent.Qurbani = new QurbaniIntentReq();
             allocationIntent.Qurbani.New = new NewQurbaniIntentReq();
             allocationIntent.Qurbani.New.Item = formState.Qurbani.QurbaniItem.Name;
-            allocationIntent.Qurbani.New.Season = season.Name;
+
+            if (includeQurbaniSeason) {
+                var season = await cdnClient.DownloadSubscriptionContentAsync<PublishedQurbaniSeason>(SubscriptionFiles.QurbaniSeason, JsonSerializers.JsonProvider);
+
+                allocationIntent.Qurbani.New.Season = season.Name;
+            }
         } else if (formState.Type == AllocationTypes.Sponsorship) {
             allocationIntent.Sponsorship = new SponsorshipIntentReq();
             allocationIntent.Sponsorship.New = new NewSponsorshipIntentReq();
