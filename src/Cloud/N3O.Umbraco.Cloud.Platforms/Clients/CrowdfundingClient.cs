@@ -478,21 +478,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class CrowdfundingAllowedOfferingReq
-    {
-
-        [Newtonsoft.Json.JsonProperty("offeringId", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string OfferingId { get; set; }
-
-        /// <summary>
-        /// The one-off donation amounts suggested for the offering
-        /// </summary>
-        [Newtonsoft.Json.JsonProperty("suggestedAmounts", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Collections.Generic.ICollection<DonationFormSuggestedAmountReq> SuggestedAmounts { get; set; }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CrowdfundingCampaignContributionMetrics
     {
 
@@ -533,10 +518,10 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
 
         /// <summary>
-        /// The offerings crowdfunders can raise money for
+        /// The IDs of the offerings crowdfunders can raise money for
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("allowedOfferings", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Collections.Generic.ICollection<CrowdfundingAllowedOfferingReq> AllowedOfferings { get; set; }
+        [Newtonsoft.Json.JsonProperty("allowedOfferingIds", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<string> AllowedOfferingIds { get; set; }
 
         [Newtonsoft.Json.JsonProperty("storedContents", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public StoredContentsReq StoredContents { get; set; }
@@ -1181,6 +1166,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [Newtonsoft.Json.JsonProperty("allowedOfferings", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<PublishedOffering> AllowedOfferings { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("suggestedGoalAmounts", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<PublishedDonationFormSuggestedAmount>> SuggestedGoalAmounts { get; set; }
 
     }
 
