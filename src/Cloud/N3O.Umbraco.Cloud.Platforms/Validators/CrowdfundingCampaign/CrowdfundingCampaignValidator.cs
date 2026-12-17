@@ -34,6 +34,12 @@ public class CrowdfundingCampaignValidator : ContentValidator {
         if (campaignKey != null && offerings.Any(x => !IsOfferingOf(x, campaignKey.Value))) {
             ErrorResult(PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.OfferingNotInCampaignError);
         }
+
+        var suggestedAmounts = allowedOfferings.SelectMany(x => x.SuggestedAmounts);
+
+        if (campaignKey != null && suggestedAmounts.Any(x => x.Amount <= 0)) {
+            ErrorResult(PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.SuggestedAmountNotPositiveError);
+        }
     }
 
     private bool IsOfferingOf(Offering offering, Guid campaignKey) {
