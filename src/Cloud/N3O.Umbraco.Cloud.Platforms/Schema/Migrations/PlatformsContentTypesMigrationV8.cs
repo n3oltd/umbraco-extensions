@@ -25,11 +25,11 @@ public class PlatformsContentTypesMigrationV8 : PlatformsContentTypesMigration {
 
         locked.ContentmentDataList(AliasHelper<OfferingContent>.PropertyAlias(x => x.LockedGiftType))
               .DataType(Shared.GiftType)
-              .Description(Descriptions.LockedGiftType);
+              .Description(Descriptions.Locked);
 
         locked.Decimal(AliasHelper<OfferingContent>.PropertyAlias(x => x.LockedAmount))
               .DataType(Shared.Money)
-              .Description(Descriptions.LockedAmount);
+              .Description(Descriptions.Locked);
 
         designer.Save();
     }
