@@ -49,6 +49,13 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
     }
 
+    private bool IsInGivingCampaign(ContentProperties content) {
+        var campaigns = ContentHelper.GetAllOfType(PlatformsConstants.Campaigns.RegularGiving)
+                                     .Concat(ContentHelper.GetAllOfType(PlatformsConstants.Campaigns.ScheduledGiving));
+
+        return campaigns.Any(x => x.Id == content.ParentId);
+    }
+
     private void ValidateLockedAmount(ContentProperties content, DonationItem donationItem) {
         var property = content.GetPropertyByAlias(LockedAmountAlias);
         var amount = (decimal?) property?.Value;
@@ -65,6 +72,10 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
 
         if (donationItem.HasAnyLockedPrice()) {
             ErrorResult(property, "cannot be specified for an item with a locked price");
+        }
+
+        if (IsInGivingCampaign(content)) {
+            ErrorResult(property, "must be left empty on an offering in a regular or scheduled giving campaign");
         }
     }
 
