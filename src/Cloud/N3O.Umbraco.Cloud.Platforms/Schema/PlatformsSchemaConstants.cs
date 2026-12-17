@@ -92,7 +92,7 @@ public static class PlatformsSchemaConstants {
 
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
-        public const string CrossSellTargetOfferings = "Shows on these offerings as well as any campaigns above. To show it only on these offerings, leave the campaigns empty";
+        public const string CrossSellTargetOfferings = "Shows on these offerings as well as on any Target Campaigns. To show it only on these offerings, leave Target Campaigns empty";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
         public const string Locked = "Donors see this but can't change it. Leave empty to let them choose";
     }
