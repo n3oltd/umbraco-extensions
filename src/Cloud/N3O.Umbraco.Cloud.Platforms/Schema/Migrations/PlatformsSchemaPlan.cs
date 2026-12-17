@@ -27,11 +27,15 @@ public class PlatformsSchemaPlan : MigrationPlan {
             .To<PlatformsDataTypesMigrationV5>(States.MainPlatformsDataTypesMigrationV5);
     }
 
+    // A site rolled back to this package is at a later package's state, so there is nothing to run.
+    public override void ThrowOnUnknownInitialState(string state) { }
+
     public static IReadOnlyList<string> RequiredContentTypes => [
         PlatformsConstants.Campaigns.CompositionAlias,
         PlatformsConstants.CrossSells.CompositionAlias,
         PlatformsConstants.DonationFormState.SuggestedAmount,
-        PlatformsConstants.Offerings.CompositionAlias
+        PlatformsConstants.Offerings.CompositionAlias,
+        PlatformsConstants.Offerings.Fund
     ];
 
     public static IReadOnlyList<string> RequiredDataTypes => [

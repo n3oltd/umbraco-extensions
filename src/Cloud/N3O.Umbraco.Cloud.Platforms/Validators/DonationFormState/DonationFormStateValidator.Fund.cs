@@ -12,18 +12,10 @@ using System.Linq;
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public class FundDonationFormStateValidator : DonationFormStateValidator<FundDonationFormStateContent> {
-    private static readonly string AllowCrowdfundingAlias =
-        AliasHelper<OfferingContent>.PropertyAlias(x => x.AllowCrowdfunding);
-
-    private static readonly string CustomFormStateAlias =
-        AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.CustomFormState);
-
-    private static readonly string LockedAmountAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedAmount);
-
-    private static readonly string LockedGiftTypeAlias =
-        AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.LockedGiftType);
-
+    private static readonly string AllowCrowdfundingAlias = AliasHelper<OfferingContent>.PropertyAlias(x => x.AllowCrowdfunding);
+    private static readonly string CustomFormStateAlias = AliasHelper<DonationFormStateContent>.PropertyAlias(x => x.CustomFormState);
+    private static readonly string LockedAmountAlias = AliasHelper<OfferingContent>.PropertyAlias(x => x.LockedAmount);
+    private static readonly string LockedGiftTypeAlias = AliasHelper<OfferingContent>.PropertyAlias(x => x.LockedGiftType);
     private static readonly string OneTimeSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.OneTimeSuggestedAmounts);
     private static readonly string RecurringSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts);
 
@@ -42,10 +34,10 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
         if (donationItem != null) {
             ValidateSuggestedAmount(content, donationItem, GivingTypes.Donation, OneTimeSuggestedAmountsAlias);
             ValidateSuggestedAmount(content, donationItem, GivingTypes.RegularGiving, RecurringSuggestedAmountsAlias);
-        }
 
-        ValidateLockedAmount(content, donationItem);
-        ValidateLockedGiftType(content, donationItem);
+            ValidateLockedAmount(content, donationItem);
+            ValidateLockedGiftType(content, donationItem);
+        }
     }
 
     protected override IFundDimensionOptions GetFundDimensionOptions(ContentProperties content) {
@@ -57,37 +49,22 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
     }
 
-    private void ValidateLockable(ContentProperties content, IContentProperty property) {
-        if (!content.IsComposedOf(PlatformsConstants.Offerings.CompositionAlias)) {
-            ErrorResult(property, "can only be set on an offering");
-        }
-
-        var customFormState = content.GetPropertyByAlias(CustomFormStateAlias).IfNotNull(x => x.Value?.ToString());
-
-        if (customFormState.HasValue()) {
-            ErrorResult(property, "cannot be set together with a custom form state");
-        }
-    }
-
     private void ValidateLockedAmount(ContentProperties content, DonationItem donationItem) {
-        var amount = content.GetPropertyValueByAlias<decimal?>(LockedAmountAlias);
+        var property = content.GetPropertyByAlias(LockedAmountAlias);
+        var amount = (decimal?) property?.Value;
 
-        if (!amount.HasValue) {
+        if (amount == null) {
             return;
         }
 
-        var property = content.GetPropertyByAlias(LockedAmountAlias);
-
-        ValidateLockable(content, property);
+        ValidateNoCustomFormState(content, property);
 
         if (amount <= 0) {
             ErrorResult(property, "must be greater than zero");
-        } else if (donationItem.HasAnyLockedPrice() && donationItem.Pricing.Rules.HasAny()) {
-            ErrorResult(property,
-                        $"cannot be set as the locked price of {donationItem.Name} depends on its pricing rules");
-        } else if (donationItem.HasLockedPrice() && amount != donationItem.Pricing.Price.Amount) {
-            ErrorResult(property,
-                        $"must be {donationItem.Pricing.Price.Amount} as {donationItem.Name} has a locked price");
+        }
+
+        if (donationItem.HasAnyLockedPrice()) {
+            ErrorResult(property, "cannot be specified for an item with a locked price");
         }
     }
 
@@ -99,16 +76,20 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
             return;
         }
 
-        ValidateLockable(content, property);
+        ValidateNoCustomFormState(content, property);
 
-        if (donationItem != null &&
-            !donationItem.AllowedGivingTypes.OrEmpty().Select(x => x.ToGiftType()).Contains(giftType)) {
+        if (!donationItem.AllowedGivingTypes.OrEmpty().Any(x => x.ToGiftType() == giftType)) {
             ErrorResult(property, $"must be a gift type {donationItem.Name} allows");
         }
 
         if (giftType == GiftTypes.Recurring && content.GetPropertyValueByAlias<int?>(AllowCrowdfundingAlias) == 1) {
-            ErrorResult(content.GetPropertyByAlias(AllowCrowdfundingAlias),
-                        "cannot be allowed when the gift type is locked to Recurring");
+            ErrorResult(property, "cannot be Recurring when crowdfunding is allowed");
+        }
+    }
+
+    private void ValidateNoCustomFormState(ContentProperties content, IContentProperty property) {
+        if (content.GetPropertyValueByAlias<string>(CustomFormStateAlias).HasValue()) {
+            ErrorResult(property, "cannot be set together with a custom form state");
         }
     }
 

@@ -61,7 +61,7 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         dest.FormState = ctx.Map<OfferingContent, DonationFormStateReq>(src);
 
         if (!src.FormState.CustomFormState.HasValue()) {
-            dest.FormState.LockedParameters = GetLockedParameters(src.FormState).ToList();
+            dest.FormState.LockedParameters = GetLockedParameters(src).ToList();
         }
 
         dest.Options = new OfferingOptionsReq();
@@ -72,37 +72,29 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         }
     }
 
-    private static IReadOnlyList<DonationFormParameter> GetLockedParameters(DonationFormStateContent formState) {
-        var amount = formState.Fund?.LockedAmount ?? 0m;
-        var fundDimensions = formState.GetFixedFundDimensionValues();
-        var giftType = formState.Fund?.LockedGiftType;
-
-        var lockedParameters = new List<DonationFormParameter>();
-
-        if (amount.IsGreaterThanZero()) {
-            lockedParameters.Add(DonationFormParameter.Amount);
+    private IEnumerable<DonationFormParameter> GetLockedParameters(OfferingContent src) {
+        if (src.LockedAmount.IsGreaterThanZero()) {
+            yield return DonationFormParameter.Amount;
         }
 
-        if (fundDimensions.Dimension1 != null) {
-            lockedParameters.Add(DonationFormParameter.FundDimension1);
+        if (src.FormState.Dimension1 != null) {
+            yield return DonationFormParameter.FundDimension1;
         }
 
-        if (fundDimensions.Dimension2 != null) {
-            lockedParameters.Add(DonationFormParameter.FundDimension2);
+        if (src.FormState.Dimension2 != null) {
+            yield return DonationFormParameter.FundDimension2;
         }
 
-        if (fundDimensions.Dimension3 != null) {
-            lockedParameters.Add(DonationFormParameter.FundDimension3);
+        if (src.FormState.Dimension3 != null) {
+            yield return DonationFormParameter.FundDimension3;
         }
 
-        if (fundDimensions.Dimension4 != null) {
-            lockedParameters.Add(DonationFormParameter.FundDimension4);
+        if (src.FormState.Dimension4 != null) {
+            yield return DonationFormParameter.FundDimension4;
         }
 
-        if (giftType != null) {
-            lockedParameters.Add(DonationFormParameter.GiftType);
+        if (src.LockedGiftType != null) {
+            yield return DonationFormParameter.GiftType;
         }
-
-        return lockedParameters;
     }
 }

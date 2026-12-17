@@ -23,21 +23,18 @@ public partial class DonationFormStateReqMapping {
         cartItem.Currency = currency;
 
         var amount = 0d;
-        var lockedAmount = src.FormState.Fund?.LockedAmount ?? 0m;
+        var offering = src as OfferingContent;
 
         if (src is CrossSellContent crossSellContent && crossSellContent.Amount.HasValue()) {
             amount = (double) crossSellContent.Amount;
-        } else if (lockedAmount.IsGreaterThanZero()) {
-            amount = (double) lockedAmount;
+        } else if (offering != null) {
+            amount = (double) offering.LockedAmount;
         }
 
         var allocationIntent = await src.FormState.ToAllocationIntentReqAsync(_cdnClient, currency, amount);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        SetCartItemAllocation(cartItem,
-                              allocationIntent,
-                              src.FormState.SuggestedGiftType,
-                              src.FormState.Fund?.LockedGiftType);
+        SetCartItemAllocation(cartItem, allocationIntent, src.FormState.SuggestedGiftType, offering?.LockedGiftType);
 
         if (tags.HasAny()) {
             cartItem.Tags = tags.ToTagCollectionReq();

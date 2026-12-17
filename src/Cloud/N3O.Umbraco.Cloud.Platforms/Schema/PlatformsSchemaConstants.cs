@@ -103,15 +103,15 @@ public static class PlatformsSchemaConstants {
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
+        public const string LockedAmount = "Donors see this amount but can't change it. Leave empty to let them choose";
+        public const string LockedGiftType = "Donors see this gift type but can't change it. Leave empty to let them choose";
     }
 
     public static class Names {
-        public const string Amount = "Amount";
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
         public const string EventsTelethonId = "Events Telethon ID";
         public const string Fundraiser = "Fundraiser";
-        public const string GiftType = "Gift Type";
     }
 
     public static class Tabs {
