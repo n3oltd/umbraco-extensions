@@ -17,6 +17,7 @@ public class PlatformsComposer : Composer {
         builder.Services.AddOpenApiDocument(PlatformsConstants.DevToolsApiName);
         builder.Services.AddSingleton<ICampaignAccessor, CampaignAccessor>();
         builder.Services.AddSingleton<ICampaignIdAccessor, CampaignIdAccessor>();
+        builder.Services.AddTransient<ICrowdfundingCampaignChecker, CrowdfundingCampaignChecker>();
         builder.Services.AddTransient<ICrowdfundingCampaignContentCopier, CrowdfundingCampaignContentCopier>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();

@@ -14,13 +14,15 @@ public class CrowdfundingCampaignPublishing : INotificationAsyncHandler<ContentP
     private const string NoCrowdfundingOffering = "At least one published offering of the selected campaign must " +
                                                   "allow crowdfunding";
 
+    private readonly ICrowdfundingCampaignChecker _checker;
     private readonly IContentLocator _contentLocator;
 
-    public CrowdfundingCampaignPublishing(IContentLocator contentLocator) {
+    public CrowdfundingCampaignPublishing(ICrowdfundingCampaignChecker checker, IContentLocator contentLocator) {
+        _checker = checker;
         _contentLocator = contentLocator;
     }
 
-    public Task HandleAsync(ContentPublishingNotification notification, CancellationToken cancellationToken) {
+    public async Task HandleAsync(ContentPublishingNotification notification, CancellationToken cancellationToken) {
         foreach (var content in notification.PublishedEntities) {
             if (!content.IsCrowdfundingCampaign()) {
                 continue;
@@ -28,14 +30,26 @@ public class CrowdfundingCampaignPublishing : INotificationAsyncHandler<ContentP
 
             var campaignKey = content.GetCampaignKey();
 
-            if (campaignKey != null && !HasCrowdfundingOffering(campaignKey.Value)) {
+            if (campaignKey == null) {
+                continue;
+            }
+
+            if (!HasCrowdfundingOffering(campaignKey.Value)) {
                 notification.CancelWithError(NoCrowdfundingOffering);
 
-                return Task.CompletedTask;
+                return;
+            }
+
+            var blockers = await _checker.GetBlockersAsync(campaignKey.Value, cancellationToken);
+
+            if (blockers.HasAny()) {
+                foreach (var blocker in blockers) {
+                    notification.CancelWithError(blocker);
+                }
+
+                return;
             }
         }
-
-        return Task.CompletedTask;
     }
 
     private bool HasCrowdfundingOffering(Guid campaignKey) {
