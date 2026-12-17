@@ -16,7 +16,8 @@ public class PlatformsSchemaPlan : MigrationPlan {
                           .To<PlatformsDataTypesMigrationV5>(States.PlatformsDataTypesMigrationV5)
                            .To<PlatformsContentTypesMigrationV6>(States.PlatformsContentTypesMigrationV6)
                            .To<PlatformsContentTypesMigrationV7>(States.PlatformsContentTypesMigrationV7)
-                           .To<PlatformsContentTypesMigrationV8>(States.PlatformsContentTypesMigrationV8);
+                           .To<PlatformsContentTypesMigrationV8>(States.PlatformsContentTypesMigrationV8)
+                           .To<PlatformsContentTypesMigrationV9>(States.PlatformsContentTypesMigrationV9);
 
         // V6 runs again so its data type takes the configuration Contentment 6 reads.
         From(States.MainPlatformsContentTypesMigrationV6)
@@ -43,6 +44,7 @@ public class PlatformsSchemaPlan : MigrationPlan {
         DataTypeNames.FundraiserTag,
         Shared.GiftType,
         DataTypeNames.GiftTypesMultiple,
+        DataTypeNames.OfferingsMultiple,
         DataTypeNames.Percentage,
         Shared.Money,
         DataTypeNames.SuggestedAmountTitle

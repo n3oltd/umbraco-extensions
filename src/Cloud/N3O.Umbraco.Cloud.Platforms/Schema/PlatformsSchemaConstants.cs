@@ -12,6 +12,7 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsContentTypesMigrationV6 = "2026.11.08";
         public const string PlatformsContentTypesMigrationV7 = "2026.12.06.v17";
         public const string PlatformsContentTypesMigrationV8 = "2026.12.08.v17";
+        public const string PlatformsContentTypesMigrationV9 = "2026.12.13.v17";
         public const string MainPlatformsContentTypesMigrationV6 = "2026.11.10";
         public const string MainPlatformsDataTypesMigrationV5 = "2026.11.10.1";
         public const string MainPlatformsContentTypesMigrationV7 = "2026.12.06";
@@ -39,6 +40,7 @@ public static class PlatformsSchemaConstants {
         public const string ElementEmbedCodeLabel = "Platforms Element Embed Code Label";
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
         public const string GiftTypesMultiple = "Platforms Gift Types Data List (0, n)";
+        public const string OfferingsMultiple = "Platforms Offerings Data List (0, n)";
         public const string Percentage = "Platforms Percentage";
         public const string QurbaniItem = "Platforms Qurbani Item Data List (0, 1)";
         public const string QurbaniSeasonCategoryPicker = "Platforms Qurbani Season Category Picker (0, n)";
@@ -90,6 +92,7 @@ public static class PlatformsSchemaConstants {
 
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
+        public const string CrossSellTargetOfferings = "Shows on these offerings as well as on any Target Campaigns. To show it only on these offerings, leave Target Campaigns empty";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
         public const string Locked = "Donors see this but can't change it. Leave empty to let them choose";
     }

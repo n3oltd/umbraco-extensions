@@ -40,6 +40,7 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         Seed(DataTypeNames.ElementEmbedCodeLabel, SeedElementEmbedCodeLabel);
         Seed(DataTypeNames.FundraiserTag, SeedFundraiserTag);
         Seed(DataTypeNames.GiftTypesMultiple, SeedGiftTypes);
+        Seed(DataTypeNames.OfferingsMultiple, SeedOfferings);
         Seed(DataTypeNames.Percentage, SeedPercentage);
         Seed(DataTypeNames.QurbaniItem, SeedQurbaniItem);
         Seed(DataTypeNames.QurbaniSeasonCategoryPicker, SeedQurbaniSeasonCategoryPicker);
@@ -181,6 +182,17 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         designer.AllowMultiple();
         designer.InFolder(Folders.Platforms);
         designer.WithDeterministicId(DataTypeNames.GiftTypesMultiple);
+
+        designer.Save();
+    }
+
+    private void SeedOfferings() {
+        var designer = _dataTypeEditor.NewContentmentDataList(DataTypeNames.OfferingsMultiple);
+
+        designer.DataSource<OfferingDataSource>();
+        designer.AllowMultiple();
+        designer.InFolder(Folders.Platforms);
+        designer.WithDeterministicId(DataTypeNames.OfferingsMultiple);
 
         designer.Save();
     }
