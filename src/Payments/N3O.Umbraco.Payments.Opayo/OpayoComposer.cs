@@ -36,7 +36,7 @@ public class OpayoComposer : Composer {
                     () => new AuthorizationHandler(apiSettings.IntegrationKey,
                                                               apiSettings.IntegrationPassword);
 
-                client = RestService.For<IOpayoClient>(apiSettings.BaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IOpayoClient>(apiSettings.BaseUrl, refitSettings);
             }
             
             return client;

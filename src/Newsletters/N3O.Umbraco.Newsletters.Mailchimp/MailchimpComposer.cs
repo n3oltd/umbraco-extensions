@@ -26,7 +26,8 @@ public class MailchimpComposer : Composer {
             refitSettings.ContentSerializer = new NewtonsoftJsonContentSerializer(jsonSettings);
             refitSettings.HttpMessageHandlerFactory = () => new AddBearerAuthorizationHandler(settings.ApiKey);
 
-            var apiClient = RestService.For<IMailchimpApiClient>(GetBaseUrl(settings.ApiKey), refitSettings);
+            var apiClient = RestServiceReflectionExtensions.For<IMailchimpApiClient>(GetBaseUrl(settings.ApiKey),
+                                                                                     refitSettings);
             var client = new MailchimpNewslettersClient(logger, textFormatter, apiClient, settings.AudienceId);
 
             return client;
