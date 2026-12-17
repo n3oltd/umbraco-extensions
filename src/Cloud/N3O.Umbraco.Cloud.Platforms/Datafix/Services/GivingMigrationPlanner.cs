@@ -83,10 +83,8 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
 
         var crossSells = BuildCrossSells(crossSellTypeAlias);
 
-        var plannedOptions = GetPlannedOptions(forms, campaigns);
-
-        RecordDroppedProperties(plannedOptions, dataLoss);
-        RecordGiftTypeLocks(plannedOptions, blockers, dataLoss);
+        RecordDroppedProperties(forms, dataLoss);
+        RecordGiftTypeLocks(forms, blockers, dataLoss);
 
         var res = new GivingMigrationPlanRes();
         res.Summary = BuildSummary(forms, campaigns, crossSells, blockers);
@@ -195,54 +193,10 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         return crossSells;
     }
 
-    private IReadOnlyList<IContent> GetPlannedOptions(IReadOnlyList<LegacyForm> forms,
-                                                      IReadOnlyList<GivingMigrationCampaignRes> campaigns) {
-        var migratedOptionIds = _store.GetLedger()
-                                      .Where(x => x.Kind == GivingMigrationConstants.LedgerKinds.Offering)
-                                      .Select(x => x.LegacyId)
-                                      .ToHashSet();
-
-        var plannedOptionIds = campaigns.SelectMany(x => GetPlannedOfferings(x, migratedOptionIds))
-                                        .Select(x => x.LegacyOptionId)
-                                        .ToHashSet();
-
-        return forms.SelectMany(x => x.Options).Where(x => plannedOptionIds.Contains(x.Key)).ToList();
-    }
-
-    private IReadOnlyList<GivingMigrationOfferingRes> GetPlannedOfferings(GivingMigrationCampaignRes campaign,
-                                                                         IReadOnlyCollection<Guid> migratedOptionIds) {
-        if (campaign.Status == GivingMigrationConstants.EntryStatuses.Planned) {
-            return campaign.Offerings.ToList();
-        }
-
-        if (campaign.Status != GivingMigrationConstants.EntryStatuses.AlreadyMigrated ||
-            campaign.TargetCampaignId == null) {
-            return [];
-        }
-
-        var target = _contentService.GetById(campaign.TargetCampaignId.Value);
-
-        if (target == null) {
-            return [];
-        }
-
-        var existingNames = GivingMigrationContent.GetChildren(_contentService, target.Id)
-                                                  .Select(x => x.Name)
-                                                  .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        return campaign.Offerings
-                       .Where(x => !migratedOptionIds.Contains(x.LegacyOptionId))
-                       .Where(x => !existingNames.Contains(x.OfferingName))
-                       .ToList();
-    }
-
-    private static void RecordDroppedProperties(IReadOnlyList<IContent> options,
+    private static void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms,
                                                 List<GivingMigrationIssueRes> dataLoss) {
-        var dropped = new[] {
-            GivingMigrationConstants.Properties.HideQuantity
-        };
-
-        var affected = options.Count(x => dropped.Any(a => x.GetValue<bool>(a)));
+        var affected = forms.SelectMany(x => x.Options)
+                            .Count(x => x.GetValue<bool>(GivingMigrationConstants.Properties.HideQuantity));
 
         if (affected == 0) {
             return;
@@ -250,41 +204,30 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
 
         dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
                            GivingMigrationConstants.Severities.DataLoss,
-                           detail: "Not migrated for " + affected + " options because platforms has no equivalent: " +
-                                   string.Join(", ", dropped)));
+                           detail: GivingMigrationConstants.Properties.HideQuantity + " has no platforms equivalent " +
+                                   "and will not be migrated for " + affected + " options that set it"));
     }
 
-    private void RecordGiftTypeLocks(IReadOnlyList<IContent> options,
+    private void RecordGiftTypeLocks(IReadOnlyList<LegacyForm> forms,
                                      List<GivingMigrationIssueRes> blockers,
                                      List<GivingMigrationIssueRes> dataLoss) {
+        var options = forms.SelectMany(x => x.Options)
+                           .Where(x => LegacyGiftTypeLock.GetHideAliases(x) != null)
+                           .ToList();
+
         var fundOffering = _contentTypeService.Get(PlatformsConstants.Offerings.Fund);
-
-        if (fundOffering == null) {
-            return;
-        }
-
         var target = GivingMigrationConstants.Properties.LockedGiftType;
-        var hasTarget = HasProperty(fundOffering, target);
 
-        if (!hasTarget) {
-            var affected = options.Count(IsLockable);
-
-            if (affected > 0) {
-                blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
-                                   GivingMigrationConstants.Severities.Blocker,
-                                   propertyAlias: target,
-                                   detail: "The fund offering type is missing " + target + ", so the hide settings " +
-                                           "on " + affected + " fund options would be lost. Restore it by restarting " +
-                                           "the site so the platforms schema migrations add it, or, if a Settings " +
-                                           "import removed it, by re-exporting and re-importing the site's uSync " +
-                                           "ContentTypes"));
-
-                return;
-            }
+        if (options.Count > 0 && fundOffering?.PropertyTypeExists(target) == false) {
+            blockers.Add(Issue(GivingMigrationConstants.IssueKinds.TargetContentTypeMissing,
+                               GivingMigrationConstants.Severities.Blocker,
+                               propertyAlias: target,
+                               detail: "The fund offering content type has no " + target + " property to hold the " +
+                                       "hide settings of " + options.Count + " options"));
         }
 
         foreach (var option in options) {
-            LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+            LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, out var problem);
 
             if (problem != null) {
                 dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
@@ -296,16 +239,6 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                    problem));
             }
         }
-    }
-
-    private static bool HasProperty(IContentType contentType, string alias) {
-        return contentType.CompositionPropertyTypes.Any(x => x.Alias.EqualsInvariant(alias));
-    }
-
-    private bool IsLockable(IContent option) {
-        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, true, out var problem);
-
-        return giftType != null && problem == null;
     }
 
     private void FlagNameCollisions(IReadOnlyList<GivingMigrationCampaignRes> campaigns,

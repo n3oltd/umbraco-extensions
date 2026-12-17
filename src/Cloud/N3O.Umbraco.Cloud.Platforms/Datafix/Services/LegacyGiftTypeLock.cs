@@ -25,7 +25,6 @@ public static class LegacyGiftTypeLock {
     public static GiftType Resolve(IContentHelper contentHelper,
                                    ILookups lookups,
                                    IContent option,
-                                   bool hasTarget,
                                    out string problem) {
         problem = null;
 
@@ -76,13 +75,6 @@ public static class LegacyGiftTypeLock {
         if (!donationItem.AllowedGivingTypes.OrEmpty().Contains(givingType)) {
             problem = hiddenAlias + " is set, but " + donationItem.Name + " does not allow " + givingType.Name +
                       " so the gift type cannot be locked to " + giftType.Name;
-
-            return null;
-        }
-
-        if (!hasTarget) {
-            problem = hiddenAlias + " is set, but the fund offering type has no " +
-                      GivingMigrationConstants.Properties.LockedGiftType + " property to carry it";
 
             return null;
         }

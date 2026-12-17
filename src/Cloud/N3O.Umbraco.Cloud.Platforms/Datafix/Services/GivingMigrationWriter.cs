@@ -529,15 +529,12 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                                   IContent option,
                                   IContentPublisher publisher,
                                   ICollection<string> problems) {
-        var target = GivingMigrationConstants.Properties.LockedGiftType;
-        var hasTarget = publisher.HasProperty(target);
-
-        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, hasTarget, out var problem);
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, out var problem);
 
         if (problem != null) {
             problems.Add(offering.OfferingName + ": " + problem);
         } else if (giftType != null) {
-            Set(publisher, target, BuildDataListJson(giftType.Id));
+            Set(publisher, GivingMigrationConstants.Properties.LockedGiftType, BuildDataListJson(giftType.Id));
         }
     }
 
