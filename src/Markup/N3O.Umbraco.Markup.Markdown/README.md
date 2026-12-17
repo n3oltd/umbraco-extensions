@@ -10,3 +10,6 @@ for. A helper declares its keywords and its argument count, and is discovered au
 adding one is a matter of declaring the type. Pipe tables are enabled as well.
 
 Helpers are applied in attribute order, which matters when two of them could claim the same keyword.
+
+HTML an editor leaves open is closed within the rendered value, so it cannot affect the page around
+it.

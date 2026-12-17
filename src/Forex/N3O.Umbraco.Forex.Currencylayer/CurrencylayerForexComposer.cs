@@ -20,8 +20,8 @@ public class CurrencylayerForexComposer : Composer {
             var httpClient = new HttpClient(new AppendApiKeyHandler(new HttpClientHandler(), contentCache));
             httpClient.BaseAddress = new Uri("https://api.currencylayer.com");
         
-            var apiClient = RestService.For<ICurrencylayerApiClient>(httpClient,
-                                                                     GetRefitSettings(jsonProvider));
+            var refitSettings = GetRefitSettings(jsonProvider);
+            var apiClient = RestServiceReflectionExtensions.For<ICurrencylayerApiClient>(httpClient, refitSettings);
 
             return apiClient;
         });
