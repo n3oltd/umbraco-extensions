@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
@@ -18,9 +17,7 @@ using ContentType = N3O.Umbraco.Parameters.ContentType;
 namespace N3O.Umbraco.Search.Typesense.Notifications;
 
 public class IndexRelocatedContent : INotificationAsyncHandler<ContentPublishedNotification>,
-                                     INotificationAsyncHandler<ContentUnpublishedNotification>,
-                                     INotificationAsyncHandler<ContentMovedNotification>,
-                                     INotificationAsyncHandler<ContentMovedToRecycleBinNotification> {
+                                     INotificationAsyncHandler<ContentMovedNotification> {
     private static readonly string UrlSettingsAlias = AliasHelper<UrlSettingsContent>.ContentTypeAlias();
 
     private readonly IBackgroundJob _backgroundJob;
@@ -44,19 +41,7 @@ public class IndexRelocatedContent : INotificationAsyncHandler<ContentPublishedN
         return Task.CompletedTask;
     }
 
-    public Task HandleAsync(ContentUnpublishedNotification notification, CancellationToken cancellationToken) {
-        EnqueueIndexing(notification.UnpublishedEntities);
-
-        return Task.CompletedTask;
-    }
-
     public Task HandleAsync(ContentMovedNotification notification, CancellationToken cancellationToken) {
-        EnqueueIndexing(notification.MoveInfoCollection.Select(x => x.Entity));
-
-        return Task.CompletedTask;
-    }
-
-    public Task HandleAsync(ContentMovedToRecycleBinNotification notification, CancellationToken cancellationToken) {
         EnqueueIndexing(notification.MoveInfoCollection.Select(x => x.Entity));
 
         return Task.CompletedTask;
@@ -65,16 +50,11 @@ public class IndexRelocatedContent : INotificationAsyncHandler<ContentPublishedN
     private bool AffectsSpecialPage(IEnumerable<IContent> entities,
                                     UrlSettingsContent urlSettings,
                                     SpecialContent specialContent) {
-        var pickedValue = urlSettings?.Content()
-                                     .GetProperty(specialContent.UrlSettingsPropertyAlias)?
-                                     .GetSourceValue()?
-                                     .ToString();
-
-        UdiParser.TryParse(pickedValue, out GuidUdi pickedUdi);
+        var page = urlSettings?.GetSpecialContent(specialContent.UrlSettingsPropertyAlias);
 
         return entities.Any(x => x.ContentType.Alias == UrlSettingsAlias ||
                                  x.ContentType.Alias == specialContent.Id ||
-                                 x.Key == pickedUdi?.Guid);
+                                 x.Key == page?.Key);
     }
 
     private void EnqueueIndexing(IEnumerable<IContent> entities) {
