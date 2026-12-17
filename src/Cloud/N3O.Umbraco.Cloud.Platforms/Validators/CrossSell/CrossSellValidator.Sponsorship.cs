@@ -26,10 +26,6 @@ public class SponsorshipCrossSellValidator : CrossSellValidator {
         return false;
     }
 
-    protected override bool HasLockedPrice(ContentProperties content, IFundDimensionValues fundDimensionValues) {
-        return false;
-    }
-
     private SponsorshipScheme GetSponsorshipScheme(ContentProperties content) {
         return content.GetPropertyByAlias(AliasHelper<SponsorshipDonationFormStateContent>.PropertyAlias(x => x.Scheme))
                       .IfNotNull(x => ContentHelper.GetLookupValue<SponsorshipScheme>(_lookups, x));

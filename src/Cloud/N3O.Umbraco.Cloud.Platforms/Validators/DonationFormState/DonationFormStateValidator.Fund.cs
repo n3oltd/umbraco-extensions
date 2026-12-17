@@ -1,12 +1,10 @@
 using N3O.Umbraco.Cloud.Platforms.Content;
-using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
-using N3O.Umbraco.Giving.Allocations;
+using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
-using System;
 using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
@@ -16,14 +14,10 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
     private static readonly string RecurringSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts);
 
     private readonly ILookups _lookups;
-    private readonly Lazy<IPriceCalculator> _priceCalculator;
 
-    public FundDonationFormStateValidator(IContentHelper contentHelper,
-                                          ILookups lookups,
-                                          Lazy<IPriceCalculator> priceCalculator)
+    public FundDonationFormStateValidator(IContentHelper contentHelper, ILookups lookups)
         : base(contentHelper, lookups) {
         _lookups = lookups;
-        _priceCalculator = priceCalculator;
     }
 
     public override void Validate(ContentProperties content) {
@@ -46,15 +40,6 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
     }
 
-    private bool HasLockedPrice(ContentProperties content, DonationItem donationItem) {
-        var fundDimensionValues = content.GetFixedFundDimensionValues(ContentHelper,
-                                                                      _lookups,
-                                                                      donationItem.FundDimensionOptions);
-        var price = _priceCalculator.Value.InBaseCurrency(donationItem.Pricing, fundDimensionValues);
-
-        return price?.Locked == true;
-    }
-
     private void ValidateSuggestedAmount(ContentProperties content,
                                          DonationItem donationItem,
                                          GivingType givingType,
@@ -67,7 +52,7 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                                        .ToList();
 
         if (suggestedAmounts.HasAny()) {
-            if (HasLockedPrice(content, donationItem)) {
+            if (donationItem.HasAnyLockedPrice()) {
                 ErrorResult(property, $"{donationItem.Name} has pricing so does not allow price handles");
             }
 

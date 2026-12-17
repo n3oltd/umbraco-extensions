@@ -6,21 +6,17 @@ using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
-using System;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public class FeedbackCrossSellValidator : CrossSellValidator {
     private readonly ILookups _lookups;
-    private readonly Lazy<IPriceCalculator> _priceCalculator;
 
     public FeedbackCrossSellValidator(IContentHelper contentHelper,
                                       ILookups lookups,
-                                      IFundStructureAccessor fundStructureAccessor,
-                                      Lazy<IPriceCalculator> priceCalculator)
+                                      IFundStructureAccessor fundStructureAccessor)
         : base(contentHelper, lookups, fundStructureAccessor) {
         _lookups = lookups;
-        _priceCalculator = priceCalculator;
     }
 
     protected override IFundDimensionOptions GetFundDimensionOptions(ContentProperties content) {
@@ -29,12 +25,6 @@ public class FeedbackCrossSellValidator : CrossSellValidator {
 
     protected override bool HasAnyLockedPrice(ContentProperties content) {
         return GetFeedbackScheme(content).HasAnyLockedPrice();
-    }
-
-    protected override bool HasLockedPrice(ContentProperties content, IFundDimensionValues fundDimensionValues) {
-        var price = _priceCalculator.Value.InBaseCurrency(GetFeedbackScheme(content)?.Pricing, fundDimensionValues);
-
-        return price?.Locked == true;
     }
 
     private FeedbackScheme GetFeedbackScheme(ContentProperties content) {

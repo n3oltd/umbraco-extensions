@@ -26,10 +26,6 @@ public class QurbaniCrossSellValidator : CrossSellValidator {
         return GetQurbaniItem(content)?.Price?.Locked == true;
     }
 
-    protected override bool HasLockedPrice(ContentProperties content, IFundDimensionValues fundDimensionValues) {
-        return GetQurbaniItem(content)?.Price?.Locked == true;
-    }
-
     private QurbaniItem GetQurbaniItem(ContentProperties content) {
         return content.GetPropertyByAlias(AliasHelper<QurbaniDonationFormStateContent>.PropertyAlias(x => x.QurbaniItem))
                       .IfNotNull(x => ContentHelper.GetLookupValue<QurbaniItem>(_lookups, x));

@@ -1,5 +1,4 @@
 ﻿using N3O.Umbraco.Cloud.Platforms.Content;
-using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -40,7 +39,6 @@ public abstract class CrossSellValidator : ContentValidator {
 
     protected abstract IFundDimensionOptions GetFundDimensionOptions(ContentProperties content);
     protected abstract bool HasAnyLockedPrice(ContentProperties content);
-    protected abstract bool HasLockedPrice(ContentProperties content, IFundDimensionValues fundDimensionValues);
     protected abstract string ContentTypeAlias { get; }
 
     private void ValidateFundDimensions(ContentProperties content) {
@@ -77,7 +75,7 @@ public abstract class CrossSellValidator : ContentValidator {
             ErrorResult("Sponsorship item cannot have an amount or relative value");
         }
 
-        if (hasAmount && HasLockedPrice(content, GetFixedFundDimensionValues(content))) {
+        if (hasAmount && HasAnyLockedPrice(content)) {
             ErrorResult(content.GetPropertyByAlias(AmountAlias),
                         "cannot be specified for an item with a locked price");
         }
@@ -106,10 +104,6 @@ public abstract class CrossSellValidator : ContentValidator {
         if (minimum.IsGreaterThanZero() && maximum.IsGreaterThanZero() && minimum > maximum) {
             ErrorResult(content.GetPropertyByAlias(MinimumAlias), "cannot be greater than the maximum");
         }
-    }
-
-    private IFundDimensionValues GetFixedFundDimensionValues(ContentProperties content) {
-        return content.GetFixedFundDimensionValues(ContentHelper, _lookups, GetFundDimensionOptions(content));
     }
 
     private void HasFixedDimension<T>(ContentProperties content,
