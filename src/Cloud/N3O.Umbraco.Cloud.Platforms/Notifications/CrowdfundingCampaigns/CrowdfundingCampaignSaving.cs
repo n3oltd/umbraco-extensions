@@ -49,6 +49,8 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
 
             var campaignAlias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
 
+            var campaign = _contentService.GetById(campaignKey.Value);
+
             if (creating || content.IsPropertyDirty(campaignAlias)) {
                 var blockers = await _checker.GetBlockersAsync(campaignKey.Value, cancellationToken);
 
@@ -59,17 +61,17 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
 
                     return;
                 }
+
+                if (campaign == null) {
+                    notification.CancelWithError("The selected campaign no longer exists");
+
+                    return;
+                }
             }
 
-            var campaign = _contentService.GetById(campaignKey.Value);
-
-            if (campaign == null) {
-                notification.CancelWithError("The selected campaign no longer exists");
-
-                return;
+            if (campaign != null) {
+                content.Name = campaign.Name;
             }
-
-            content.Name = campaign.Name;
 
             if (creating) {
                 _contentCopier.CopyFromCampaign(content, campaign);
