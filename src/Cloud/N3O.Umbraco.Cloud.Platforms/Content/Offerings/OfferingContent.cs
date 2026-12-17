@@ -8,6 +8,7 @@ using System.Linq;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Extensions;
 using AllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
+using GiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Content;
 
@@ -45,6 +46,8 @@ public class OfferingContent :
     public DonationFormContentContent FormContent { get; private set; }
     public DonationFormStateContent FormState { get; private set; }
     public bool AllowCrowdfunding => GetValue(x => x.AllowCrowdfunding);
+    public decimal LockedAmount => GetValue(x => x.LockedAmount);
+    public GiftType LockedGiftType => GetValue(x => x.LockedGiftType);
 
     public void PopulateContributionInfo(ICdnClient cdnClient, PlatformsContributionInfoReq platformsContribution) {
         Campaign.PopulateContributionInfo(cdnClient, platformsContribution);

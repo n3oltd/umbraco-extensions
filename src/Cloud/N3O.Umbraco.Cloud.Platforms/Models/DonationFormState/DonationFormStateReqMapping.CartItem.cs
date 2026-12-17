@@ -12,6 +12,14 @@ using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public partial class DonationFormStateReqMapping {
+    private decimal? GetAmount(IHoldDonationFormStateContent src) {
+        if (src is CrossSellContent crossSellContent) {
+            return crossSellContent.Amount;
+        } else {
+            return (src as OfferingContent)?.LockedAmount;
+        }
+    }
+
     private PlatformsCurrency? GetBaseCurrency() {
         return _lookups.GetAll<Currency>().Single(x => x.IsBaseCurrency).Code.ToEnum<PlatformsCurrency>();
     }
@@ -22,10 +30,12 @@ public partial class DonationFormStateReqMapping {
                                                                                      includeQurbaniSeason: src is not OfferingContent);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        if (src is CrossSellContent crossSellContent && crossSellContent.Amount > 0) {
+        var amount = GetAmount(src);
+
+        if (amount > 0) {
             allocationIntent.Value = new MoneyReq();
             allocationIntent.Value.Currency = GetBaseCurrency();
-            allocationIntent.Value.Amount = (double) crossSellContent.Amount;
+            allocationIntent.Value.Amount = (double) amount;
         }
 
         var cartItem = new CartItemWithOptionalValueReq();
@@ -43,7 +53,9 @@ public partial class DonationFormStateReqMapping {
         } else if (campaignType == CampaignTypes.Qurbani) {
             return false;
         } else {
-            return src.FormState.SuggestedGiftType == GiftTypes.Recurring;
+            var giftType = (src as OfferingContent)?.LockedGiftType ?? src.FormState.SuggestedGiftType;
+
+            return giftType == GiftTypes.Recurring;
         }
     }
 
