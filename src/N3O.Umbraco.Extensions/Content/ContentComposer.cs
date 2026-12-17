@@ -28,6 +28,9 @@ public class ContentComposer : Composer {
                         builder.Services.AddTransient(t, t);
                     });
     
+        RegisterAll(t => t.ImplementsInterface<IContentDataChangedHandler>(),
+                    t => builder.Services.AddTransient(typeof(IContentDataChangedHandler), t));
+
         RegisterAll(t => t.ImplementsInterface<IContentValidator>(),
                     t => builder.Services.AddTransient(typeof(IContentValidator), t));
         

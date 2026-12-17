@@ -59,12 +59,42 @@ public class UpdateOfferingReqMapping : IMapDefinition {
         }
         
         dest.FormState = ctx.Map<OfferingContent, DonationFormStateReq>(src);
-        
+
+        if (!src.FormState.CustomFormState.HasValue()) {
+            dest.FormState.LockedParameters = GetLockedParameters(src).ToList();
+        }
+
         dest.Options = new OfferingOptionsReq();
         dest.Options.AllowCrowdfunding = src.AllowCrowdfunding;
 
         if (src.Content().IsPublished()) {
             dest.Activate = true;
+        }
+    }
+
+    private IEnumerable<DonationFormParameter> GetLockedParameters(OfferingContent src) {
+        if (src.LockedAmount.IsGreaterThanZero()) {
+            yield return DonationFormParameter.Amount;
+        }
+
+        if (src.FormState.Dimension1 != null) {
+            yield return DonationFormParameter.FundDimension1;
+        }
+
+        if (src.FormState.Dimension2 != null) {
+            yield return DonationFormParameter.FundDimension2;
+        }
+
+        if (src.FormState.Dimension3 != null) {
+            yield return DonationFormParameter.FundDimension3;
+        }
+
+        if (src.FormState.Dimension4 != null) {
+            yield return DonationFormParameter.FundDimension4;
+        }
+
+        if (src.LockedGiftType != null) {
+            yield return DonationFormParameter.GiftType;
         }
     }
 }

@@ -42,7 +42,7 @@ public class TotalProcessingComposer : Composer {
                 var refitSettings = new RefitSettings();
                 refitSettings.ContentSerializer = new NewtonsoftJsonContentSerializer();
                 
-                client = RestService.For<ITotalProcessingClient>(httpClient, refitSettings);
+                client = RestServiceReflectionExtensions.For<ITotalProcessingClient>(httpClient, refitSettings);
             }
             
             return client;

@@ -82,6 +82,10 @@ public static class PlatformsConstants {
         public const string SuggestedAmount = "platformsDonationFormStateSuggestedAmount";
     }
 
+    public static class ElementLinkFragmentKeys {
+        public const string ElementLink = "n3o";
+    }
+
     public static class Feeds {
         public const string Alias = "feeds";
 
@@ -188,23 +192,6 @@ public static class PlatformsConstants {
             public const string Offerings = "offerings";
             public const string PlatformsPages = "platformsPages";
             public const string QurbaniSeason = "qurbaniSeason";
-            public const string ZakatSettings = "zakatSettings";
-        }
-    }
-
-    public static class Zakat {
-        public static class Settings {
-            public static class Calculator {
-                public const string Alias = "zakatCalculatorSettings";
-
-                public static class Field {
-                    public const string Alias = "zakatCalculatorFieldSettings";
-                }
-
-                public static class Section {
-                    public const string Alias = "zakatCalculatorSectionSettings";
-                }
-            }
         }
     }
 }

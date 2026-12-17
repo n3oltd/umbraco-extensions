@@ -14,3 +14,6 @@ exchange primitives; and the extension methods the rest of the estate shares.
 `OurAssemblies.Configure` must run before anything resolves types, which is why the host calls it
 first. Types carrying `[Experimental]` are skipped by `RegisterAll` unless the matching dev flag is
 set, so an experimental contribution compiles and ships without being wired up.
+
+Content kept in a folder outside the page tree, such as blog posts, events and vacancies, is served
+under the page picked for it in the site's URL Settings.

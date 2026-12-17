@@ -44,6 +44,6 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Umbraco.Workflow" Version="17.6.0" />
+        <PackageReference Include="Umbraco.Workflow" Version="17.6.2" />
     </ItemGroup>
 </Project>
