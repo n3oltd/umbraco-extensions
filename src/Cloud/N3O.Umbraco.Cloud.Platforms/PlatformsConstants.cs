@@ -194,20 +194,4 @@ public static class PlatformsConstants {
             public const string QurbaniSeason = "qurbaniSeason";
         }
     }
-
-    public static class Zakat {
-        public static class Settings {
-            public static class Calculator {
-                public const string Alias = "zakatCalculatorSettings";
-
-                public static class Field {
-                    public const string Alias = "zakatCalculatorFieldSettings";
-                }
-
-                public static class Section {
-                    public const string Alias = "zakatCalculatorSectionSettings";
-                }
-            }
-        }
-    }
 }
