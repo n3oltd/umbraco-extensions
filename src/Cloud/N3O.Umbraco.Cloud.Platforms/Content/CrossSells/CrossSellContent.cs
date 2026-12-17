@@ -45,7 +45,7 @@ public class CrossSellContent :
     public DonationFormContentContent FormContent { get; private set; }
     public DonationFormStateContent FormState { get; private set; }
 
-    public void PopulateContributionInfo(ICdnClient _, PlatformsContributionInfoReq platformsContribution) {
+    public void PopulateContributionInfo(PlatformsContributionInfoReq platformsContribution) {
         platformsContribution.CrossSell = new CrossSellInfoReq();
         platformsContribution.CrossSell.Id = Key.ToString();
         platformsContribution.CrossSell.Name = Name;
