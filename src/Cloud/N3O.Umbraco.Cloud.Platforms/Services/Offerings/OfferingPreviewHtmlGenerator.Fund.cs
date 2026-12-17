@@ -36,16 +36,14 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
                                             ILookups lookups,
                                             IMarkupEngine markupEngine,
                                             IMediaLocator mediaLocator,
-                                            IPublishedValueFallback publishedValueFallback,
-                                            IBaseCurrencyAccessor baseCurrencyAccessor)
+                                            IPublishedValueFallback publishedValueFallback)
         : base(cdnClient,
                jsonProvider,
                mediaUrl,
                lookups,
                markupEngine,
                mediaLocator,
-               publishedValueFallback,
-               baseCurrencyAccessor) {
+               publishedValueFallback) {
         _jsonProvider = jsonProvider;
         _lookups = lookups;
     }
@@ -53,7 +51,7 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
     protected override OurAllocationType OfferingAllocationType => AllocationTypes.Fund;
 
     protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content,
-                                                     PublishedAllocationIntent allocationIntent) {
+                                                     PublishedAllocationIntentWithOptionalValue allocationIntent) {
         var donationItem = GetDonationItem(content);
 
         allocationIntent.Type = AllocationType.Fund;

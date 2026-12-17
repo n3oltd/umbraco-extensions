@@ -9,7 +9,7 @@ public class CreateOfferingReqMapping : IMapDefinition {
         mapper.Define<OfferingContent, CreateOfferingReq>((_, _) => new CreateOfferingReq(), Map);
     }
     
-    // Umbraco.Code.MapAll
+    // Umbraco.Code.MapAll -FormState
     private void Map(OfferingContent src, CreateOfferingReq dest, MapperContext ctx) {
         dest.Name = src.Name;
         dest.Notes = src.Notes;
