@@ -75,18 +75,6 @@ public static class ContentExtensions {
         return content.ContentType.Alias.EqualsInvariant(PlatformsConstants.Qurbani.Season.Category.Alias);
     }
 
-    public static bool IsZakatCalculatorSettings(this IContent content) {
-        return content.ContentType.Alias.EqualsInvariant(PlatformsConstants.Zakat.Settings.Calculator.Alias);
-    }
-
-    public static bool IsZakatCalculatorSection(this IContent content) {
-        return content.ContentType.Alias.EqualsInvariant(PlatformsConstants.Zakat.Settings.Calculator.Section.Alias);
-    }
-
-    public static bool IsZakatCalculatorField(this IContent content) {
-        return content.ContentType.Alias.EqualsInvariant(PlatformsConstants.Zakat.Settings.Calculator.Field.Alias);
-    }
-
     public static void SetContentSyncStamp(this IContent content, string stamp) {
         var alias = AliasHelper<CrowdfundingCampaignContent>.PropertyAlias(x => x.ContentSyncStamp);
 

@@ -15,7 +15,9 @@ public class PlatformsSchemaPlan : MigrationPlan {
                           .To<PlatformsContentTypesMigrationV4>(States.PlatformsContentTypesMigrationV4)
                           .To<PlatformsDataTypesMigrationV5>(States.PlatformsDataTypesMigrationV5)
                            .To<PlatformsContentTypesMigrationV6>(States.PlatformsContentTypesMigrationV6)
-                           .To<PlatformsContentTypesMigrationV7>(States.PlatformsContentTypesMigrationV7);
+                           .To<PlatformsContentTypesMigrationV7>(States.PlatformsContentTypesMigrationV7)
+                           .To<PlatformsContentTypesMigrationV8>(States.PlatformsContentTypesMigrationV8)
+                           .To<PlatformsContentTypesMigrationV9>(States.PlatformsContentTypesMigrationV9);
 
         // V6 runs again so its data type takes the configuration Contentment 6 reads.
         From(States.MainPlatformsContentTypesMigrationV6)
@@ -26,17 +28,23 @@ public class PlatformsSchemaPlan : MigrationPlan {
             .To<PlatformsDataTypesMigrationV5>(States.MainPlatformsDataTypesMigrationV5);
     }
 
+    // A site rolled back to this package is at a later package's state, so there is nothing to run.
+    public override void ThrowOnUnknownInitialState(string state) { }
+
     public static IReadOnlyList<string> RequiredContentTypes => [
         PlatformsConstants.Campaigns.CompositionAlias,
         PlatformsConstants.CrossSells.CompositionAlias,
         PlatformsConstants.DonationFormState.SuggestedAmount,
-        PlatformsConstants.Offerings.CompositionAlias
+        PlatformsConstants.Offerings.CompositionAlias,
+        PlatformsConstants.Offerings.Fund
     ];
 
     public static IReadOnlyList<string> RequiredDataTypes => [
         DataTypeNames.ElementEmbedCodeLabel,
         DataTypeNames.FundraiserTag,
+        Shared.GiftType,
         DataTypeNames.GiftTypesMultiple,
+        DataTypeNames.OfferingsMultiple,
         DataTypeNames.Percentage,
         Shared.Money,
         DataTypeNames.SuggestedAmountTitle

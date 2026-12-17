@@ -11,13 +11,14 @@ public static class PlatformsSchemaConstants {
         public const string PlatformsDataTypesMigrationV5 = "2026.10.30";
         public const string PlatformsContentTypesMigrationV6 = "2026.11.08";
         public const string PlatformsContentTypesMigrationV7 = "2026.12.06.v17";
+        public const string PlatformsContentTypesMigrationV8 = "2026.12.08.v17";
+        public const string PlatformsContentTypesMigrationV9 = "2026.12.13.v17";
         public const string MainPlatformsContentTypesMigrationV6 = "2026.11.10";
         public const string MainPlatformsDataTypesMigrationV5 = "2026.11.10.1";
         public const string MainPlatformsContentTypesMigrationV7 = "2026.12.06";
     }
 
     public static class Folders {
-        public const string Calculator = "Calculator";
         public const string Campaigns = "Campaigns";
         public const string CrossSells = "Cross Sells";
         public const string CrowdfundingCampaigns = "Crowdfunding Campaigns";
@@ -25,7 +26,6 @@ public static class PlatformsSchemaConstants {
         public const string Offerings = "Offerings";
         public const string Platforms = "Platforms";
         public const string Qurbani = "Qurbani";
-        public const string Zakat = "Zakat";
     }
 
     // Data type names are the adoption key on every existing site, so they must match what is deployed
@@ -40,6 +40,7 @@ public static class PlatformsSchemaConstants {
         public const string ElementEmbedCodeLabel = "Platforms Element Embed Code Label";
         public const string FundraiserTag = "Platforms Fundraiser Tag Text Input";
         public const string GiftTypesMultiple = "Platforms Gift Types Data List (0, n)";
+        public const string OfferingsMultiple = "Platforms Offerings Data List (0, n)";
         public const string Percentage = "Platforms Percentage";
         public const string QurbaniItem = "Platforms Qurbani Item Data List (0, 1)";
         public const string QurbaniSeasonCategoryPicker = "Platforms Qurbani Season Category Picker (0, n)";
@@ -72,35 +73,28 @@ public static class PlatformsSchemaConstants {
         public const string IconMediaPicker = "Icon Media Picker (0, 1)";
         public const string ImageMediaPicker = "Image Media Picker (0, 1)";
         public const string Markdown = "Markdown Text Editor";
-        public const string Metal = "Metal Data List (0, 1)";
         public const string Money = "Money";
-        public const string NisabType = "Nisab Type Data List (0, 1)";
-        public const string OfferingPicker = "Platforms Offering Picker (0, 1)";
-        public const string PageBlockGrid = "Page Block Grid";
-        public const string PerplexBlocks = "Blocks";
         public const string RegularGivingFrequency = "Regular Giving Frequency Data List (0, 1)";
         public const string SponsorshipScheme = "Sponsorship Scheme Data List (0, 1)";
         public const string Textarea = "Textarea";
         public const string TextBox = "Textstring";
         public const string Toggle = "YesNo Toggle";
-        public const string ZakatFieldClassification = "Zakat Calculator Field Classification Data List (0, 1)";
-        public const string ZakatFieldType = "Zakat Calculator Field Type Data List (0, 1)";
     }
 
     public static class Groups {
-        public const string Defaults = "Defaults";
         public const string Embed = "Embed";
-        public const string Filters = "Filters";
         public const string General = "General";
+        public const string Locked = "Locked";
         public const string Options = "Options";
-        public const string Settings = "Settings";
         public const string Suggestions = "Suggestions";
         public const string Tags = "Tags";
     }
 
     public static class Descriptions {
         public const string CampaignFundraiser = "The fundraiser tag on gifts made through this campaign";
+        public const string CrossSellTargetOfferings = "Shows on these offerings as well as on any Target Campaigns. To show it only on these offerings, leave Target Campaigns empty";
         public const string CrowdfundingCampaignCampaign = "The campaign this crowdfunding campaign belongs to";
+        public const string Locked = "Donors see this but can't change it. Leave empty to let them choose";
     }
 
     public static class Names {

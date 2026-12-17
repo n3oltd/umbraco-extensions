@@ -60,11 +60,7 @@ public partial class PlatformsContentTypeSeeder : IPlatformsContentTypeSeeder {
             (PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Alias, SeedCrowdfundingCampaign),
             (PlatformsConstants.CrowdfundingCampaigns.Alias, SeedCrowdfundingCampaigns),
             (PlatformsConstants.Qurbani.Season.Category.Alias, SeedQurbaniSeasonCategory),
-            (PlatformsConstants.Qurbani.Season.Alias, SeedQurbaniSeason),
-
-            (PlatformsConstants.Zakat.Settings.Calculator.Field.Alias, SeedZakatCalculatorField),
-            (PlatformsConstants.Zakat.Settings.Calculator.Section.Alias, SeedZakatCalculatorSection),
-            (PlatformsConstants.Zakat.Settings.Calculator.Alias, SeedZakatCalculatorSettings)
+            (PlatformsConstants.Qurbani.Season.Alias, SeedQurbaniSeason)
         ];
     }
 

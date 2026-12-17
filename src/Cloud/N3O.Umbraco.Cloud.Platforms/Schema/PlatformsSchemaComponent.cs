@@ -81,6 +81,9 @@ public class PlatformsSchemaComponent : IComponent {
 
             if (!executed.Successful) {
                 _logger.LogError(executed.Exception, "Platforms schema migration plan failed");
+            } else if (!upgrader.Plan.Transitions.ContainsKey(executed.InitialState)) {
+                _logger.LogWarning("Platforms schema state {State} is not one this package knows, so no schema steps were run",
+                                   executed.InitialState);
             }
         } else {
             _logger.LogWarning("Platforms schema migrations blocked, waiting on {Blockers}",

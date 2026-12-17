@@ -39,7 +39,6 @@ public abstract class CrossSellValidator : ContentValidator {
 
     protected abstract IFundDimensionOptions GetFundDimensionOptions(ContentProperties content);
     protected abstract bool HasAnyLockedPrice(ContentProperties content);
-    protected abstract bool HasLockedPrice(ContentProperties content);
     protected abstract string ContentTypeAlias { get; }
 
     private void ValidateFundDimensions(ContentProperties content) {
@@ -76,7 +75,7 @@ public abstract class CrossSellValidator : ContentValidator {
             ErrorResult("Sponsorship item cannot have an amount or relative value");
         }
 
-        if (hasAmount && HasLockedPrice(content)) {
+        if (hasAmount && HasAnyLockedPrice(content)) {
             ErrorResult(content.GetPropertyByAlias(AmountAlias),
                         "cannot be specified for an item with a locked price");
         }
