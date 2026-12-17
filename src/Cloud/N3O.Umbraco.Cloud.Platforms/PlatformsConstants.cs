@@ -192,7 +192,6 @@ public static class PlatformsConstants {
             public const string Offerings = "offerings";
             public const string PlatformsPages = "platformsPages";
             public const string QurbaniSeason = "qurbaniSeason";
-            public const string ZakatSettings = "zakatSettings";
         }
     }
 
