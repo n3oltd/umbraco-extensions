@@ -16,7 +16,8 @@ production instances never share a collection. Resolving a name throws when eith
 missing, rather than falling back to a name another site could also resolve.
 
 Content is indexed when it is published and removed when it is unpublished or deleted, including
-when the change arrives by a uSync push, since each environment maintains its own collection.
+when the change arrives by a uSync push, since each environment maintains its own collection. It is
+also indexed again when other content it uses, or data it shows from another system, changes.
 Commands exist to index one item or everything of a type, which is how a site is first populated or
 repaired.
 
