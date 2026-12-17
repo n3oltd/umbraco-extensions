@@ -17,7 +17,9 @@ public partial class DonationFormStateReqMapping {
     }
 
     private async Task<CartItemWithOptionalValueReq> GetCartItemReqAsync(IHoldDonationFormStateContent src) {
-        var allocationIntent = await src.FormState.ToAllocationIntentWithOptionalValueReqAsync(_cdnClient);
+        var allocationIntent = await src.FormState
+                                        .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
+                                                                                     includeQurbaniSeason: src is not OfferingContent);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
         if (src is CrossSellContent crossSellContent && crossSellContent.Amount > 0) {
