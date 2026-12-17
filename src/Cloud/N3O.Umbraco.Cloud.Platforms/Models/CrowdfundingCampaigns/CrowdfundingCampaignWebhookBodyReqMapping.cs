@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Mapping;
-using Umbraco.Cms.Core.Models;
 using Umbraco.Extensions;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
@@ -34,7 +33,7 @@ public class CrowdfundingCampaignWebhookBodyReqMapping : IMapDefinition {
         dest.AddOrUpdate = GetCrowdfundingCampaignReq(src, ctx);
     }
 
-    private CrowdfundingAllowedOfferingReq GetAllowedOffering(IContent offering) {
+    private CrowdfundingAllowedOfferingReq GetAllowedOffering(OfferingContent offering) {
         var req = new CrowdfundingAllowedOfferingReq();
         req.OfferingId = offering.Key.ToString();
         req.SuggestedAmounts = new List<DonationFormSuggestedAmountReq>();
@@ -43,7 +42,7 @@ public class CrowdfundingCampaignWebhookBodyReqMapping : IMapDefinition {
     }
 
     private CrowdfundingCampaignReq GetCrowdfundingCampaignReq(CrowdfundingCampaignContent src, MapperContext ctx) {
-        var offerings = (IEnumerable<IContent>) ctx.Items[AllowedOfferingsContext];
+        var offerings = (IEnumerable<OfferingContent>) ctx.Items[AllowedOfferingsContext];
 
         var req = new CrowdfundingCampaignReq();
         req.AllowedOfferings = offerings.Select(GetAllowedOffering).ToList();

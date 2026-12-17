@@ -1,3 +1,4 @@
+using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -6,7 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Notifications;
-using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 
@@ -14,16 +14,10 @@ public class CrowdfundingCampaignPublishing : INotificationAsyncHandler<ContentP
     private const string NoCrowdfundingOffering = "At least one published offering of the selected campaign must " +
                                                   "allow crowdfunding";
 
-    private readonly IContentHelper _contentHelper;
-    private readonly IContentService _contentService;
-    private readonly IContentTypeService _contentTypeService;
+    private readonly IContentLocator _contentLocator;
 
-    public CrowdfundingCampaignPublishing(IContentHelper contentHelper,
-                                          IContentService contentService,
-                                          IContentTypeService contentTypeService) {
-        _contentHelper = contentHelper;
-        _contentService = contentService;
-        _contentTypeService = contentTypeService;
+    public CrowdfundingCampaignPublishing(IContentLocator contentLocator) {
+        _contentLocator = contentLocator;
     }
 
     public Task HandleAsync(ContentPublishingNotification notification, CancellationToken cancellationToken) {
@@ -45,8 +39,8 @@ public class CrowdfundingCampaignPublishing : INotificationAsyncHandler<ContentP
     }
 
     private bool HasCrowdfundingOffering(Guid campaignKey) {
-        var campaign = _contentService.GetById(campaignKey);
+        var campaign = _contentLocator.ById<CampaignContent>(campaignKey);
 
-        return _contentHelper.GetCrowdfundingOfferings(_contentTypeService, campaign).HasAny();
+        return campaign.OrEmpty(x => x.CrowdfundingOfferings).HasAny();
     }
 }

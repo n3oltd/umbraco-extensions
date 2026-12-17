@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Cloud.Exceptions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
+using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
@@ -32,24 +33,21 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
 
     private readonly Lazy<ClientFactory<CrowdfundingClient>> _clientFactory;
     private readonly ICrowdfundingCampaignContentCopier _contentCopier;
-    private readonly IContentHelper _contentHelper;
+    private readonly IContentLocator _contentLocator;
     private readonly IContentService _contentService;
-    private readonly IContentTypeService _contentTypeService;
     private readonly ILogger<CrowdfundingCampaignSaving> _logger;
     private readonly IPropertyValidationService _propertyValidationService;
 
     public CrowdfundingCampaignSaving(Lazy<ClientFactory<CrowdfundingClient>> clientFactory,
                                       ICrowdfundingCampaignContentCopier contentCopier,
-                                      IContentHelper contentHelper,
+                                      IContentLocator contentLocator,
                                       IContentService contentService,
-                                      IContentTypeService contentTypeService,
                                       ILogger<CrowdfundingCampaignSaving> logger,
                                       IPropertyValidationService propertyValidationService) {
         _clientFactory = clientFactory;
         _contentCopier = contentCopier;
-        _contentHelper = contentHelper;
+        _contentLocator = contentLocator;
         _contentService = contentService;
-        _contentTypeService = contentTypeService;
         _logger = logger;
         _propertyValidationService = propertyValidationService;
     }
@@ -74,7 +72,7 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
             }
 
             var campaign = _contentService.GetById(campaignKey.Value);
-            var offeringIds = GetOfferingIds(campaign);
+            var offeringIds = GetOfferingIds(campaignKey.Value);
             var blockers = await GetCrowdfundingBlockersAsync(campaignKey.Value, offeringIds, cancellationToken);
 
             if (blockers.HasAny()) {
@@ -185,10 +183,10 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
         }
     }
 
-    private IReadOnlyList<string> GetOfferingIds(IContent campaign) {
-        return _contentHelper.GetCrowdfundingOfferings(_contentTypeService, campaign)
-                             .Select(x => x.Key.ToString())
-                             .ToList();
+    private IReadOnlyList<string> GetOfferingIds(Guid campaignKey) {
+        var campaign = _contentLocator.ById<CampaignContent>(campaignKey);
+
+        return campaign.OrEmpty(x => x.CrowdfundingOfferings).Select(x => x.Key.ToString()).ToList();
     }
 
     private static bool IsNotFound(Exception exception) {
