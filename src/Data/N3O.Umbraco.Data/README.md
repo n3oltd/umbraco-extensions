@@ -19,8 +19,7 @@ them, and a wrong setting produces a file that imports without error and with wr
 Values another system owns are kept outside content as external records, which that system sends
 through a webhook. The External Value property editor shows a record's value on a node as read-only
 text, and `IExternalValues` gives a site the value to use: the editor's override when there is one,
-otherwise the record's. Link a node to its record by a key that editors can't change. Other packages
-can respond when the data a page shows changes, for example to keep a search index up to date.
+otherwise the record's. Link a node to its record by a key that editors can't change.
 
 It also carries the table and workbook builders the rest of the estate uses to produce spreadsheets,
 where attributes on a row class declare the column title, order, formatting and alignment.
