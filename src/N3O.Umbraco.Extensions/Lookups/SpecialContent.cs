@@ -4,9 +4,6 @@ using System.Collections.Generic;
 namespace N3O.Umbraco.Content;
 
 public class SpecialContent : NamedLookup {
-    public SpecialContent(string id, string name, string urlSettingsPropertyAlias)
-        : this(id, name, urlSettingsPropertyAlias, []) { }
-
     public SpecialContent(string id,
                           string name,
                           string urlSettingsPropertyAlias,
