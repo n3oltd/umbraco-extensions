@@ -73,20 +73,16 @@ public class CrowdfundingCampaignSaving : INotificationAsyncHandler<ContentSavin
                 continue;
             }
 
-            var campaignAlias = PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Properties.Campaign;
             var campaign = _contentService.GetById(campaignKey.Value);
+            var offeringIds = GetOfferingIds(campaign);
+            var blockers = await GetCrowdfundingBlockersAsync(campaignKey.Value, offeringIds, cancellationToken);
 
-            if (creating || content.IsPropertyDirty(campaignAlias)) {
-                var offeringIds = GetOfferingIds(campaign);
-                var blockers = await GetCrowdfundingBlockersAsync(campaignKey.Value, offeringIds, cancellationToken);
-
-                if (blockers.HasAny()) {
-                    foreach (var blocker in blockers) {
-                        notification.CancelWithError(blocker);
-                    }
-
-                    return;
+            if (blockers.HasAny()) {
+                foreach (var blocker in blockers) {
+                    notification.CancelWithError(blocker);
                 }
+
+                return;
             }
 
             if (campaign == null) {
