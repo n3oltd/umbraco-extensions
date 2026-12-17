@@ -34,8 +34,12 @@ public partial class DonationFormStateReqMapping {
     }
 
     private bool IsNewGiving(IHoldDonationFormStateContent src) {
-        if (src is OfferingContent offeringContent && offeringContent.Campaign.Type == CampaignTypes.Giving) {
+        var campaignType = (src as OfferingContent)?.Campaign.Type;
+
+        if (campaignType == CampaignTypes.Giving) {
             return true;
+        } else if (campaignType == CampaignTypes.Qurbani) {
+            return false;
         } else {
             return src.FormState.SuggestedGiftType == GiftTypes.Recurring;
         }
