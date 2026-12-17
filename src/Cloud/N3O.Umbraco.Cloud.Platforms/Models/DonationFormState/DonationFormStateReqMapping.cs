@@ -30,7 +30,7 @@ public partial class DonationFormStateReqMapping : IMapDefinition {
 
     private void Map(IHoldDonationFormStateContent src, DonationFormStateReq dest, MapperContext ctx) {
         if (!src.FormState.CustomFormState.HasValue()) {
-            dest.CartItem = GetCartItemReqAsync(src, null).GetAwaiter().GetResult();
+            dest.CartItem = GetCartItemReqAsync(src).GetAwaiter().GetResult();
             dest.Options = GetDonationFormOptionsReq(ctx, src);
             dest.Extensions = null;
         }
