@@ -13,23 +13,33 @@ using System.Linq;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Mapping;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 
 public class CrowdfundingCampaignPublished : CloudContentPublished {
+    private readonly IContentHelper _contentHelper;
     private readonly Lazy<IContentLocator> _contentLocator;
+    private readonly IContentService _contentService;
+    private readonly IContentTypeService _contentTypeService;
     private readonly ILogger<CrowdfundingCampaignPublished> _logger;
     private readonly IUmbracoMapper _mapper;
     private readonly IReadOnlyList<IPlatformsPageContentPublisher> _platformsPageContentPublishers;
 
     public CrowdfundingCampaignPublished(ICloudUrl cloudUrl,
                                          IBackgroundJob backgroundJob,
+                                         IContentHelper contentHelper,
                                          Lazy<IContentLocator> contentLocator,
+                                         IContentService contentService,
+                                         IContentTypeService contentTypeService,
                                          ILogger<CrowdfundingCampaignPublished> logger,
                                          IUmbracoMapper mapper,
                                          IEnumerable<IPlatformsPageContentPublisher> platformsPageContentPublishers)
         : base(cloudUrl, backgroundJob, logger) {
+        _contentHelper = contentHelper;
         _contentLocator = contentLocator;
+        _contentService = contentService;
+        _contentTypeService = contentTypeService;
         _logger = logger;
         _mapper = mapper;
         _platformsPageContentPublishers = platformsPageContentPublishers.ToList();
@@ -54,6 +64,8 @@ public class CrowdfundingCampaignPublished : CloudContentPublished {
     protected override Task<object> GetBodyAsync(IContent content) {
         var crowdfundingCampaign = _contentLocator.Value.ById<CrowdfundingCampaignContent>(content.Key);
         var campaignKey = content.GetCampaignKey().GetValueOrThrow();
+        var campaign = _contentService.GetById(campaignKey);
+        var allowedOfferings = _contentHelper.GetCrowdfundingOfferings(_contentTypeService, campaign);
 
         var crowdfunderPagePublisher = _platformsPageContentPublishers.GetPublisher(PlatformsSchemas.CrowdfunderPage);
 
@@ -61,6 +73,7 @@ public class CrowdfundingCampaignPublished : CloudContentPublished {
             _platformsPageContentPublishers.SingleOrDefault(x => x.IsPublisherFor(PlatformsSchemas.CrowdfundingCampaignPage));
 
         var req = _mapper.Map<CrowdfundingCampaignContent, CrowdfundingCampaignWebhookBodyReq>(crowdfundingCampaign, ctx => {
+            ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.AllowedOfferingsContext] = allowedOfferings;
             ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.CampaignKeyContext] = campaignKey;
 
             ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.CrowdfunderPageContentContext] =
