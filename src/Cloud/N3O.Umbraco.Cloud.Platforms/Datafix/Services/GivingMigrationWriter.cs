@@ -45,8 +45,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
     private readonly IEventMessagesFactory _eventMessagesFactory;
     private readonly IJsonSerializer _jsonSerializer;
     private readonly ILanguageService _languageService;
-    private readonly ILookups _lookups;
     private readonly ILogger<GivingMigrationWriter> _logger;
+    private readonly ILookups _lookups;
 
     public GivingMigrationWriter(IContentEditor contentEditor,
                                  IContentHelper contentHelper,
@@ -56,8 +56,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                                  IEventMessagesFactory eventMessagesFactory,
                                  IJsonSerializer jsonSerializer,
                                  ILanguageService languageService,
-                                 ILookups lookups,
-                                 ILogger<GivingMigrationWriter> logger) {
+                                 ILogger<GivingMigrationWriter> logger,
+                                 ILookups lookups) {
         _contentEditor = contentEditor;
         _contentHelper = contentHelper;
         _contentService = contentService;
@@ -66,8 +66,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         _eventMessagesFactory = eventMessagesFactory;
         _jsonSerializer = jsonSerializer;
         _languageService = languageService;
-        _lookups = lookups;
         _logger = logger;
+        _lookups = lookups;
     }
 
     public Guid? GetCampaignsContainerId() {
@@ -871,8 +871,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         if (differing.Count > 0) {
             problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " varies by culture and " +
                          targetAlias + " does not, so the " + used.Culture + " value (" + describe(used.Value) +
-                         ") was migrated and the differing " + string.Join(", ", differing) +
-                         (differing.Count == 1 ? " was not" : " were not"));
+                         ") was used, not the differing " + string.Join(", ", differing));
         }
 
         return used.Value;
@@ -904,7 +903,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
 
         if (!used.Culture.EqualsInvariant(defaultCulture) || differing.Count > 0) {
             problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " varies by culture so the " +
-                         used.Culture + " value of " + FormatAmount(used.Value.Value) + " was migrated");
+                         used.Culture + " value of " + FormatAmount(used.Value.Value) + " was used");
         }
 
         return used.Value;
