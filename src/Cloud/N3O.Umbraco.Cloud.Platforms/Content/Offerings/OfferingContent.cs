@@ -46,14 +46,6 @@ public class OfferingContent :
     public DonationFormStateContent FormState { get; private set; }
     public bool AllowCrowdfunding => GetValue(x => x.AllowCrowdfunding);
 
-    public void PopulateContributionInfo(ICdnClient cdnClient, PlatformsContributionInfoReq platformsContribution) {
-        Campaign.PopulateContributionInfo(cdnClient, platformsContribution);
-
-        platformsContribution.Offering = new OfferingInfoReq();
-        platformsContribution.Offering.Id = Key.ToString();
-        platformsContribution.Offering.Name = Name;
-    }
-
     public void PopulateOptions(DonationFormOptionsReq options) {
         if (Campaign.Type == CampaignTypes.Qurbani) {
             options.Qurbani = new DonationFormQurbaniOptionsReq();
