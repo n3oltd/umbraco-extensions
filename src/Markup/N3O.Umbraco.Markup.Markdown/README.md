@@ -16,4 +16,5 @@ open. In doing so it writes self-closed tags in their HTML form (`<br />` as `<b
 `<span></span>`), lowercases tag and attribute names, normalises spacing inside tags and drops end
 tags that close nothing. An unclosed `<script>`, `<style>`, `<textarea>` or `<title>` becomes an
 empty element, and everything after it to the end of the value is dropped. An unclosed comment or
-CDATA section is left as written, not closed.
+CDATA section is left as written, not closed. A value with more than 256 elements nested inside one
+another is refused with an error.
