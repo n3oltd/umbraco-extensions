@@ -35,7 +35,8 @@ public class BamboraComposer : Composer {
                 refitSettings.HttpMessageHandlerFactory =
                     () => new AuthorizationHandler(apiSettings.MerchantId, apiSettings.PaymentPasscode);
 
-                client = RestService.For<IBamboraPaymentsClient>(BamboraConstants.ApiBaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IBamboraPaymentsClient>(BamboraConstants.ApiBaseUrl,
+                                                                                     refitSettings);
             }
             
             return client;
@@ -52,7 +53,8 @@ public class BamboraComposer : Composer {
                 refitSettings.HttpMessageHandlerFactory =
                     () => new AuthorizationHandler(apiSettings.MerchantId, apiSettings.ProfilePasscode);
 
-                client = RestService.For<IBamboraProfilesClient>(BamboraConstants.ApiBaseUrl, refitSettings);
+                client = RestServiceReflectionExtensions.For<IBamboraProfilesClient>(BamboraConstants.ApiBaseUrl,
+                                                                                     refitSettings);
             }
             
             return client;

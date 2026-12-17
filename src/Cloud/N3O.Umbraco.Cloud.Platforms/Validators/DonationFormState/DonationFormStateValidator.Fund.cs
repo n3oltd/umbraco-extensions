@@ -124,7 +124,7 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
                                        .ToList();
 
         if (suggestedAmounts.HasAny()) {
-            if (donationItem.Pricing?.Price?.Locked == true) {
+            if (donationItem.HasAnyLockedPrice()) {
                 ErrorResult(property, $"{donationItem.Name} has pricing so does not allow price handles");
             }
 
