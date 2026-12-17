@@ -25,7 +25,6 @@ public static class PlatformsSchemaConstants {
         public const string Offerings = "Offerings";
         public const string Platforms = "Platforms";
         public const string Qurbani = "Qurbani";
-        public const string Zakat = "Zakat";
     }
 
     // Data type names are the adoption key on every existing site, so they must match what is deployed
@@ -74,7 +73,6 @@ public static class PlatformsSchemaConstants {
         public const string Markdown = "Markdown Text Editor";
         public const string Metal = "Metal Data List (0, 1)";
         public const string Money = "Money";
-        public const string NisabType = "Nisab Type Data List (0, 1)";
         public const string OfferingPicker = "Platforms Offering Picker (0, 1)";
         public const string PageBlockGrid = "Page Block Grid";
         public const string PerplexBlocks = "Blocks";
@@ -83,8 +81,6 @@ public static class PlatformsSchemaConstants {
         public const string Textarea = "Textarea";
         public const string TextBox = "Textstring";
         public const string Toggle = "YesNo Toggle";
-        public const string ZakatFieldClassification = "Zakat Calculator Field Classification Data List (0, 1)";
-        public const string ZakatFieldType = "Zakat Calculator Field Type Data List (0, 1)";
     }
 
     public static class Groups {
