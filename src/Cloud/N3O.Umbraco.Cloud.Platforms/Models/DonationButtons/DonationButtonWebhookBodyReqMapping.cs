@@ -19,14 +19,15 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
     }
 
     private void Map(DonationButtonContent src, CustomElementWebhookBodyReqDonationButtonReq dest, MapperContext ctx) {
+        var allocation = (AllocationIntentWithOptionalValueReq) ctx.Items[AllocationContext];
+
         dest.Id = src.Key.ToString();
         dest.Action = WebhookSyncAction.AddOrUpdate;
 
         dest.AddOrUpdate = new CustomElementReqDonationButtonReq();
         dest.AddOrUpdate.Name = src.Name;
         dest.AddOrUpdate.Activate = true;
-        dest.AddOrUpdate.Data = GetDonationButtonReq(src,
-                                                     (AllocationIntentWithOptionalValueReq) ctx.Items[AllocationContext]);
+        dest.AddOrUpdate.Data = GetDonationButtonReq(src, allocation);
     }
 
     private DonationButtonReq GetDonationButtonReq(DonationButtonContent src,

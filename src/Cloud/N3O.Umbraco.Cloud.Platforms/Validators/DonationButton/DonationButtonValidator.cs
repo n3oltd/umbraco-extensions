@@ -1,13 +1,10 @@
-using Microsoft.Extensions.Options;
 using N3O.Umbraco.Cloud.Platforms.Content;
-using N3O.Umbraco.Cloud.Platforms.Options;
 using N3O.Umbraco.Content;
-using N3O.Umbraco.Data;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
+using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -29,24 +26,18 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
 
     private static readonly string PriceAlias = AliasHelper<DonationButtonContent>.PropertyAlias(x => x.Price);
 
-    private readonly Lazy<IExternalValues> _externalValues;
+    private readonly IDonationButtonAllocationAccessor _allocationAccessor;
     private readonly IFundStructureAccessor _fundStructureAccessor;
     private readonly ILookups _lookups;
-    private readonly IOptions<DonationButtonOptions> _options;
-    private readonly Lazy<IPriceCalculator> _priceCalculator;
 
     protected DonationButtonValidator(IContentHelper contentHelper,
-                                      Lazy<IExternalValues> externalValues,
+                                      IDonationButtonAllocationAccessor allocationAccessor,
                                       IFundStructureAccessor fundStructureAccessor,
-                                      ILookups lookups,
-                                      IOptions<DonationButtonOptions> options,
-                                      Lazy<IPriceCalculator> priceCalculator)
+                                      ILookups lookups)
         : base(contentHelper) {
-        _externalValues = externalValues;
+        _allocationAccessor = allocationAccessor;
         _fundStructureAccessor = fundStructureAccessor;
         _lookups = lookups;
-        _options = options;
-        _priceCalculator = priceCalculator;
     }
 
     public override bool IsValidator(ContentProperties content) {
@@ -66,17 +57,22 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
             return;
         }
 
-        var sources = _options.Value.GetSources(content.ContentTypeAlias);
+        var contentIdCustomField = _allocationAccessor.GetContentIdCustomField(content);
 
-        if (sources?.ContentIdCustomField.HasValue() == true) {
-            ValidateContentIdCustomField(content, itemProperty, item, sources.ContentIdCustomField);
+        if (contentIdCustomField.HasValue()) {
+            ValidateContentIdCustomField(content, itemProperty, item, contentIdCustomField);
         }
 
-        var fundDimensions = ValidateFundDimensions(content, item.FundDimensionOptions, sources);
+        var fundDimensions = _allocationAccessor.GetFundDimensionsAsync(content).GetAwaiter().GetResult();
+
+        if (fundDimensions.HasValue()) {
+            ValidateFundDimensions(content, item.FundDimensionOptions, fundDimensions);
+        }
+
         var priceProperty = content.GetPropertyByAlias(PriceAlias);
         var amount = content.GetPropertyValueByAlias<decimal?>(PriceAlias).GetValueOrDefault();
 
-        ValidateItem(content, itemProperty, item, priceProperty, amount, fundDimensions);
+        ValidateItem(content, itemProperty, item, priceProperty, amount);
     }
 
     protected virtual void ValidateContentIdCustomField(ContentProperties content,
@@ -91,16 +87,10 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
                                          IContentProperty itemProperty,
                                          TItem item,
                                          IContentProperty priceProperty,
-                                         decimal amount,
-                                         IFundDimensionValues fundDimensions);
+                                         decimal amount);
 
-    protected void ValidatePrice(IContentProperty priceProperty,
-                                 decimal amount,
-                                 IHoldPricing item,
-                                 IFundDimensionValues fundDimensions) {
-        var price = _priceCalculator.Value.InBaseCurrency(item.Pricing, fundDimensions);
-
-        if (price?.Locked == true) {
+    protected void ValidatePrice(IContentProperty priceProperty, decimal amount, IHoldPricing item) {
+        if (item.HasAnyLockedPrice()) {
             if (amount.IsGreaterThanZero()) {
                 ErrorResult(priceProperty, "cannot be specified for an item with a locked price");
             }
@@ -109,70 +99,53 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
         }
     }
 
-    private T ValidateFundDimension<T>(ContentProperties content,
-                                       string sourceAlias,
-                                       string formStateAlias,
-                                       IEnumerable<T> allowedValues,
-                                       bool isActive)
+    private void ValidateFundDimension<T>(ContentProperties content,
+                                          T providedValue,
+                                          string formStateAlias,
+                                          IEnumerable<T> allowedValues,
+                                          bool isActive)
         where T : FundDimensionValue<T> {
-        var formStateValue = content.GetPropertyByAlias(formStateAlias)
-                                    .IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
-        var fixedValue = formStateValue ?? (allowedValues.IsSingle() ? allowedValues.Single() : null);
+        var property = content.GetPropertyByAlias(formStateAlias);
 
-        if (!sourceAlias.HasValue()) {
-            return fixedValue;
-        }
+        if (providedValue == null) {
+            var formStateValue = property.IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
 
-        var property = content.GetPropertyByAlias(sourceAlias);
-        var value = _externalValues.Value.GetAsync<string>(content, sourceAlias).GetAwaiter().GetResult();
-
-        if (!value.HasValue()) {
             if (formStateValue == null && isActive && !allowedValues.IsSingle()) {
                 ErrorResult(property, $"{typeof(T).Name} should have a fixed value");
             }
-
-            return fixedValue;
+        } else if (allowedValues != null && !allowedValues.Contains(providedValue)) {
+            ErrorResult(property, $"{providedValue.Name} is not a permitted fund dimension value");
         }
-
-        var fundDimension = _lookups.FindByName<T>(value).SingleOrDefault();
-
-        if (fundDimension == null || (allowedValues != null && !allowedValues.Contains(fundDimension))) {
-            ErrorResult(property, $"{value} is not a permitted fund dimension value");
-        }
-
-        return fundDimension;
     }
 
-    private IFundDimensionValues ValidateFundDimensions(ContentProperties content,
-                                                        IFundDimensionOptions options,
-                                                        DonationButtonSources sources) {
+    private void ValidateFundDimensions(ContentProperties content,
+                                        IFundDimensionOptions options,
+                                        IFundDimensionValues fundDimensions) {
         var fundStructure = _fundStructureAccessor.GetFundStructure();
 
-        var dimension1 = ValidateFundDimension(content,
-                                               sources?.FundDimension1,
-                                               Dimension1Alias,
-                                               options?.Dimension1,
-                                               fundStructure.Dimension1.IsActive);
+        ValidateFundDimension(content,
+                              fundDimensions.Dimension1,
+                              Dimension1Alias,
+                              options?.Dimension1,
+                              fundStructure.Dimension1.IsActive);
 
-        var dimension2 = ValidateFundDimension(content,
-                                               sources?.FundDimension2,
-                                               Dimension2Alias,
-                                               options?.Dimension2,
-                                               fundStructure.Dimension2.IsActive);
+        ValidateFundDimension(content,
+                              fundDimensions.Dimension2,
+                              Dimension2Alias,
+                              options?.Dimension2,
+                              fundStructure.Dimension2.IsActive);
 
-        var dimension3 = ValidateFundDimension(content,
-                                               sources?.FundDimension3,
-                                               Dimension3Alias,
-                                               options?.Dimension3,
-                                               fundStructure.Dimension3.IsActive);
+        ValidateFundDimension(content,
+                              fundDimensions.Dimension3,
+                              Dimension3Alias,
+                              options?.Dimension3,
+                              fundStructure.Dimension3.IsActive);
 
-        var dimension4 = ValidateFundDimension(content,
-                                               sources?.FundDimension4,
-                                               Dimension4Alias,
-                                               options?.Dimension4,
-                                               fundStructure.Dimension4.IsActive);
-
-        return new FundDimensionValues(dimension1, dimension2, dimension3, dimension4);
+        ValidateFundDimension(content,
+                              fundDimensions.Dimension4,
+                              Dimension4Alias,
+                              options?.Dimension4,
+                              fundStructure.Dimension4.IsActive);
     }
 
     protected abstract string FormStateAlias { get; }

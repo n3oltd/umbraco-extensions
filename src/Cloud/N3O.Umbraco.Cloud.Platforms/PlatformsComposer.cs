@@ -1,13 +1,11 @@
 ﻿using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.Extensions.DependencyInjection;
 using N3O.Umbraco.Cloud.Platforms.Hosting;
-using N3O.Umbraco.Cloud.Platforms.Options;
 using N3O.Umbraco.Cloud.Platforms.TagHelpers;
 using N3O.Umbraco.Composing;
 using N3O.Umbraco.Extensions;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Cms.Web.Common.ApplicationBuilder;
-using static N3O.Umbraco.Cloud.Platforms.PlatformsConstants.Configuration;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
@@ -17,10 +15,10 @@ public class PlatformsComposer : Composer {
 
         builder.Services.AddOpenApiDocument(PlatformsConstants.BackOfficeApiName);
         builder.Services.AddOpenApiDocument(PlatformsConstants.DevToolsApiName);
-        builder.Services.Configure<DonationButtonOptions>(builder.Config.GetSection(DonationButtonsSection));
         builder.Services.AddSingleton<ICampaignAccessor, CampaignAccessor>();
         builder.Services.AddSingleton<ICampaignIdAccessor, CampaignIdAccessor>();
         builder.Services.AddTransient<ICrowdfundingCampaignContentCopier, CrowdfundingCampaignContentCopier>();
+        builder.Services.AddSingleton<IDonationButtonAllocationAccessor, DonationButtonAllocationAccessor>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();
         builder.Services.AddTransient<IPlatformsContentTypeSeeder, PlatformsContentTypeSeeder>();
@@ -38,7 +36,10 @@ public class PlatformsComposer : Composer {
         
         RegisterAll(t => t.ImplementsInterface<ICampaignIdProvider>(),
                     t => builder.Services.AddTransient(typeof(ICampaignIdProvider), t));
-        
+
+        RegisterAll(t => t.ImplementsInterface<IDonationButtonAllocationProvider>(),
+                    t => builder.Services.AddTransient(typeof(IDonationButtonAllocationProvider), t));
+
         RegisterAll(t => t.ImplementsInterface<IPlatformsPageContentPublisher>(),
                     t => builder.Services.AddTransient(typeof(IPlatformsPageContentPublisher), t));
 

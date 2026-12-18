@@ -1,26 +1,20 @@
-using Microsoft.Extensions.Options;
 using N3O.Umbraco.Cloud.Platforms.Content;
-using N3O.Umbraco.Cloud.Platforms.Options;
 using N3O.Umbraco.Content;
-using N3O.Umbraco.Data;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
 using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
-using System;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
 
 public class FeedbackDonationButtonValidator : DonationButtonValidator<FeedbackScheme> {
     public FeedbackDonationButtonValidator(IContentHelper contentHelper,
-                                           Lazy<IExternalValues> externalValues,
+                                           IDonationButtonAllocationAccessor allocationAccessor,
                                            IFundStructureAccessor fundStructureAccessor,
-                                           ILookups lookups,
-                                           IOptions<DonationButtonOptions> options,
-                                           Lazy<IPriceCalculator> priceCalculator)
-        : base(contentHelper, externalValues, fundStructureAccessor, lookups, options, priceCalculator) { }
+                                           ILookups lookups)
+        : base(contentHelper, allocationAccessor, fundStructureAccessor, lookups) { }
 
     protected override void ValidateContentIdCustomField(ContentProperties content,
                                                          IContentProperty itemProperty,
@@ -48,9 +42,8 @@ public class FeedbackDonationButtonValidator : DonationButtonValidator<FeedbackS
                                          IContentProperty itemProperty,
                                          FeedbackScheme item,
                                          IContentProperty priceProperty,
-                                         decimal amount,
-                                         IFundDimensionValues fundDimensions) {
-        ValidatePrice(priceProperty, amount, item, fundDimensions);
+                                         decimal amount) {
+        ValidatePrice(priceProperty, amount, item);
     }
 
     protected override string FormStateAlias => PlatformsConstants.DonationFormState.Feedback;
