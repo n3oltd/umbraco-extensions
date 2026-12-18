@@ -1,5 +1,6 @@
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using System.Collections.Generic;
 using System.Threading;
@@ -20,6 +21,18 @@ public class DonationButtonAllocationAccessor : IDonationButtonAllocationAccesso
 
             if (contentIdCustomField.HasValue()) {
                 return contentIdCustomField;
+            }
+        }
+
+        return null;
+    }
+
+    public IReadOnlyList<IFundDimension> GetFixedFundDimensions(ContentProperties content) {
+        foreach (var allocationProvider in _allocationProviders) {
+            var fixedFundDimensions = allocationProvider.GetFixedFundDimensions(content);
+
+            if (fixedFundDimensions.HasValue()) {
+                return fixedFundDimensions;
             }
         }
 

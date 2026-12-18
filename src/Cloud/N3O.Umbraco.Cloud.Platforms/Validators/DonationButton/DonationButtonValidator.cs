@@ -3,6 +3,7 @@ using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
 using N3O.Umbraco.Giving.Allocations.Extensions;
+using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
 using System.Collections.Generic;
@@ -64,10 +65,9 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
         }
 
         var fundDimensions = _allocationAccessor.GetFundDimensionsAsync(content).GetAwaiter().GetResult();
+        var fixedFundDimensions = _allocationAccessor.GetFixedFundDimensions(content);
 
-        if (fundDimensions.HasValue()) {
-            ValidateFundDimensions(content, item.FundDimensionOptions, fundDimensions);
-        }
+        ValidateFundDimensions(content, item.FundDimensionOptions, fundDimensions, fixedFundDimensions);
 
         var priceProperty = content.GetPropertyByAlias(PriceAlias);
         var amount = content.GetPropertyValueByAlias<decimal?>(PriceAlias).GetValueOrDefault();
@@ -103,14 +103,16 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
                                           T providedValue,
                                           string formStateAlias,
                                           IEnumerable<T> allowedValues,
-                                          bool isActive)
+                                          IFundDimension fundDimension,
+                                          IEnumerable<IFundDimension> fixedFundDimensions)
         where T : FundDimensionValue<T> {
         var property = content.GetPropertyByAlias(formStateAlias);
 
         if (providedValue == null) {
             var formStateValue = property.IfNotNull(x => ContentHelper.GetLookupValue<T>(_lookups, x));
+            var isFixed = fixedFundDimensions.OrEmpty().Any(x => x.Index == fundDimension.Index);
 
-            if (formStateValue == null && isActive && !allowedValues.IsSingle()) {
+            if (formStateValue == null && isFixed && fundDimension.IsActive && !allowedValues.IsSingle()) {
                 ErrorResult(property, $"{typeof(T).Name} should have a fixed value");
             }
         } else if (allowedValues != null && !allowedValues.Contains(providedValue)) {
@@ -120,32 +122,37 @@ public abstract class DonationButtonValidator<TItem> : ContentValidator
 
     private void ValidateFundDimensions(ContentProperties content,
                                         IFundDimensionOptions options,
-                                        IFundDimensionValues fundDimensions) {
+                                        IFundDimensionValues fundDimensions,
+                                        IEnumerable<IFundDimension> fixedFundDimensions) {
         var fundStructure = _fundStructureAccessor.GetFundStructure();
 
         ValidateFundDimension(content,
-                              fundDimensions.Dimension1,
+                              fundDimensions?.Dimension1,
                               Dimension1Alias,
                               options?.Dimension1,
-                              fundStructure.Dimension1.IsActive);
+                              fundStructure.Dimension1,
+                              fixedFundDimensions);
 
         ValidateFundDimension(content,
-                              fundDimensions.Dimension2,
+                              fundDimensions?.Dimension2,
                               Dimension2Alias,
                               options?.Dimension2,
-                              fundStructure.Dimension2.IsActive);
+                              fundStructure.Dimension2,
+                              fixedFundDimensions);
 
         ValidateFundDimension(content,
-                              fundDimensions.Dimension3,
+                              fundDimensions?.Dimension3,
                               Dimension3Alias,
                               options?.Dimension3,
-                              fundStructure.Dimension3.IsActive);
+                              fundStructure.Dimension3,
+                              fixedFundDimensions);
 
         ValidateFundDimension(content,
-                              fundDimensions.Dimension4,
+                              fundDimensions?.Dimension4,
                               Dimension4Alias,
                               options?.Dimension4,
-                              fundStructure.Dimension4.IsActive);
+                              fundStructure.Dimension4,
+                              fixedFundDimensions);
     }
 
     protected abstract string FormStateAlias { get; }
