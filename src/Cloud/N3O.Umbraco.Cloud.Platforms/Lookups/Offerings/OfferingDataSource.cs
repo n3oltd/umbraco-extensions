@@ -18,6 +18,10 @@ public class OfferingDataSource : LookupsDataSource<Offering> {
     protected override string GetDescription(Offering offering) {
         var campaign = _lookups.FindById<Campaign>(offering.CampaignId);
         
+        if (campaign == null) {
+            return "[unavailable]";
+        }
+
         return $"{campaign.Name}: {offering.Name}";
     }
 }

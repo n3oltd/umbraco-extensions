@@ -107,6 +107,9 @@ public partial class PlatformsContentTypeSeeder {
         var options = designer.Group(Groups.Options);
 
         options.ContentmentDataList(x => x.TargetCampaigns).DataType(DataTypeNames.CampaignsMultiple);
+        options.ContentmentDataList(x => x.TargetOfferings)
+               .DataType(DataTypeNames.OfferingsMultiple)
+               .Description(Descriptions.CrossSellTargetOfferings);
         options.ContentmentDataList(x => x.TargetGiftTypes).DataType(DataTypeNames.GiftTypesMultiple);
         options.Decimal(x => x.TargetThreshold).Name("Show When Donation Reaches").DataType(Shared.Money);
 

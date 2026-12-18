@@ -36,9 +36,9 @@
         <ProjectReference Include="..\..\N3O.Umbraco.Extensions\N3O.Umbraco.Extensions.csproj" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Umbraco.AI" Version="17.8.1" />
-        <PackageReference Include="Umbraco.AI.Agent.Copilot" Version="17.2.2" />
-        <PackageReference Include="Umbraco.AI.Prompt" Version="17.4.2" />
+        <PackageReference Include="Umbraco.AI" Version="17.9.0" />
+        <PackageReference Include="Umbraco.AI.Agent.Copilot" Version="17.2.3" />
+        <PackageReference Include="Umbraco.AI.Prompt" Version="17.5.0" />
     </ItemGroup>
     <ItemGroup>
         <None Update="README.md">

@@ -1,8 +1,8 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
-using System;
 using Umbraco.Cms.Core.Mapping;
+using GiftTypes = N3O.Umbraco.Cloud.Platforms.Lookups.GiftTypes;
 using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
@@ -25,10 +25,12 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
         dest.AddOrUpdate = new CustomElementReqDonationButtonReq();
         dest.AddOrUpdate.Name = src.Name;
         dest.AddOrUpdate.Activate = true;
-        dest.AddOrUpdate.Data = GetDonationButtonReq(src, (AllocationIntentReq) ctx.Items[AllocationContext]);
+        dest.AddOrUpdate.Data = GetDonationButtonReq(src,
+                                                     (AllocationIntentWithOptionalValueReq) ctx.Items[AllocationContext]);
     }
 
-    private DonationButtonReq GetDonationButtonReq(DonationButtonContent src, AllocationIntentReq allocation) {
+    private DonationButtonReq GetDonationButtonReq(DonationButtonContent src,
+                                                   AllocationIntentWithOptionalValueReq allocation) {
         var formState = new DonationFormStateReq();
         formState.CartItem = GetCartItemReq(allocation, src.FormState.SuggestedGiftType);
 
@@ -40,11 +42,10 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
         return req;
     }
 
-    private CartItemReq GetCartItemReq(AllocationIntentReq allocation, OurGiftType suggestedGiftType) {
-        var cartItem = new CartItemReq();
-        cartItem.Id = Guid.NewGuid().ToString();
-        cartItem.Currency = allocation.Value.Currency;
-        cartItem.SetAllocation(allocation, suggestedGiftType);
+    private CartItemWithOptionalValueReq GetCartItemReq(AllocationIntentWithOptionalValueReq allocation,
+                                                        OurGiftType suggestedGiftType) {
+        var cartItem = new CartItemWithOptionalValueReq();
+        cartItem.SetAllocation(allocation, suggestedGiftType == GiftTypes.Recurring);
 
         return cartItem;
     }

@@ -21,7 +21,6 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Cms.Core.Services;
 using Currency = N3O.Umbraco.Financial.Currency;
 using DonationButtonWebhookBodyReq = N3O.Umbraco.Cloud.Platforms.Clients.CustomElementWebhookBodyReqDonationButtonReq;
-using FundDimensionValuesReq = N3O.Umbraco.Cloud.Platforms.Clients.FundDimensionValuesReq;
 using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Notifications;
@@ -71,13 +70,19 @@ public class DonationButtonPublished : CloudContentPublished {
         return req;
     }
 
-    private async Task<AllocationIntentReq> GetAllocationAsync(DonationButtonContent donationButton) {
+    private async Task<AllocationIntentWithOptionalValueReq> GetAllocationAsync(DonationButtonContent donationButton) {
         var sources = _options.Value.GetSources(donationButton.Content().ContentType.Alias);
-        var currency = _lookups.GetAll<Currency>().Single(x => x.IsBaseCurrency).Code.ToEnum<PlatformsCurrency>();
 
-        var allocation = await donationButton.FormState.ToAllocationIntentReqAsync(_cdnClient,
-                                                                                   currency,
-                                                                                   (double) donationButton.Price);
+        var allocation = await donationButton.FormState.ToAllocationIntentWithOptionalValueReqAsync(_cdnClient, true);
+
+        if (donationButton.Price > 0) {
+            allocation.Value = new MoneyReq();
+            allocation.Value.Currency = _lookups.GetAll<Currency>()
+                                                .Single(x => x.IsBaseCurrency)
+                                                .Code
+                                                .ToEnum<PlatformsCurrency>();
+            allocation.Value.Amount = (double) donationButton.Price;
+        }
 
         await SetFundDimensionsAsync(donationButton.Content(), sources, allocation.FundDimensions);
 
@@ -127,7 +132,7 @@ public class DonationButtonPublished : CloudContentPublished {
 
     private async Task SetFundDimensionsAsync(IPublishedContent content,
                                               DonationButtonSources sources,
-                                              FundDimensionValuesReq fundDimensions) {
+                                              OptionalFundDimensionValuesReq fundDimensions) {
         fundDimensions.Dimension1 = await GetFundDimensionAsync<FundDimension1Value>(content,
                                                                                      sources?.FundDimension1,
                                                                                      fundDimensions.Dimension1);

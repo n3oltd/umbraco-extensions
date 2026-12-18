@@ -1,9 +1,9 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Extensions;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Currency = N3O.Umbraco.Financial.Currency;
@@ -12,30 +12,51 @@ using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public partial class DonationFormStateReqMapping {
-    private async Task<CartItemReq> GetCartItemReqAsync(IHoldDonationFormStateContent src,
-                                                        IReadOnlyDictionary<string, string> tags) {
-        var currency = _lookups.GetAll<Currency>().Single(x => x.IsBaseCurrency).Code.ToEnum<PlatformsCurrency>();
-
-        var cartItem = new CartItemReq();
-        cartItem.Id = Guid.NewGuid().ToString();
-        cartItem.Currency = currency;
-
-        var amount = 0d;
-        
-        if (src is CrossSellContent crossSellContent && crossSellContent.Amount.HasValue()) {
-            amount = (double) crossSellContent.Amount;
+    private decimal? GetAmount(IHoldDonationFormStateContent src) {
+        if (src is CrossSellContent crossSellContent) {
+            return crossSellContent.Amount;
+        } else {
+            return (src as OfferingContent)?.LockedAmount;
         }
+    }
 
-        var allocationIntent = await src.FormState.ToAllocationIntentReqAsync(_cdnClient, currency, amount);
+    private PlatformsCurrency? GetBaseCurrency() {
+        return _lookups.GetAll<Currency>().Single(x => x.IsBaseCurrency).Code.ToEnum<PlatformsCurrency>();
+    }
+
+    private async Task<CartItemWithOptionalValueReq> GetCartItemReqAsync(IHoldDonationFormStateContent src) {
+        var allocationIntent = await src.FormState
+                                        .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
+                                                                                     includeQurbaniSeason: src is not OfferingContent);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        cartItem.SetAllocation(allocationIntent, src.FormState.SuggestedGiftType);
+        var amount = GetAmount(src);
 
-        if (tags.HasAny()) {
-            cartItem.Tags = tags.ToTagCollectionReq();
+        if (amount > 0) {
+            allocationIntent.Value = new MoneyReq();
+            allocationIntent.Value.Currency = GetBaseCurrency();
+            allocationIntent.Value.Amount = (double) amount;
         }
 
+        var cartItem = new CartItemWithOptionalValueReq();
+
+        cartItem.SetAllocation(allocationIntent, IsNewGiving(src));
+
         return cartItem;
+    }
+
+    private bool IsNewGiving(IHoldDonationFormStateContent src) {
+        var campaignType = (src as OfferingContent)?.Campaign.Type;
+
+        if (campaignType == CampaignTypes.Giving) {
+            return true;
+        } else if (campaignType == CampaignTypes.Qurbani) {
+            return false;
+        } else {
+            var giftType = (src as OfferingContent)?.LockedGiftType ?? src.FormState.SuggestedGiftType;
+
+            return giftType == GiftTypes.Recurring;
+        }
     }
 
     private PlatformsContributionInfoReq GetPlatformsContributionInfoReq(IHoldDonationFormStateContent src) {
