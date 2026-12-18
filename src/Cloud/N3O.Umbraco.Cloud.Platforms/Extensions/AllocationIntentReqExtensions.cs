@@ -2,14 +2,26 @@ using N3O.Umbraco.Cloud.Extensions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using System.Threading.Tasks;
 using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
+using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Extensions;
 
 public static class AllocationIntentReqExtensions {
+    public static void SetValueInBaseCurrency(this AllocationIntentWithOptionalValueReq allocationIntent,
+                                              IBaseCurrencyAccessor baseCurrencyAccessor,
+                                              decimal? amount) {
+        if (amount > 0) {
+            allocationIntent.Value = new MoneyReq();
+            allocationIntent.Value.Currency = baseCurrencyAccessor.GetBaseCurrency().Code.ToEnum<PlatformsCurrency>();
+            allocationIntent.Value.Amount = (double) amount;
+        }
+    }
+
     public static async Task<AllocationIntentWithOptionalValueReq> ToAllocationIntentWithOptionalValueReqAsync(this DonationFormStateContent formState,
                                                                                                                ICdnClient cdnClient,
                                                                                                                bool includeQurbaniSeason) {
@@ -30,7 +42,7 @@ public static class AllocationIntentReqExtensions {
         } else if (formState.Type == AllocationTypes.Feedback) {
             allocationIntent.Feedback = new FeedbackIntentReq();
             allocationIntent.Feedback.New = new NewFeedbackIntentReq();
-            allocationIntent.Feedback.New.Scheme = formState.Feedback.Scheme.Name;
+            allocationIntent.Feedback.New.Scheme = formState.Feedback.Scheme.Id;
         } else if (formState.Type == AllocationTypes.Qurbani) {
             allocationIntent.Qurbani = new QurbaniIntentReq();
             allocationIntent.Qurbani.New = new NewQurbaniIntentReq();
@@ -44,7 +56,7 @@ public static class AllocationIntentReqExtensions {
         } else if (formState.Type == AllocationTypes.Sponsorship) {
             allocationIntent.Sponsorship = new SponsorshipIntentReq();
             allocationIntent.Sponsorship.New = new NewSponsorshipIntentReq();
-            allocationIntent.Sponsorship.New.Scheme = formState.Sponsorship.Scheme.Name;
+            allocationIntent.Sponsorship.New.Scheme = formState.Sponsorship.Scheme.Id;
         }
 
         return allocationIntent;

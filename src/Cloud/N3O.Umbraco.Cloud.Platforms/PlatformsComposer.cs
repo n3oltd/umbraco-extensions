@@ -19,6 +19,7 @@ public class PlatformsComposer : Composer {
         builder.Services.AddSingleton<ICampaignIdAccessor, CampaignIdAccessor>();
         builder.Services.AddTransient<ICrowdfundingCampaignChecker, CrowdfundingCampaignChecker>();
         builder.Services.AddTransient<ICrowdfundingCampaignContentCopier, CrowdfundingCampaignContentCopier>();
+        builder.Services.AddSingleton<IDonationButtonAllocationAccessor, DonationButtonAllocationAccessor>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();
         builder.Services.AddTransient<IPlatformsContentTypeSeeder, PlatformsContentTypeSeeder>();
@@ -36,7 +37,10 @@ public class PlatformsComposer : Composer {
         
         RegisterAll(t => t.ImplementsInterface<ICampaignIdProvider>(),
                     t => builder.Services.AddTransient(typeof(ICampaignIdProvider), t));
-        
+
+        RegisterAll(t => t.ImplementsInterface<IDonationButtonAllocationProvider>(),
+                    t => builder.Services.AddTransient(typeof(IDonationButtonAllocationProvider), t));
+
         RegisterAll(t => t.ImplementsInterface<IPlatformsPageContentPublisher>(),
                     t => builder.Services.AddTransient(typeof(IPlatformsPageContentPublisher), t));
 

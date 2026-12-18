@@ -51,6 +51,10 @@ public static class ContentExtensions {
         return content.ContentType.Alias == PlatformsConstants.CrowdfundingCampaigns.CrowdfundingCampaign.Alias;
     }
 
+    public static bool IsDonationButton(this IContent content, IContentTypeService contentTypeService) {
+        return HasComposition(contentTypeService, content, AliasHelper<DonationButtonContent>.ContentTypeAlias());
+    }
+
     public static bool IsFeed(this IContent content) {
         return content.ContentType.Alias == PlatformsConstants.Feeds.Feed.Alias;
     }

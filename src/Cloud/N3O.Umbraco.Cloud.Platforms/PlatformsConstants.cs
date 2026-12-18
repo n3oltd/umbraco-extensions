@@ -56,6 +56,10 @@ public static class PlatformsConstants {
         }
     }
 
+    public static class DonationButtons {
+        public const string CompositionAlias = "platformsDonationButton";
+    }
+
     public static class DonationFormContent {
         public const string CompositionAlias = "platformsDonationFormContent";
     }
@@ -188,6 +192,7 @@ public static class PlatformsConstants {
             public const string CrossSells = "crossSells";
             public const string Crowdfunder = nameof(Crowdfunder);
             public const string CrowdfundingCampaigns = "crowdfundingCampaigns";
+            public const string DonationButtons = "donationButtons";
             public const string ManagedContent = "managedContent";
             public const string Offerings = "offerings";
             public const string PlatformsPages = "platformsPages";
