@@ -35,7 +35,6 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Mediator\N3O.Umbraco.Mediator\N3O.Umbraco.Mediator.csproj" />
         <ProjectReference Include="..\..\N3O.Umbraco.Clients\N3O.Umbraco.Clients.csproj" />
-        <ProjectReference Include="..\..\Webhooks\N3O.Umbraco.Webhooks\N3O.Umbraco.Webhooks.csproj" />
         <ProjectReference Include="..\N3O.Umbraco.Giving.Allocations\N3O.Umbraco.Giving.Allocations.csproj" />
     </ItemGroup>
     <ItemGroup>
