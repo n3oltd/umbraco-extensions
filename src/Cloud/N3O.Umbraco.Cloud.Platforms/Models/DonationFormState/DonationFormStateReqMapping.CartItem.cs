@@ -2,7 +2,6 @@ using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
-using N3O.Umbraco.Extensions;
 using System;
 using System.Threading.Tasks;
 
@@ -23,7 +22,7 @@ public partial class DonationFormStateReqMapping {
                                                                                      includeQurbaniSeason: src is not OfferingContent);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        allocationIntent.SetValueInBaseCurrency(_lookups, GetAmount(src));
+        allocationIntent.SetValueInBaseCurrency(_baseCurrencyAccessor, GetAmount(src));
 
         var cartItem = new CartItemWithOptionalValueReq();
 

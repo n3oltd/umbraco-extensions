@@ -2,27 +2,22 @@ using N3O.Umbraco.Cloud.Extensions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
+using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
-using N3O.Umbraco.Lookups;
-using System.Linq;
 using System.Threading.Tasks;
 using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
-using Currency = N3O.Umbraco.Financial.Currency;
 using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Extensions;
 
 public static class AllocationIntentReqExtensions {
     public static void SetValueInBaseCurrency(this AllocationIntentWithOptionalValueReq allocationIntent,
-                                              ILookups lookups,
+                                              IBaseCurrencyAccessor baseCurrencyAccessor,
                                               decimal? amount) {
         if (amount > 0) {
             allocationIntent.Value = new MoneyReq();
-            allocationIntent.Value.Currency = lookups.GetAll<Currency>()
-                                                     .Single(x => x.IsBaseCurrency)
-                                                     .Code
-                                                     .ToEnum<PlatformsCurrency>();
+            allocationIntent.Value.Currency = baseCurrencyAccessor.GetBaseCurrency().Code.ToEnum<PlatformsCurrency>();
             allocationIntent.Value.Amount = (double) amount;
         }
     }

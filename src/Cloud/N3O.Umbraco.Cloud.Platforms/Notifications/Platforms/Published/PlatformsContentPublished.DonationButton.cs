@@ -5,9 +5,9 @@ using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Content;
+using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Models;
-using N3O.Umbraco.Lookups;
 using N3O.Umbraco.Scheduler;
 using System;
 using System.Threading.Tasks;
@@ -21,30 +21,30 @@ namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 [SkipDuringSync]
 public class DonationButtonPublished : CloudContentPublished {
     private readonly IDonationButtonAllocationAccessor _allocationAccessor;
+    private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
     private readonly ICdnClient _cdnClient;
     private readonly IContentHelper _contentHelper;
     private readonly IContentTypeService _contentTypeService;
     private readonly Lazy<IContentLocator> _contentLocator;
-    private readonly ILookups _lookups;
     private readonly IUmbracoMapper _mapper;
 
     public DonationButtonPublished(ICloudUrl cloudUrl,
                                    IBackgroundJob backgroundJob,
                                    IDonationButtonAllocationAccessor allocationAccessor,
+                                   IBaseCurrencyAccessor baseCurrencyAccessor,
                                    ICdnClient cdnClient,
                                    IContentHelper contentHelper,
                                    IContentTypeService contentTypeService,
                                    Lazy<IContentLocator> contentLocator,
-                                   ILookups lookups,
                                    IUmbracoMapper mapper,
                                    ILogger<DonationButtonPublished> logger)
         : base(cloudUrl, backgroundJob, logger) {
         _allocationAccessor = allocationAccessor;
+        _baseCurrencyAccessor = baseCurrencyAccessor;
         _cdnClient = cdnClient;
         _contentHelper = contentHelper;
         _contentTypeService = contentTypeService;
         _contentLocator = contentLocator;
-        _lookups = lookups;
         _mapper = mapper;
     }
 
@@ -70,7 +70,7 @@ public class DonationButtonPublished : CloudContentPublished {
                                              .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
                                                                                           includeQurbaniSeason: true);
 
-        allocation.SetValueInBaseCurrency(_lookups, donationButton.Price);
+        allocation.SetValueInBaseCurrency(_baseCurrencyAccessor, donationButton.Price);
 
         var fundDimensions = await _allocationAccessor.GetFundDimensionsAsync(contentProperties);
 
