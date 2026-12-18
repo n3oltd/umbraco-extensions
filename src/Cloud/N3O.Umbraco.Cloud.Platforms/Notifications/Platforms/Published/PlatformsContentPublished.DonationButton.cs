@@ -10,14 +10,11 @@ using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
 using N3O.Umbraco.Scheduler;
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Mapping;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
-using Currency = N3O.Umbraco.Financial.Currency;
 using DonationButtonWebhookBodyReq = N3O.Umbraco.Cloud.Platforms.Clients.CustomElementWebhookBodyReqDonationButtonReq;
-using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Notifications;
 
@@ -73,14 +70,7 @@ public class DonationButtonPublished : CloudContentPublished {
                                              .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
                                                                                           includeQurbaniSeason: true);
 
-        if (donationButton.Price > 0) {
-            allocation.Value = new MoneyReq();
-            allocation.Value.Currency = _lookups.GetAll<Currency>()
-                                                .Single(x => x.IsBaseCurrency)
-                                                .Code
-                                                .ToEnum<PlatformsCurrency>();
-            allocation.Value.Amount = (double) donationButton.Price;
-        }
+        allocation.SetValueInBaseCurrency(_lookups, donationButton.Price);
 
         var fundDimensions = await _allocationAccessor.GetFundDimensionsAsync(contentProperties);
 

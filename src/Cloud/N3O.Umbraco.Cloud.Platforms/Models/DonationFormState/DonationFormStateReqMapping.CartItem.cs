@@ -4,10 +4,7 @@ using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Extensions;
 using System;
-using System.Linq;
 using System.Threading.Tasks;
-using Currency = N3O.Umbraco.Financial.Currency;
-using PlatformsCurrency = N3O.Umbraco.Cloud.Platforms.Clients.Currency;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
@@ -20,23 +17,13 @@ public partial class DonationFormStateReqMapping {
         }
     }
 
-    private PlatformsCurrency? GetBaseCurrency() {
-        return _lookups.GetAll<Currency>().Single(x => x.IsBaseCurrency).Code.ToEnum<PlatformsCurrency>();
-    }
-
     private async Task<CartItemWithOptionalValueReq> GetCartItemReqAsync(IHoldDonationFormStateContent src) {
         var allocationIntent = await src.FormState
                                         .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
                                                                                      includeQurbaniSeason: src is not OfferingContent);
         allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
 
-        var amount = GetAmount(src);
-
-        if (amount > 0) {
-            allocationIntent.Value = new MoneyReq();
-            allocationIntent.Value.Currency = GetBaseCurrency();
-            allocationIntent.Value.Amount = (double) amount;
-        }
+        allocationIntent.SetValueInBaseCurrency(_lookups, GetAmount(src));
 
         var cartItem = new CartItemWithOptionalValueReq();
 
