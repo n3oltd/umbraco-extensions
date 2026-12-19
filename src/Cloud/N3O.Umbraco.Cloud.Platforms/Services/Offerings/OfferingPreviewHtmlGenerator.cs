@@ -60,7 +60,7 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormContent.Image = new PublishedImageContent();
         publishedOffering.FormContent.Image.Format = PropertyFormat.Image;
         publishedOffering.FormContent.Image.Main = new PublishedProcessedImage();
-        publishedOffering.FormContent.Image.Main.Url = new Uri(_mediaUrl.GetMediaUrl(image, urlMode: UrlMode.Absolute));
+        publishedOffering.FormContent.Image.Main.Url = _mediaUrl.GetMediaUrl(image, urlMode: UrlMode.Absolute);
         publishedOffering.FormContent.Image.Main.Size = new PublishedSize();
         publishedOffering.FormContent.Image.Main.Size.Width = (int) image.Properties.Single(x => x.Alias == MediaConstants.Width).GetValue();
         publishedOffering.FormContent.Image.Main.Size.Height = (int) image.Properties.Single(x => x.Alias == MediaConstants.Height).GetValue();
