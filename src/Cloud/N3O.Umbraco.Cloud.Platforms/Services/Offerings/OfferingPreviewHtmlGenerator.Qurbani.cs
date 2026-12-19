@@ -16,7 +16,6 @@ using OurAllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
 using PublishedFundDimensionValues = N3O.Umbraco.Cloud.Platforms.Clients.PublishedFundDimensionValues;
 using PublishedPrice = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPrice;
 using PublishedPricing = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPricing;
-using PublishedPricingRule = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPricingRule;
 using PublishedQurbaniItem = N3O.Umbraco.Cloud.Platforms.Clients.PublishedQurbaniItem;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -73,7 +72,7 @@ public class QurbaniOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator 
             publishedQurbaniItem.Pricing.Locked = qurbaniItem.Price.Locked;
             publishedQurbaniItem.Pricing.Price = new PublishedPrice();
             publishedQurbaniItem.Pricing.Price.Amount = (double) qurbaniItem.Price.Amount;
-            publishedQurbaniItem.Pricing.Rules = new List<PublishedPricingRule>();
+            publishedQurbaniItem.Pricing.Rules = [];
         }
 
         previewData["qurbaniItem"] = publishedQurbaniItem;

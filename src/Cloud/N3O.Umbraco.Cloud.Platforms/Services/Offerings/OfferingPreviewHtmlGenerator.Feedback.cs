@@ -98,7 +98,7 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
         }
         
         var publishedPricing = new PublishedPricing();
-        publishedPricing.Locked = feedbackScheme.Pricing.Price.Locked;
+        publishedPricing.Locked = feedbackScheme.HasAnyLockedPrice();
         publishedPricing.Price = new PublishedPrice();
         publishedPricing.Price.Amount = (double) feedbackScheme.Pricing.Price.Amount;
         publishedPricing.Rules = publishedPriceRules;

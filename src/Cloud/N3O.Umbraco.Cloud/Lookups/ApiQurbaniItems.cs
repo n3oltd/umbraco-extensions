@@ -32,7 +32,7 @@ public class ApiQurbaniItems : ApiLookupsCollection<QurbaniItem> {
                                               publishedQurbaniItem.Name,
                                               null,
                                               publishedQurbaniItem.FundDimensionValues.IfNotNull(x => new FundDimensionValues(x)),
-                                              publishedQurbaniItem.Pricing.IfNotNull(x => x.GetPricing().Price));
+                                              publishedQurbaniItem.Pricing.IfNotNull(x => new Pricing(x).Price));
             
             qurbaniItems.Add(qurbaniItem);
         }

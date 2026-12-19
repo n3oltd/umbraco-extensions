@@ -134,7 +134,7 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         }
         
         var publishedPricing = new PublishedPricing();
-        publishedPricing.Locked = donationItem.Pricing.Price.Locked;
+        publishedPricing.Locked = donationItem.HasAnyLockedPrice();
         publishedPricing.Price = new PublishedPrice();
         publishedPricing.Price.Amount = (double) donationItem.Pricing.Price.Amount;
         publishedPricing.Rules = publishedPriceRules;
