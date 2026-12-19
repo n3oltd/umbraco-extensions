@@ -27,10 +27,6 @@ public class FundCrossSellValidator : CrossSellValidator {
         return GetDonationItem(content).HasAnyLockedPrice();
     }
 
-    protected override bool HasLockedPrice(ContentProperties content) {
-        return GetDonationItem(content).HasLockedPrice();
-    }
-
     private DonationItem GetDonationItem(ContentProperties content) {
         return content.GetPropertyByAlias(AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem))
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
