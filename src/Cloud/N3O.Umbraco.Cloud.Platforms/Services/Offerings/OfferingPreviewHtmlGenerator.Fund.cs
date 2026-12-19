@@ -125,7 +125,6 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
             
             publishedRule.Price = new PublishedPrice();
             publishedRule.Price.Amount = (double) pricingRule.Price.Amount;
-            publishedRule.Price.Locked = pricingRule.Price.Locked;
 
             publishedRule.FundDimensions = new PublishedFundDimensionValues();
             publishedRule.FundDimensions.Dimension1 = pricingRule.FundDimensions.Dimension1?.Name;
@@ -135,9 +134,9 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         }
         
         var publishedPricing = new PublishedPricing();
+        publishedPricing.Locked = donationItem.Pricing.Price.Locked;
         publishedPricing.Price = new PublishedPrice();
         publishedPricing.Price.Amount = (double) donationItem.Pricing.Price.Amount;
-        publishedPricing.Price.Locked = donationItem.Pricing.Price.Locked;
         publishedPricing.Rules = publishedPriceRules;
         
         return publishedPricing;
