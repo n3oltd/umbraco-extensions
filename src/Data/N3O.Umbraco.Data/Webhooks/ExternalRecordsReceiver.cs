@@ -10,6 +10,7 @@ using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
 using N3O.Umbraco.Webhooks.Receivers;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,22 +23,20 @@ public class ExternalRecordsReceiver : WebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
-    private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
-                                   IRepository<ExternalRecord> repository,
-                                   ExternalRecordsSettings settings) {
+                                   IRepository<ExternalRecord> repository) {
         _jsonProvider = jsonProvider;
         _locker = locker;
         _repository = repository;
-        _settings = settings;
     }
 
     protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+        var eventType = payload.GetEventType();
         var webhookExternalRecord = payload.GetBody<WebhookExternalRecord>(_jsonProvider);
 
-        Validate(webhookExternalRecord);
+        Validate(eventType, webhookExternalRecord);
 
         var source = webhookExternalRecord.Source;
         var key = webhookExternalRecord.Key;
@@ -48,28 +47,51 @@ public class ExternalRecordsReceiver : WebhookReceiver {
         using (await _locker.LockAsync(lockKey, cancellationToken)) {
             var externalRecord = await _repository.GetAsync(id, cancellationToken);
 
-            if (externalRecord == null) {
-                await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
+            if (IsUnpublished(eventType)) {
+                await UnpublishAsync(externalRecord);
             } else {
-                externalRecord.Update(data);
-
-                await _repository.UpdateAsync(externalRecord);
+                await PublishAsync(externalRecord, source, key, data);
             }
         }
     }
 
-    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        var suppliedSecret = payload.GetHeader(Headers.ExternalRecordsKey);
-        var isAuthorised = _settings.SharedSecret.HasValue() && suppliedSecret.EqualsSecret(_settings.SharedSecret);
+    private bool IsPublished(string eventType) {
+        return !eventType.HasValue() ||
+               eventType.EndsWith(EventTypeSuffixes.Published, StringComparison.InvariantCultureIgnoreCase);
+    }
 
-        return Task.FromResult(isAuthorised);
+    private bool IsUnpublished(string eventType) {
+        return eventType.HasValue() &&
+               eventType.EndsWith(EventTypeSuffixes.Unpublished, StringComparison.InvariantCultureIgnoreCase);
     }
 
     private bool IsValidIdPart(string value) {
         return value.HasValue() && !value.Contains(StringSeparators.Data);
     }
 
-    private void Validate(WebhookExternalRecord webhookExternalRecord) {
+    private async Task PublishAsync(ExternalRecord externalRecord, string source, string key, JObject data) {
+        if (externalRecord == null) {
+            await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
+        } else {
+            externalRecord.Publish(data);
+
+            await _repository.UpdateAsync(externalRecord);
+        }
+    }
+
+    private async Task UnpublishAsync(ExternalRecord externalRecord) {
+        if (externalRecord != null) {
+            externalRecord.Unpublish();
+
+            await _repository.UpdateAsync(externalRecord);
+        }
+    }
+
+    private void Validate(string eventType, WebhookExternalRecord webhookExternalRecord) {
+        if (!IsPublished(eventType) && !IsUnpublished(eventType)) {
+            throw new Exception($"Invalid event type {eventType.Quote()} specified");
+        }
+
         if (webhookExternalRecord == null) {
             throw new Exception("No external record specified");
         }
@@ -82,7 +104,7 @@ public class ExternalRecordsReceiver : WebhookReceiver {
             throw new Exception("Invalid key specified");
         }
 
-        if (webhookExternalRecord.Data == null) {
+        if (IsPublished(eventType) && webhookExternalRecord.Data == null) {
             throw new Exception("No record data specified");
         }
     }

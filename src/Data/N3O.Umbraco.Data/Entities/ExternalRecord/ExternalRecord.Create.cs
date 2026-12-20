@@ -9,6 +9,7 @@ public partial class ExternalRecord {
         externalRecord.Source = source;
         externalRecord.Key = key;
         externalRecord.Data = data;
+        externalRecord.IsPublished = true;
 
         return externalRecord;
     }
