@@ -6,6 +6,7 @@ using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
 using N3O.Umbraco.Utilities;
+using N3O.Umbraco.Webhooks;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -59,7 +60,7 @@ public class ExternalRecordsReceiver : WebhookReceiver {
     }
 
     protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        var suppliedSecret = payload.GetHeader(Headers.ExternalRecordsKey);
+        var suppliedSecret = payload.GetHeader(WebhooksConstants.HttpHeaders.WebhookSecret);
         var isAuthorised = _settings.SharedSecret.HasValue() && suppliedSecret.EqualsSecret(_settings.SharedSecret);
 
         return Task.FromResult(isAuthorised);
