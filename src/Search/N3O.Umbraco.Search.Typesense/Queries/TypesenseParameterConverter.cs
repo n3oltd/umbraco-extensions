@@ -23,7 +23,11 @@ public static class TypesenseParameterConverter {
     }
 
     private static string Backtick(string value) {
-        return value == null ? null : $"`{value.Replace("`", "\\`")}`";
+        if (value == null || (value != "" && value.Trim('`', '\\') == "")) {
+            return null;
+        } else {
+            return $"`{value.Replace('`', '~').TrimEnd('\\')}`";
+        }
     }
 
     private static Func<object, string> GetScalarConverter(Type type) {
