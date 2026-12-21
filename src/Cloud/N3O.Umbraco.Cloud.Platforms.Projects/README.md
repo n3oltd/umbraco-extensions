@@ -14,6 +14,6 @@ What the other system says is an external record, kept by `N3O.Umbraco.Data` and
 project's `code`. `IProjectRecords` reads it from a project's page, so a site can show or offer the
 project without knowing how the record is stored.
 
-A published record for a project that has no page creates that page, unpublished, for editors to
-complete and publish. The package never changes the page afterwards, and never creates pages on a
-production site.
+On a staging site, a project's first published record creates its page, unpublished, for editors to
+complete and publish. The package writes the page's `code` and never changes the page afterwards. A
+page made by hand does not stop the package making its own, even with the same `code`.
