@@ -64,7 +64,7 @@ public class CreateProjectOnRecordReceived : IExternalRecordReceivedHandler {
         var result = _contentService.Save(project);
 
         if (!result.Success) {
-            throw new Exception($"Saving a page for project {externalRecord.Key.Quote()} did not succeed");
+            throw new Exception($"Saving a page for project {externalRecord.Key.Quote()} did not succeed: {result.Result}");
         }
     }
 
@@ -81,7 +81,7 @@ public class CreateProjectOnRecordReceived : IExternalRecordReceivedHandler {
     private bool ShouldCreate(ExternalRecord externalRecord) {
         return externalRecord.Source == _options.Source &&
                externalRecord.IsPublished &&
-               !_webHostEnvironment.IsProduction() &&
+               _webHostEnvironment.IsStaging() &&
                _contentService.GetById(externalRecord.Id) == null;
     }
 }
