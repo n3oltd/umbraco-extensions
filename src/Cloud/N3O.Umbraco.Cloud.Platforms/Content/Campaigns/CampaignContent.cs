@@ -83,6 +83,8 @@ public class CampaignContent : UmbracoContent<CampaignContent> {
                                                               .Where(x => x.IsComposedOf(AliasHelper<OfferingContent>.ContentTypeAlias()))
                                                               .As<OfferingContent>();
 
+    public IEnumerable<OfferingContent> CrowdfundingOfferings => Offerings.Where(x => x.AllowCrowdfunding);
+
     public OfferingContent DefaultOffering => Offerings.FirstOrDefault();
     
     public DonationFormContentContent FormContent { get; private set; }

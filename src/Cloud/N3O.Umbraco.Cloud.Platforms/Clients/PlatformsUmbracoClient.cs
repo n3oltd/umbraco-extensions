@@ -647,7 +647,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// One of 'extendOrResumeSponsorship', 'newDonation', 'newGiving', 'payForDonation'
+    /// One of 'extendOrResumeSponsorship', 'newDonation', 'newGiving', 'payForDonation', 'updateGivingCredential'
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum CartItemType
@@ -664,6 +664,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [System.Runtime.Serialization.EnumMember(Value = @"payForDonation")]
         PayForDonation = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"updateGivingCredential")]
+        UpdateGivingCredential = 4,
 
     }
 
@@ -2527,7 +2530,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// One of 'abandonedCheckout', 'account', 'accountAttachment', 'accountEmail', 'accountPreference', 'accountTelephone', 'beneficiary', 'beneficiaryDeactivation', 'call', 'callAppointment', 'callCampaign', 'callTeam', 'campaign', 'cart', 'checkout', 'contribution', 'credential', 'crowdfunder', 'crowdfundingTeam', 'customCorrespondence', 'dashboard', 'deposit', 'digitalAd', 'digitalAdCampaign', 'donation', 'donationAllocation', 'donationItem', 'emailCampaign', 'emailList', 'event', 'eventSeries', 'eventVenue', 'feed', 'feedback', 'feedbackProject', 'fundraiser', 'household', 'list', 'managedContent', 'payment', 'pledge', 'pledgeAllocation', 'pledgeSource', 'project', 'qurbani', 'qurbaniItem', 'regularGiving', 'regularGivingAllocation', 'regularGivingChangeLine', 'report', 'role', 'scheduledGiving', 'scheduledGivingAllocation', 'scheduledGivingChangeLine', 'site', 'sitePage', 'sponsorship', 'sponsorshipChange', 'tags', 'taxReliefDeclaration', 'taxReliefStatement', 'taxReliefSubmission', 'telethon', 'timesheet', 'transformRule', 'user'
+    /// One of 'abandonedCheckout', 'account', 'accountAttachment', 'accountEmail', 'accountPreference', 'accountTelephone', 'beneficiary', 'beneficiaryDeactivation', 'call', 'callAppointment', 'callCampaign', 'callTeam', 'campaign', 'cart', 'checkout', 'contribution', 'conversation', 'credential', 'crowdfunder', 'crowdfundingTeam', 'customCorrespondence', 'dashboard', 'deposit', 'digitalAd', 'digitalAdCampaign', 'donation', 'donationAllocation', 'donationItem', 'emailCampaign', 'emailList', 'event', 'eventSeries', 'eventVenue', 'feed', 'feedback', 'feedbackProject', 'fundraiser', 'household', 'list', 'managedContent', 'participant', 'payment', 'pledge', 'pledgeAllocation', 'pledgeSource', 'project', 'qurbani', 'qurbaniItem', 'refund', 'regularGiving', 'regularGivingAllocation', 'regularGivingChangeLine', 'report', 'role', 'scheduledGiving', 'scheduledGivingAllocation', 'scheduledGivingChangeLine', 'site', 'sitePage', 'sponsorship', 'sponsorshipChange', 'tags', 'taxReliefDeclaration', 'taxReliefStatement', 'taxReliefSubmission', 'telethon', 'timesheet', 'transformRule', 'user'
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum EntityType
@@ -2581,155 +2584,164 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [System.Runtime.Serialization.EnumMember(Value = @"contribution")]
         Contribution = 15,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"conversation")]
+        Conversation = 16,
+
         [System.Runtime.Serialization.EnumMember(Value = @"credential")]
-        Credential = 16,
+        Credential = 17,
 
         [System.Runtime.Serialization.EnumMember(Value = @"crowdfunder")]
-        Crowdfunder = 17,
+        Crowdfunder = 18,
 
         [System.Runtime.Serialization.EnumMember(Value = @"crowdfundingTeam")]
-        CrowdfundingTeam = 18,
+        CrowdfundingTeam = 19,
 
         [System.Runtime.Serialization.EnumMember(Value = @"customCorrespondence")]
-        CustomCorrespondence = 19,
+        CustomCorrespondence = 20,
 
         [System.Runtime.Serialization.EnumMember(Value = @"dashboard")]
-        Dashboard = 20,
+        Dashboard = 21,
 
         [System.Runtime.Serialization.EnumMember(Value = @"deposit")]
-        Deposit = 21,
+        Deposit = 22,
 
         [System.Runtime.Serialization.EnumMember(Value = @"digitalAd")]
-        DigitalAd = 22,
+        DigitalAd = 23,
 
         [System.Runtime.Serialization.EnumMember(Value = @"digitalAdCampaign")]
-        DigitalAdCampaign = 23,
+        DigitalAdCampaign = 24,
 
         [System.Runtime.Serialization.EnumMember(Value = @"donation")]
-        Donation = 24,
+        Donation = 25,
 
         [System.Runtime.Serialization.EnumMember(Value = @"donationAllocation")]
-        DonationAllocation = 25,
+        DonationAllocation = 26,
 
         [System.Runtime.Serialization.EnumMember(Value = @"donationItem")]
-        DonationItem = 26,
+        DonationItem = 27,
 
         [System.Runtime.Serialization.EnumMember(Value = @"emailCampaign")]
-        EmailCampaign = 27,
+        EmailCampaign = 28,
 
         [System.Runtime.Serialization.EnumMember(Value = @"emailList")]
-        EmailList = 28,
+        EmailList = 29,
 
         [System.Runtime.Serialization.EnumMember(Value = @"event")]
-        Event = 29,
+        Event = 30,
 
         [System.Runtime.Serialization.EnumMember(Value = @"eventSeries")]
-        EventSeries = 30,
+        EventSeries = 31,
 
         [System.Runtime.Serialization.EnumMember(Value = @"eventVenue")]
-        EventVenue = 31,
+        EventVenue = 32,
 
         [System.Runtime.Serialization.EnumMember(Value = @"feed")]
-        Feed = 32,
+        Feed = 33,
 
         [System.Runtime.Serialization.EnumMember(Value = @"feedback")]
-        Feedback = 33,
+        Feedback = 34,
 
         [System.Runtime.Serialization.EnumMember(Value = @"feedbackProject")]
-        FeedbackProject = 34,
+        FeedbackProject = 35,
 
         [System.Runtime.Serialization.EnumMember(Value = @"fundraiser")]
-        Fundraiser = 35,
+        Fundraiser = 36,
 
         [System.Runtime.Serialization.EnumMember(Value = @"household")]
-        Household = 36,
+        Household = 37,
 
         [System.Runtime.Serialization.EnumMember(Value = @"list")]
-        List = 37,
+        List = 38,
 
         [System.Runtime.Serialization.EnumMember(Value = @"managedContent")]
-        ManagedContent = 38,
+        ManagedContent = 39,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"participant")]
+        Participant = 40,
 
         [System.Runtime.Serialization.EnumMember(Value = @"payment")]
-        Payment = 39,
+        Payment = 41,
 
         [System.Runtime.Serialization.EnumMember(Value = @"pledge")]
-        Pledge = 40,
+        Pledge = 42,
 
         [System.Runtime.Serialization.EnumMember(Value = @"pledgeAllocation")]
-        PledgeAllocation = 41,
+        PledgeAllocation = 43,
 
         [System.Runtime.Serialization.EnumMember(Value = @"pledgeSource")]
-        PledgeSource = 42,
+        PledgeSource = 44,
 
         [System.Runtime.Serialization.EnumMember(Value = @"project")]
-        Project = 43,
+        Project = 45,
 
         [System.Runtime.Serialization.EnumMember(Value = @"qurbani")]
-        Qurbani = 44,
+        Qurbani = 46,
 
         [System.Runtime.Serialization.EnumMember(Value = @"qurbaniItem")]
-        QurbaniItem = 45,
+        QurbaniItem = 47,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"refund")]
+        Refund = 48,
 
         [System.Runtime.Serialization.EnumMember(Value = @"regularGiving")]
-        RegularGiving = 46,
+        RegularGiving = 49,
 
         [System.Runtime.Serialization.EnumMember(Value = @"regularGivingAllocation")]
-        RegularGivingAllocation = 47,
+        RegularGivingAllocation = 50,
 
         [System.Runtime.Serialization.EnumMember(Value = @"regularGivingChangeLine")]
-        RegularGivingChangeLine = 48,
+        RegularGivingChangeLine = 51,
 
         [System.Runtime.Serialization.EnumMember(Value = @"report")]
-        Report = 49,
+        Report = 52,
 
         [System.Runtime.Serialization.EnumMember(Value = @"role")]
-        Role = 50,
+        Role = 53,
 
         [System.Runtime.Serialization.EnumMember(Value = @"scheduledGiving")]
-        ScheduledGiving = 51,
+        ScheduledGiving = 54,
 
         [System.Runtime.Serialization.EnumMember(Value = @"scheduledGivingAllocation")]
-        ScheduledGivingAllocation = 52,
+        ScheduledGivingAllocation = 55,
 
         [System.Runtime.Serialization.EnumMember(Value = @"scheduledGivingChangeLine")]
-        ScheduledGivingChangeLine = 53,
+        ScheduledGivingChangeLine = 56,
 
         [System.Runtime.Serialization.EnumMember(Value = @"site")]
-        Site = 54,
+        Site = 57,
 
         [System.Runtime.Serialization.EnumMember(Value = @"sitePage")]
-        SitePage = 55,
+        SitePage = 58,
 
         [System.Runtime.Serialization.EnumMember(Value = @"sponsorship")]
-        Sponsorship = 56,
+        Sponsorship = 59,
 
         [System.Runtime.Serialization.EnumMember(Value = @"sponsorshipChange")]
-        SponsorshipChange = 57,
+        SponsorshipChange = 60,
 
         [System.Runtime.Serialization.EnumMember(Value = @"tags")]
-        Tags = 58,
+        Tags = 61,
 
         [System.Runtime.Serialization.EnumMember(Value = @"taxReliefDeclaration")]
-        TaxReliefDeclaration = 59,
+        TaxReliefDeclaration = 62,
 
         [System.Runtime.Serialization.EnumMember(Value = @"taxReliefStatement")]
-        TaxReliefStatement = 60,
+        TaxReliefStatement = 63,
 
         [System.Runtime.Serialization.EnumMember(Value = @"taxReliefSubmission")]
-        TaxReliefSubmission = 61,
+        TaxReliefSubmission = 64,
 
         [System.Runtime.Serialization.EnumMember(Value = @"telethon")]
-        Telethon = 62,
+        Telethon = 65,
 
         [System.Runtime.Serialization.EnumMember(Value = @"timesheet")]
-        Timesheet = 63,
+        Timesheet = 66,
 
         [System.Runtime.Serialization.EnumMember(Value = @"transformRule")]
-        TransformRule = 64,
+        TransformRule = 67,
 
         [System.Runtime.Serialization.EnumMember(Value = @"user")]
-        User = 65,
+        User = 68,
 
     }
 
@@ -3982,14 +3994,14 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public double? Amount { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("locked", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public bool? Locked { get; set; }
-
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Pricing
     {
+
+        [Newtonsoft.Json.JsonProperty("locked", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public bool? Locked { get; set; }
 
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public Price Price { get; set; }
@@ -4000,8 +4012,23 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PricingCondition
+    {
+
+        [Newtonsoft.Json.JsonProperty("key", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Key { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("value", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Value { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class PricingRule
     {
+
+        [Newtonsoft.Json.JsonProperty("conditions", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<PricingCondition> Conditions { get; set; }
 
         [Newtonsoft.Json.JsonProperty("fundDimensions", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public FundDimensionValues FundDimensions { get; set; }
@@ -4370,7 +4397,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public string Title { get; set; }
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("mergeModels", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<PublishedFileInfo> MergeModels { get; set; }
@@ -5602,7 +5629,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public string Title { get; set; }
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("mergeModels", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<PublishedFileInfo> MergeModels { get; set; }
@@ -5632,7 +5659,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("temporary", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public bool? Temporary { get; set; }
@@ -5753,20 +5780,32 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("amount", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public double? Amount { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("locked", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public bool? Locked { get; set; }
-
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class PublishedPricing
     {
 
+        [Newtonsoft.Json.JsonProperty("locked", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public bool? Locked { get; set; }
+
         [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedPrice Price { get; set; }
 
         [Newtonsoft.Json.JsonProperty("rules", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<PublishedPricingRule> Rules { get; set; }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PublishedPricingCondition
+    {
+
+        [Newtonsoft.Json.JsonProperty("key", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Key { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("value", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Value { get; set; }
 
     }
 
@@ -5780,6 +5819,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("fundDimensions", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedFundDimensionValues FundDimensions { get; set; }
 
+        [Newtonsoft.Json.JsonProperty("conditions", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<PublishedPricingCondition> Conditions { get; set; }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -5791,7 +5833,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public ImageFormat? Format { get; set; }
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("altText", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string AltText { get; set; }
@@ -5901,8 +5943,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("fundDimensionValues", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedFundDimensionValues FundDimensionValues { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("price", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public PublishedPrice Price { get; set; }
+        [Newtonsoft.Json.JsonProperty("pricing", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public PublishedPricing Pricing { get; set; }
 
         [Newtonsoft.Json.JsonProperty("name", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Name { get; set; }
@@ -5921,7 +5963,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("size", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedSize Size { get; set; }

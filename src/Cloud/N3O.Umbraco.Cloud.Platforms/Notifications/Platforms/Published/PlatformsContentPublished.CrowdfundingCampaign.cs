@@ -54,6 +54,8 @@ public class CrowdfundingCampaignPublished : CloudContentPublished {
     protected override Task<object> GetBodyAsync(IContent content) {
         var crowdfundingCampaign = _contentLocator.Value.ById<CrowdfundingCampaignContent>(content.Key);
         var campaignKey = content.GetCampaignKey().GetValueOrThrow();
+        var campaign = _contentLocator.Value.ById<CampaignContent>(campaignKey);
+        var allowedOfferings = campaign.OrEmpty(x => x.CrowdfundingOfferings).ToList();
 
         var crowdfunderPagePublisher = _platformsPageContentPublishers.GetPublisher(PlatformsSchemas.CrowdfunderPage);
 
@@ -61,6 +63,7 @@ public class CrowdfundingCampaignPublished : CloudContentPublished {
             _platformsPageContentPublishers.SingleOrDefault(x => x.IsPublisherFor(PlatformsSchemas.CrowdfundingCampaignPage));
 
         var req = _mapper.Map<CrowdfundingCampaignContent, CrowdfundingCampaignWebhookBodyReq>(crowdfundingCampaign, ctx => {
+            ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.AllowedOfferingsContext] = allowedOfferings;
             ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.CampaignKeyContext] = campaignKey;
 
             ctx.Items[CrowdfundingCampaignWebhookBodyReqMapping.CrowdfunderPageContentContext] =

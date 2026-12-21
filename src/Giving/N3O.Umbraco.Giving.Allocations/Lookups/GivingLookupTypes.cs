@@ -26,7 +26,7 @@ public class GivingLookupTypes : ILookupTypesSet {
     [LookupInfo(typeof(FundDimension2Value))]
     public const string FundDimension2Values = "fundDimension2Values";
     
-    [LookupInfo(typeof(FundDimension1Value))]
+    [LookupInfo(typeof(FundDimension3Value))]
     public const string FundDimension3Values = "fundDimension3Values";
     
     [LookupInfo(typeof(FundDimension4Value))]
