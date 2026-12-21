@@ -10,38 +10,6 @@ URL Settings names the page projects are listed on. A project is addressed under
 than under its container. A content finder resolves those URLs and a URL provider generates them, so
 a project keeps one address wherever it is linked from.
 
-The package reads two properties of a project: `code`, its key in the other system, and `price`, a
-decimal that reads as zero when an editor leaves it empty.
-
-The record itself is an external record, kept by `N3O.Umbraco.Data` under a source name and the
-project's code. The source is configuration:
-
-```json
-{
-  "Projects": {
-    "Source": "acme"
-  }
-}
-```
-
-`IProjectRecords` finds a project's record from its page and returns null when there is none. A
-record that has been unpublished is still returned, marked as such, so check `IsPublished` before
-offering a project. The package reads these parts of a record's data and leaves the rest to the site:
-
-```json
-{
-  "name": "Village Well",
-  "fundDimensions": {
-    "dimension1": ["Pakistan"],
-    "dimension2": ["Water"],
-    "dimension3": ["Sadaqah", "Zakat"],
-    "dimension4": null
-  },
-  "schemes": [
-    { "id": "<feedback scheme ID>", "capacity": 3 }
-  ]
-}
-```
-
-Each dimension lists the names of the values a gift may use. A part that is missing or null reads as
-an empty list, and a `capacity` of null means there is no limit.
+What the other system says is an external record, kept by `N3O.Umbraco.Data` and found by the
+project's `code`. `IProjectRecords` reads it from a project's page, so a site can show or offer the
+project without knowing how the record is stored.
