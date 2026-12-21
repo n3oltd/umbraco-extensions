@@ -9,6 +9,7 @@ public partial class ExternalRecord : Entity {
     public string Source { get; private set; }
     public string Key { get; private set; }
     public JObject Data { get; private set; }
+    public bool IsPublished { get; private set; }
 
     public static EntityId GetId(string source, string key) {
         return string.Join(StringSeparators.Data, nameof(ExternalRecord), source, key).ToGuid();

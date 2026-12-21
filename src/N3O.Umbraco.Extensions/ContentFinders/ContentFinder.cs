@@ -30,19 +30,14 @@ public abstract class ContentFinder : IContentFinder {
 
     protected abstract Task<bool> FindContentAsync(IPublishedRequestBuilder request);
 
-    protected Task<bool> TryFindRelocatedContentAsync(string pageTypeAlias,
-                                                      string contentTypeAlias,
+    protected Task<bool> TryFindRelocatedContentAsync(SpecialContent specialPage,
                                                       string contentCollectionTypeAlias,
                                                       IPublishedRequestBuilder request) {
-        var pages = ContentCache.All(pageTypeAlias);
+        var page = ContentCache.Special(specialPage);
         var contentCollections = ContentCache.All(contentCollectionTypeAlias);
         
-        if (pages.None() || contentCollections.None()) {
+        if (page == null || contentCollections.None()) {
             return Task.FromResult(false);
-        }
-        
-        if (!pages.IsSingle()) {
-            throw new Exception($"Found multiple pages for {pageTypeAlias}: {pages.Select(x => x.Id).ToCsv(true)}");
         }
         
         if (!contentCollections.IsSingle()) {
@@ -50,7 +45,7 @@ public abstract class ContentFinder : IContentFinder {
         }
     
         var culture = request.Culture;
-        var pagePath = GetRelativePath(pages.Single(), culture);
+        var pagePath = GetRelativePath(page, culture);
     
         var path = GetRequestedPath(request.Uri, pagePath);
 
@@ -58,9 +53,10 @@ public abstract class ContentFinder : IContentFinder {
             return Task.FromResult(false);
         }
 
+        var contentTypeAliases = specialPage.RelocatedContentTypeAliases;
         var match = contentCollections.Single()
                                       .Descendants(culture)
-                                      .Where(x => x.ContentType.Alias.EqualsInvariant(contentTypeAlias))
+                                      .Where(x => contentTypeAliases.Contains(x.ContentType.Alias, true))
                                       .FirstOrDefault(x => StrippedPath(x, pagePath, culture).EqualsInvariant(path));
 
         if (match != null) {

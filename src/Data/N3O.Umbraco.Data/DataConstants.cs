@@ -85,7 +85,13 @@ public static class DataConstants {
     }
 
     public static class Webhooks {
+        public static class EventTypeSuffixes {
+            public const string Published = ".published";
+            public const string Unpublished = ".unpublished";
+        }
+
         public static class HookIds {
+            public const string ExternalRecords = nameof(ExternalRecords);
             public const string Import = nameof(Import);
         }
         

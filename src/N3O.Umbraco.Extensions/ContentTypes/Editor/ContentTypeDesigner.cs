@@ -200,9 +200,7 @@ public abstract class ContentTypeDesigner : IContentTypeDesigner {
             }
         }
 
-        var isNeeded = container.Properties.Any(x => !contentType.PropertyTypeExists(x.Alias));
-
-        if (group == null && isNeeded) {
+        if (group == null && IsNeeded(contentType, container)) {
             var parentTab = container.IsTab
                                 ? null
                                 : contentType.PropertyGroups
@@ -358,5 +356,10 @@ public abstract class ContentTypeDesigner : IContentTypeDesigner {
         }
 
         return container?.Id ?? -1;
+    }
+
+    private bool IsNeeded(IContentType contentType, PropertyContainerBuilder container) {
+        return container.Properties.Any(x => !contentType.PropertyTypeExists(x.Alias)) ||
+               container.Children.Any(x => IsNeeded(contentType, x));
     }
 }
