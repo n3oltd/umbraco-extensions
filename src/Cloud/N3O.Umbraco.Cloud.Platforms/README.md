@@ -43,7 +43,5 @@ site answers 503, as it does for a platforms page whose file can't be read.
 An element link written into a page, which platforms.js opens on click, has the form
 `n3o://<category>/<action>?<parameters>#s=1.<state>`. `IElementLinkFormatter` writes it from an
 `ElementLinkCategories` and `ElementLinkActions` value, the parameters (`ElementLinkParameters`
-names them) and an optional state object such as `DonationLinkState`, and platforms.js reads it
-back as the same link. The category and action are lower case, parameters with an empty value are
-left out and the rest are form-encoded, and the state is base64url UTF-8 JSON with camelCase keys,
-null values left out and numbers written as JavaScript writes them.
+names them) and an optional state object such as `DonationLinkState`. A parameter with no value is
+left out, and the state is JSON encoded as base64url.

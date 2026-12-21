@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.WebUtilities;
-using N3O.Umbraco.Cloud.Platforms.Json;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
@@ -11,9 +10,7 @@ using System.Text;
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class ElementLinkFormatter : IElementLinkFormatter {
-    private const string Prefix = "n3o://";
     private const string StateVersion = "1";
-    private const string UnreservedCharacters = "*-._";
 
     private readonly IJsonProvider _jsonProvider;
 
@@ -25,16 +22,10 @@ public class ElementLinkFormatter : IElementLinkFormatter {
                          ElementLinkAction action,
                          IReadOnlyDictionary<string, string> parameters = null,
                          object state = null) {
-        var link = $"{Prefix}{category.Id.ToLowerInvariant()}/{action.Id.ToLowerInvariant()}";
-        var query = string.Join("&", parameters.OrEmpty()
-                                               .Where(x => !string.IsNullOrEmpty(x.Value))
-                                               .Select(x => $"{FormEncode(x.Key)}={FormEncode(x.Value)}"));
+        var link = QueryHelpers.AddQueryString($"n3o://{category.Id}/{action.Id}",
+                                               parameters.OrEmpty().Where(x => x.Value.HasValue()));
 
-        if (query.Length > 0) {
-            link += $"?{query}";
-        }
-
-        if (state != null) {
+        if (state.HasValue()) {
             link += $"#{PlatformsConstants.ElementLinkFragmentKeys.State}={StateVersion}.{EncodeState(state)}";
         }
 
@@ -42,31 +33,8 @@ public class ElementLinkFormatter : IElementLinkFormatter {
     }
 
     private string EncodeState(object state) {
-        var settings = _jsonProvider.GetSettings();
-        settings.Formatting = Formatting.None;
-        settings.NullValueHandling = NullValueHandling.Ignore;
-        settings.Converters.Insert(0, new JavaScriptNumberJsonConverter());
-
-        var json = JsonConvert.SerializeObject(state, settings);
+        var json = _jsonProvider.SerializeObject(state, Formatting.None);
 
         return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(json));
-    }
-
-    private static string FormEncode(string value) {
-        var encoded = new StringBuilder();
-
-        foreach (var b in Encoding.UTF8.GetBytes(value)) {
-            var c = (char) b;
-
-            if (char.IsAsciiLetterOrDigit(c) || UnreservedCharacters.Contains(c)) {
-                encoded.Append(c);
-            } else if (c == ' ') {
-                encoded.Append('+');
-            } else {
-                encoded.Append('%').Append(b.ToString("X2"));
-            }
-        }
-
-        return encoded.ToString();
     }
 }
