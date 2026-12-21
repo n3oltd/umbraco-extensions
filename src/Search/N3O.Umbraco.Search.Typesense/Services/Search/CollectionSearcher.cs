@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Search.Typesense.Content;
+using N3O.Umbraco.Search.Typesense.Extensions;
 using N3O.Umbraco.Search.Typesense.Lookups;
 using N3O.Umbraco.Search.Typesense.Models;
 using N3O.Umbraco.Search.Typesense.Queries;
@@ -71,14 +72,23 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
     }
 
     private string GetFilterBy(CollectionSearchContent collectionSearch, ParameterizedTypesenseText filter) {
-        var collectionFilter = TypesenseHelper.GetContentCollectionFilter(collectionSearch.Content().Key);
-        var filterBy = ParameterizedTypesenseText.Create(collectionFilter);
+        var filterBy = GetListingFilter(collectionSearch);
 
         if (filter != null) {
             filterBy.And(filter);
         }
 
         return filterBy.ToString();
+    }
+
+    private ParameterizedTypesenseText GetListingFilter(CollectionSearchContent collectionSearch) {
+        if (collectionSearch.FilterTags.Any()) {
+            return GetTagFilter(collectionSearch);
+        } else {
+            var collectionFilter = TypesenseHelper.GetContentCollectionFilter(collectionSearch.Content().Key);
+
+            return ParameterizedTypesenseText.Create(collectionFilter);
+        }
     }
 
     private async Task<SearchResult<TDocument>> GetSearchResultAsync(string collectionName,
@@ -110,5 +120,27 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
                                .ExceptNull()
                                .FirstOrDefault(x => sortableFields.Contains(x.Field))
                                ?.ToSortBy();
+    }
+
+    private ParameterizedTypesenseText GetTagFilter(CollectionSearchContent collectionSearch) {
+        var tagKeys = collectionSearch.FilterTags
+                                      .Where(x => !x.Value.HasValue())
+                                      .Select(x => SearchDocument.GetSearchableTagKey(x.Name))
+                                      .ToList();
+        var tags = collectionSearch.FilterTags
+                                   .Where(x => x.Value.HasValue())
+                                   .Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value))
+                                   .ToList();
+
+        var clauseBuilder = new TypesenseClauseBuilder<TDocument>();
+
+        if (collectionSearch.MatchAllFilterTags) {
+            clauseBuilder.ContainsAll(x => x.SearchableTags, tags).ContainsAll(x => x.SearchableTagKeys, tagKeys);
+        } else {
+            clauseBuilder.Or(x => x.ContainsAny(y => y.SearchableTags, tags))
+                         .Or(x => x.ContainsAny(y => y.SearchableTagKeys, tagKeys));
+        }
+
+        return clauseBuilder.Build();
     }
 }

@@ -1,6 +1,8 @@
 ﻿using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Search.Typesense.Content;
 using N3O.Umbraco.Search.Typesense.Models;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Typesense;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -55,10 +57,21 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
 
         await ProcessContentAsync(_searchDocumentBuilder, (TContent) content);
 
+        var contentTags = content.As<SearchableTagsContent>().SearchableTags.ToList();
+        var searchableTagKeys = contentTags.Select(x => SearchDocument.GetSearchableTagKey(x.Name));
+        var searchableTags = contentTags.Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value));
+        var tags = contentTags.Select(x => SearchDocument.GetTag(x.Name, x.Value));
+
         _searchDocumentBuilder.Set(searchDocument => {
             searchDocument.ContentKey = content.Key;
             searchDocument.Culture = culture;
             searchDocument.Id = SearchDocument.GetId(content.Key, culture);
+            searchDocument.SearchableTagKeys = searchDocument.SearchableTagKeys
+                                                             .OrEmpty()
+                                                             .Union(searchableTagKeys)
+                                                             .ToList();
+            searchDocument.SearchableTags = searchDocument.SearchableTags.OrEmpty().Union(searchableTags).ToList();
+            searchDocument.Tags = searchDocument.Tags.OrEmpty().Union(tags).ToList();
         });
 
         var document = _searchDocumentBuilder.Build();
