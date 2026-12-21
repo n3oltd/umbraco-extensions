@@ -38,6 +38,18 @@ normally and fails at the point something searches. `SearchApiKey` is the key ha
 and should be search-only — `ApiKey` can write to the index. The connection is always made over
 HTTPS.
 
+## Tags
+
+Every document can carry tags, so any index can be filtered by them. A site's indexer fills
+`SearchableTags` with key and value pairs and `SearchableTagKeys` with the keys alone, both built
+by `SearchDocument.GetSearchableTag` and `SearchDocument.GetSearchableTagKey` so that a filter
+written the same way matches whatever the original capitals and spacing. `ContainsAll` and
+`ContainsAny` filter for all or any of a set of tags.
+
+A site raises the version of its `[Collection]` before it filters on tags. A collection created
+before the tag fields existed still accepts documents that carry them, but Typesense refuses a
+filter on them until the collection is created again.
+
 ## Collection Search
 
 A site opts in by appending `CollectionSearchSchema` to its Umbraco components and adding the
