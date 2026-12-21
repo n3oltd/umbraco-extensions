@@ -20,20 +20,20 @@ public static class HtmlHelperExtensions {
     public static HtmlString EmbedDockedDonationForm(this IHtmlHelper helper,
                                                      ILookups lookups,
                                                      IPublishedContent content) {
-        var page = content.AncestorsOrSelf().FirstOrDefault(x => GetFloatingDonationForm(x).HasValue());
+        var page = content.AncestorsOrSelf().FirstOrDefault(x => GetDockedDonationForm(x).HasValue());
 
         if (page == null) {
             return HtmlString.Empty;
         }
 
-        var donationFormItem = GetFloatingDonationForm(page).As<IPublishedElement>();
+        var donationFormItem = GetDockedDonationForm(page).As<IPublishedElement>();
         var element = donationFormItem.GetDonationFormElement(lookups);
 
         if (element == null) {
             return HtmlString.Empty;
         }
 
-        var label = page.Value<string>(PlatformsConstants.DockedDonationForm.Properties.FloatingTitle);
+        var label = page.Value<string>(PlatformsConstants.DockedDonationForm.Properties.DockedTitle);
 
         var dockedDonationForm = new TagBuilder("n3o-docked-donation-form");
 
@@ -111,7 +111,7 @@ public static class HtmlHelperExtensions {
         return embedCode.ToHtmlString();
     }
 
-    private static BlockListModel GetFloatingDonationForm(IPublishedContent content) {
-        return content.Value<BlockListModel>(PlatformsConstants.DockedDonationForm.Properties.FloatingDonationForm);
+    private static BlockListModel GetDockedDonationForm(IPublishedContent content) {
+        return content.Value<BlockListModel>(PlatformsConstants.DockedDonationForm.Properties.DockedDonationForm);
     }
 }

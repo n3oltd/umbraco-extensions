@@ -58,8 +58,8 @@ public static class PlatformsConstants {
 
     public static class DockedDonationForm {
         public static class Properties {
-            public const string FloatingDonationForm = "floatingDonationForm";
-            public const string FloatingTitle = "floatingTitle";
+            public const string DockedDonationForm = "dockedDonationForm";
+            public const string DockedTitle = "dockedTitle";
         }
     }
 
