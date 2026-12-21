@@ -13,3 +13,7 @@ a project keeps one address wherever it is linked from.
 What the other system says is an external record, kept by `N3O.Umbraco.Data` and found by the
 project's `code`. `IProjectRecords` reads it from a project's page, so a site can show or offer the
 project without knowing how the record is stored.
+
+On a staging site, a project's first published record creates its page, unpublished, for editors to
+complete and publish. The package writes the page's `code` and never changes the page afterwards. A
+page made by hand does not stop the package making its own, even with the same `code`.

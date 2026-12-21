@@ -53,7 +53,10 @@ public class DataComposer : Composer {
         
         RegisterAll(t => t.ImplementsInterface<IContentPropertyValidator>(),
                     t => builder.Services.AddTransient(typeof(IContentPropertyValidator), t));
-        
+
+        RegisterAll(t => t.ImplementsInterface<IExternalRecordReceivedHandler>(),
+                    t => builder.Services.AddTransient(typeof(IExternalRecordReceivedHandler), t));
+
         builder.Components().Append<DataComponent>();
     }
 
