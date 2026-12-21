@@ -44,6 +44,4 @@ offering a project. The package reads these parts of a record's data and leaves 
 ```
 
 Each dimension lists the names of the values a gift may use. A part that is missing or null reads as
-an empty list, and a `capacity` of null means there is no limit. A part of the wrong type raises
-rather than reading as empty, so a mistake in the other system is not mistaken for a project with
-nothing to fund.
+an empty list, and a `capacity` of null means there is no limit.

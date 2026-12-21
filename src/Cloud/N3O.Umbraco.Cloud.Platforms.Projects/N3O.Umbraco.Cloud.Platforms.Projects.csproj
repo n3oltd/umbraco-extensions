@@ -38,7 +38,6 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\Data\N3O.Umbraco.Data\N3O.Umbraco.Data.csproj" />
-        <ProjectReference Include="..\..\Search\N3O.Umbraco.Search.Typesense\N3O.Umbraco.Search.Typesense.csproj" />
         <ProjectReference Include="..\N3O.Umbraco.Cloud.Platforms\N3O.Umbraco.Cloud.Platforms.csproj" />
     </ItemGroup>
     <ItemGroup>
