@@ -28,6 +28,11 @@ public static class HtmlHelperExtensions {
 
         var donationFormItem = GetFloatingDonationForm(page).As<IPublishedElement>();
         var element = donationFormItem.GetDonationFormElement(lookups);
+
+        if (element == null) {
+            return HtmlString.Empty;
+        }
+
         var label = page.Value<string>(PlatformsConstants.DockedDonationForm.Properties.FloatingTitle);
 
         var dockedDonationForm = new TagBuilder("n3o-docked-donation-form");
