@@ -34,7 +34,6 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         Seed(DataTypeNames.CampaignsMultiple, SeedCampaigns);
         Seed(DataTypeNames.CampaignsSingle, SeedCampaign);
         Seed(DataTypeNames.DonateButtonAction, SeedDonateButtonAction);
-        Seed(DataTypeNames.DonationButtonText, SeedDonationButtonText);
         Seed(DataTypeNames.DonationFormCampaign, SeedDonationFormCampaign, DataTypeKeys.DonationFormCampaign);
         Seed(DataTypeNames.DonationFormOffering, SeedDonationFormOffering, DataTypeKeys.DonationFormOffering);
         Seed(DataTypeNames.ECommerceStage, SeedECommerceStage);
@@ -113,16 +112,6 @@ public class PlatformsDataTypeSeeder : IPlatformsDataTypeSeeder {
         designer.Limit(1);
         designer.InFolder(Folders.Platforms);
         designer.WithDeterministicId(DataTypeNames.DonateButtonAction);
-
-        designer.Save();
-    }
-
-    private void SeedDonationButtonText() {
-        var designer = _dataTypeEditor.NewTextBox(DataTypeNames.DonationButtonText);
-
-        designer.MaxChars(50);
-        designer.InFolder(Folders.Platforms, Folders.DonationForms);
-        designer.WithDeterministicId(DataTypeNames.DonationButtonText);
 
         designer.Save();
     }

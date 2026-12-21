@@ -1,52 +1,52 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
-using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Context;
 using Umbraco.Cms.Core.Mapping;
-using GiftTypes = N3O.Umbraco.Cloud.Platforms.Lookups.GiftTypes;
-using OurGiftType = N3O.Umbraco.Cloud.Platforms.Lookups.GiftType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
-    public const string AllocationContext = nameof(AllocationContext);
+    private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
 
-    public void DefineMaps(IUmbracoMapper mapper) {
-        mapper.Define<DonationButtonContent, CustomElementWebhookBodyReqDonationButtonReq>(Create, Map);
+    public DonationButtonWebhookBodyReqMapping(IBaseCurrencyAccessor baseCurrencyAccessor) {
+        _baseCurrencyAccessor = baseCurrencyAccessor;
     }
 
-    private CustomElementWebhookBodyReqDonationButtonReq Create(DonationButtonContent src, MapperContext ctx) {
+    public void DefineMaps(IUmbracoMapper mapper) {
+        mapper.Define<DonationButton, CustomElementWebhookBodyReqDonationButtonReq>(Create, Map);
+    }
+
+    private CustomElementWebhookBodyReqDonationButtonReq Create(DonationButton src, MapperContext ctx) {
         return new CustomElementWebhookBodyReqDonationButtonReq();
     }
 
-    private void Map(DonationButtonContent src, CustomElementWebhookBodyReqDonationButtonReq dest, MapperContext ctx) {
-        var allocation = (AllocationIntentWithOptionalValueReq) ctx.Items[AllocationContext];
-
-        dest.Id = src.Key.ToString();
+    private void Map(DonationButton src, CustomElementWebhookBodyReqDonationButtonReq dest, MapperContext ctx) {
+        dest.Id = src.Id.ToString();
         dest.Action = WebhookSyncAction.AddOrUpdate;
 
         dest.AddOrUpdate = new CustomElementReqDonationButtonReq();
         dest.AddOrUpdate.Name = src.Name;
         dest.AddOrUpdate.Activate = true;
-        dest.AddOrUpdate.Data = GetDonationButtonReq(src, allocation);
+        dest.AddOrUpdate.Data = GetDonationButtonReq(src);
     }
 
-    private DonationButtonReq GetDonationButtonReq(DonationButtonContent src,
-                                                   AllocationIntentWithOptionalValueReq allocation) {
+    private DonationButtonReq GetDonationButtonReq(DonationButton src) {
         var formState = new DonationFormStateReq();
-        formState.CartItem = GetCartItemReq(allocation, src.FormState.SuggestedGiftType);
+        formState.CartItem = GetCartItemReq(src);
 
         var req = new DonationButtonReq();
-        req.Text = src.ButtonText;
+        req.Text = src.Text;
         req.Action = DonationButtonAction.OpenDonationForm;
         req.FormState = formState;
 
         return req;
     }
 
-    private CartItemWithOptionalValueReq GetCartItemReq(AllocationIntentWithOptionalValueReq allocation,
-                                                        OurGiftType suggestedGiftType) {
+    private CartItemWithOptionalValueReq GetCartItemReq(DonationButton src) {
+        src.Allocation.SetValueInBaseCurrency(_baseCurrencyAccessor, src.Price);
+
         var cartItem = new CartItemWithOptionalValueReq();
-        cartItem.SetAllocation(allocation, suggestedGiftType == GiftTypes.Recurring);
+        cartItem.SetAllocation(src.Allocation, isNewGiving: false);
 
         return cartItem;
     }

@@ -56,10 +56,6 @@ public static class PlatformsConstants {
         }
     }
 
-    public static class DonationButtons {
-        public const string CompositionAlias = "platformsDonationButton";
-    }
-
     public static class DonationFormContent {
         public const string CompositionAlias = "platformsDonationFormContent";
     }

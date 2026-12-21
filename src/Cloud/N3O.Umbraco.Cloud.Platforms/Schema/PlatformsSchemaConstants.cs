@@ -33,7 +33,6 @@ public static class PlatformsSchemaConstants {
         public const string CampaignsMultiple = "Platforms Campaigns Data List (0, n)";
         public const string CampaignsSingle = "Platforms Campaigns Data List (0, 1)";
         public const string DonateButtonAction = "Platforms Donate Button Action Data List (0, 1)";
-        public const string DonationButtonText = "Platforms Donation Button Text";
         public const string DonationFormCampaign = "Platforms Donation Form Campaign Data List (0, 1)";
         public const string DonationFormList = "Platforms Donation Form Item Block List (0, 1)";
         public const string DonationFormOffering = "Platforms Donation Form Offering Data List (0, 1)";
@@ -43,7 +42,6 @@ public static class PlatformsSchemaConstants {
         public const string GiftTypesMultiple = "Platforms Gift Types Data List (0, n)";
         public const string OfferingsMultiple = "Platforms Offerings Data List (0, n)";
         public const string Percentage = "Platforms Percentage";
-        public const string Quantity = "Platforms Quantity";
         public const string QurbaniItem = "Platforms Qurbani Item Data List (0, 1)";
         public const string QurbaniSeasonCategoryPicker = "Platforms Qurbani Season Category Picker (0, n)";
         public const string SuggestedAmounts = "Platforms Suggested Amount Block List (0, 3)";
@@ -108,7 +106,6 @@ public static class PlatformsSchemaConstants {
 
     public static class Tabs {
         public const string CrowdfundingCampaign = "Crowdfunding Campaign";
-        public const string Donation = "Donation";
     }
 
     public static class TagKeys {

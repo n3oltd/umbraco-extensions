@@ -1,9 +1,8 @@
 # N3O.Umbraco.Cloud.Platforms
 
 Gives editors the content types behind the giving platform — campaigns, offerings, cross-sells,
-donation buttons, crowdfunding campaigns, donation form content and state, and Qurbani seasons —
-and publishes what they edit to the cloud, so the front end reads it from the platform rather than
-from Umbraco.
+crowdfunding campaigns, donation form content and state, and Qurbani seasons — and publishes what
+they edit to the cloud, so the front end reads it from the platform rather than from Umbraco.
 
 Publication is event-driven. Saving, publishing, unpublishing or deleting one of these content items
 raises a notification whose handler builds the corresponding request and queues it as a background
@@ -28,11 +27,6 @@ absolute origin that media URLs sent to the cloud are rewritten onto, because th
 them outside this site and a site-relative path would not resolve there. Left unset, it falls back
 to the production base URL held in Umbraco settings content, and a site with neither raises an error
 when it first has to build a media URL.
-
-Content whose type composes the donation button composition (`platformsDonationButton`), with the
-donation form state and one of its feedback, fund or sponsorship pieces, publishes its own donation
-button; a site fixes the button's fund dimensions, and the custom field that carries the content's
-key, by implementing `IDonationButtonAllocationProvider`.
 
 ## Element links
 
