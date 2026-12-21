@@ -64,7 +64,7 @@ public class CreateProjectOnRecordReceived : IExternalRecordReceivedHandler {
         var result = _contentService.Save(project);
 
         if (!result.Success) {
-            throw new Exception($"Saving a page for project {externalRecord.Key.Quote()} did not succeed: {result.Result}");
+            throw new Exception($"Saving project {externalRecord.Key.Quote()} did not succeed: {result.Result}");
         }
     }
 
