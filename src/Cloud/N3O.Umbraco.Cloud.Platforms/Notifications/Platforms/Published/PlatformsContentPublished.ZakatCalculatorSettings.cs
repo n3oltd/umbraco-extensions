@@ -50,13 +50,7 @@ public class ZakatCalculatorSettingsPublished : CloudContentPublished {
         settingsReq.Calculator.EmailCompositionId = settingsContent.EmailCompositionId;
         settingsReq.Calculator.DonationFormState = _mapper.Map<OfferingContent, DonationFormStateReq>(settingsContent.Offering);
         settingsReq.Calculator.DonationFormState.Options = new DonationFormOptionsReq();
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters = new DonationFormSuggestedFiltersReq();
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions = new FundDimensionsFilterReq();
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions.Dimension1 = settingsContent.FundDimension1?.Name;
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions.Dimension2 = settingsContent.FundDimension2?.Name;
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions.Dimension3 = settingsContent.FundDimension3?.Name;
-        settingsReq.Calculator.DonationFormState.Options.SuggestedFilters.FundDimensions.Dimension4 = settingsContent.FundDimension4?.Name;
-        
+
         settingsReq.Calculator.Sections = (await settingsContent.Sections.Where(x => x.Fields.HasAny()).SelectListAsync(GetSectionsAsync)).ToList();
         
         return settingsReq;
