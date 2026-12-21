@@ -44,9 +44,10 @@ public class ProjectsFinder : IProjectsFinder {
     }
 
     private void Apply(ITypesenseSearchBuilder<ProjectDocument> q, ProjectCriteria criteria, int page) {
-        q.Filter(c => c.ContainsAny(x => x.Locations, criteria.Locations)
-                       .ContainsAny(x => x.Stipulations, criteria.Stipulations)
-                       .ContainsAny(x => x.Themes, criteria.Themes));
+        q.Filter(c => c.ContainsAny(x => x.Dimension1, criteria.Dimension1)
+                       .ContainsAny(x => x.Dimension2, criteria.Dimension2)
+                       .ContainsAny(x => x.Dimension3, criteria.Dimension3)
+                       .ContainsAny(x => x.Dimension4, criteria.Dimension4));
         q.OrderBy(x => x.SortOrder);
         q.Page(page, PageSize);
     }

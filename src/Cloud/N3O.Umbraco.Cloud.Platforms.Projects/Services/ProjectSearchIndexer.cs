@@ -44,12 +44,13 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
 
         builder.Set(projectDocument => projectDocument.Code = project.Code);
         builder.Set(projectDocument => projectDocument.CreatedAt = content.CreateDate.ToInstant());
-        builder.Set(projectDocument => projectDocument.Locations = fundDimensions.Dimension1);
+        builder.Set(projectDocument => projectDocument.Dimension1 = fundDimensions.Dimension1);
+        builder.Set(projectDocument => projectDocument.Dimension2 = fundDimensions.Dimension2);
+        builder.Set(projectDocument => projectDocument.Dimension3 = fundDimensions.Dimension3);
+        builder.Set(projectDocument => projectDocument.Dimension4 = fundDimensions.Dimension4);
         builder.Set(projectDocument => projectDocument.Name = _projectRecord.Name);
         builder.Set(projectDocument => projectDocument.PageUrl = content.AbsoluteUrl());
         builder.Set(projectDocument => projectDocument.SortOrder = content.SortOrder);
-        builder.Set(projectDocument => projectDocument.Stipulations = fundDimensions.Dimension3);
-        builder.Set(projectDocument => projectDocument.Themes = fundDimensions.Dimension2);
 
         return Task.CompletedTask;
     }

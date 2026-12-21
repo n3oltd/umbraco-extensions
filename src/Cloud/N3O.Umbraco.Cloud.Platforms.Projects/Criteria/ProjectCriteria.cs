@@ -4,12 +4,15 @@ using System.Collections.Generic;
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Criteria;
 
 public class ProjectCriteria {
-    [Name("Locations")]
-    public IEnumerable<string> Locations { get; set; }
+    [Name("Dimension 1")]
+    public IEnumerable<string> Dimension1 { get; set; }
 
-    [Name("Stipulations")]
-    public IEnumerable<string> Stipulations { get; set; }
+    [Name("Dimension 2")]
+    public IEnumerable<string> Dimension2 { get; set; }
 
-    [Name("Themes")]
-    public IEnumerable<string> Themes { get; set; }
+    [Name("Dimension 3")]
+    public IEnumerable<string> Dimension3 { get; set; }
+
+    [Name("Dimension 4")]
+    public IEnumerable<string> Dimension4 { get; set; }
 }

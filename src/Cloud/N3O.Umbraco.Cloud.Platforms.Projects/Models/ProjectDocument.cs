@@ -14,8 +14,17 @@ public class ProjectDocument : SearchDocument {
     [Field("created_at", FieldType.Int64, true, true, sort: true)]
     public Instant CreatedAt { get; set; }
 
-    [Field(PlatformsProjectsConstants.Fields.Locations, FieldType.StringArray, false, true, facet: true)]
-    public IEnumerable<string> Locations { get; set; }
+    [Field(PlatformsProjectsConstants.Fields.Dimension1, FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> Dimension1 { get; set; }
+
+    [Field(PlatformsProjectsConstants.Fields.Dimension2, FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> Dimension2 { get; set; }
+
+    [Field(PlatformsProjectsConstants.Fields.Dimension3, FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> Dimension3 { get; set; }
+
+    [Field(PlatformsProjectsConstants.Fields.Dimension4, FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> Dimension4 { get; set; }
 
     [Field("name", FieldType.String, false, true, sort: true)]
     public string Name { get; set; }
@@ -25,10 +34,4 @@ public class ProjectDocument : SearchDocument {
 
     [Field("sort_order", FieldType.Int32, true, true, sort: true)]
     public int SortOrder { get; set; }
-
-    [Field(PlatformsProjectsConstants.Fields.Stipulations, FieldType.StringArray, false, true, facet: true)]
-    public IEnumerable<string> Stipulations { get; set; }
-
-    [Field(PlatformsProjectsConstants.Fields.Themes, FieldType.StringArray, false, true, facet: true)]
-    public IEnumerable<string> Themes { get; set; }
 }

@@ -6,8 +6,9 @@ public static class PlatformsProjectsConstants {
     }
 
     public static class Fields {
-        public const string Locations = "locations";
-        public const string Stipulations = "stipulations";
-        public const string Themes = "themes";
+        public const string Dimension1 = "dimension1";
+        public const string Dimension2 = "dimension2";
+        public const string Dimension3 = "dimension3";
+        public const string Dimension4 = "dimension4";
     }
 }
