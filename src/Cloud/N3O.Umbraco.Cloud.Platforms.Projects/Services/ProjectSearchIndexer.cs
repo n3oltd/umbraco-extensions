@@ -1,6 +1,5 @@
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
-using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Search.Typesense;
 using NodaTime.Extensions;
@@ -11,8 +10,6 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocument>, ISearchIndexer {
-    private static readonly string ProjectAlias = AliasHelper<ProjectContent>.ContentTypeAlias();
-
     private readonly IProjectRecords _projectRecords;
     private ProjectRecord _projectRecord;
 
@@ -25,15 +22,17 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     }
 
     bool ISearchIndexer.CanIndex(IPublishedContent content) {
-        return content.ContentType.Alias.EqualsInvariant(ProjectAlias);
+        return CanIndex(content.ContentType.Alias);
     }
 
     async Task ISearchIndexer.IndexAsync(IPublishedContent content, string culture) {
-        _projectRecord = await _projectRecords.GetAsync(content.As<ProjectContent>());
+        var variationContext = culture.HasValue() ? new VariationContext(culture) : null;
+
+        _projectRecord = await _projectRecords.GetAsync(content.As<ProjectContent>(variationContext));
 
         if (_projectRecord?.IsPublished == true) {
             await base.IndexAsync(content, culture);
-        } else {
+        } else if (!culture.HasValue()) {
             await DeleteAsync(content.Key);
         }
     }

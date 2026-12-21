@@ -15,5 +15,5 @@ project's `code`. `IProjectRecords` reads it from a project's page, so a site ca
 project without knowing how the record is stored.
 
 Published projects are also kept in a search index of their own, so a site can list them and let
-visitors narrow them down by where a project is, what it is for and the kinds of giving it accepts. A
-project whose record is not published is left out.
+visitors narrow them down by where a project is, what it is for and the kinds of giving it accepts.
+A project whose record is not published is left out.
