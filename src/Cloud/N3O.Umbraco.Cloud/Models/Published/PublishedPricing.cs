@@ -15,7 +15,7 @@ public class PublishedPricing : IPricing {
     IPrice IPricing.Price => Price.IfNotNull(x => x.GetPrice(Locked));
 
     [JsonIgnore]
-    IEnumerable<IPricingRule> IPricing.Rules => Rules.OrEmpty().Select(x => x.GetPricingRule(Locked));
+    IEnumerable<IPricingRule> IPricing.Rules => Rules.OrEmpty().ExceptNull().Select(x => x.GetPricingRule(Locked));
 
     public Pricing GetPricing() {
         return new Pricing(this);
