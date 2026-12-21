@@ -64,6 +64,7 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
         var peopleHelped = await GetExternalValueAsync<decimal?>(content, PeopleHelpedAlias);
         var province = await GetExternalValueAsync<string>(content, ProvinceAlias);
         var start = await GetExternalValueAsync<LocalDate?>(content, StartAlias);
+        var thumbnailUrl = project.Image.IfNotNull(x => _mediaUrl.GetMediaUrl(x));
 
         builder.Set(projectDocument => projectDocument.Classification = classification.TrimOrNull());
         builder.Set(projectDocument => projectDocument.Code = project.Code);
@@ -82,7 +83,7 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
         builder.Set(projectDocument => projectDocument.SortOrder = content.SortOrder);
         builder.Set(projectDocument => projectDocument.Start = start);
         builder.Set(projectDocument => projectDocument.Summary = project.Summary.TrimOrNull());
-        builder.Set(projectDocument => projectDocument.ThumbnailUrl = _mediaUrl.GetMediaUrl(project.Image));
+        builder.Set(projectDocument => projectDocument.ThumbnailUrl = thumbnailUrl);
         builder.Set(projectDocument => projectDocument.Title = project.Title.TrimOrNull());
     }
 
