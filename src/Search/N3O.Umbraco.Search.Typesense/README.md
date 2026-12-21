@@ -59,4 +59,4 @@ bound. The listing layout chooses its view and browser results template.
 
 An editor's settings can also be run as one search, so a listing's first page and the searches a
 visitor makes from it agree. A collection lists either the items picked for it or everything with
-the tags chosen for it. A site can narrow a listing further, but not widen it.
+any, or all, of the tags chosen for it. A site can narrow a listing further, but not widen it.
