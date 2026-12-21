@@ -55,10 +55,25 @@ filter on them until the collection is created again.
 A site opts in by appending `CollectionSearchSchema` to its Umbraco components and adding the
 `collectionSearch` composition to its collection document type. The composition provides the
 Search tab, including the index, facets, sort choices, page sizes, and empty state. A site supplies
-its sort options through a lookup collection of `SearchSortOption`.
+its sort options through a lookup collection of `SearchSortOption`, each naming the field it sorts
+by and the direction.
 
 The index picker offers registered schemas with an indexed `collection_ids` string array. The
 site's indexer fills that array with the content collection keys, and
 `TypesenseHelper.GetContentCollectionFilter` builds the matching search filter. The facet picker
 reads the selected schema. A range requires a sortable numeric facet and excludes its upper
 bound. The listing layout chooses its view and browser results template.
+
+`ICollectionSearcher<TDocument>` runs a collection's settings as one search over the document type
+the site chooses, and returns the results with the collection name and parameters a browser search
+needs to carry on from them. The site gives the fields to query, the page size and sort to use when
+the editor chose none, and any filter of its own, which can only narrow the listing. Sort options
+and facets the document type can't serve are left out.
+
+Facet counts come back in the results. An editor's ranges are searched one by one, so they may
+overlap or leave gaps, and the value of each count is the range's bounds: `0..100`, `..100` or
+`500..`. A range that matches nothing has no count.
+
+When Typesense can't be reached, refuses the search or takes longer than three seconds, the results
+are empty and a warning is logged, so the page still renders. A site with no Typesense settings
+gets an exception, as it does from any other search.
