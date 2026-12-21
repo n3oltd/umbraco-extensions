@@ -29,12 +29,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(string campaignId);
+        System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(System.Collections.Generic.IEnumerable<string> offeringIds, string campaignId);
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(string campaignId, System.Threading.CancellationToken cancellationToken);
+        System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(System.Collections.Generic.IEnumerable<string> offeringIds, string campaignId, System.Threading.CancellationToken cancellationToken);
 
     }
 
@@ -88,15 +88,15 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(string campaignId)
+        public virtual System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(System.Collections.Generic.IEnumerable<string> offeringIds, string campaignId)
         {
-            return CanEnableCrowdfundingCampaignAsync(campaignId, System.Threading.CancellationToken.None);
+            return CanEnableCrowdfundingCampaignAsync(offeringIds, campaignId, System.Threading.CancellationToken.None);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <returns>OK</returns>
         /// <exception cref="ApiException">A server side error occurred.</exception>
-        public virtual async System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(string campaignId, System.Threading.CancellationToken cancellationToken)
+        public virtual async System.Threading.Tasks.Task<CanEnableCrowdfundingCampaignRes> CanEnableCrowdfundingCampaignAsync(System.Collections.Generic.IEnumerable<string> offeringIds, string campaignId, System.Threading.CancellationToken cancellationToken)
         {
             if (campaignId == null)
                 throw new System.ArgumentNullException("campaignId");
@@ -116,6 +116,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
                     urlBuilder_.Append("umbraco/v1.0/campaigns/");
                     urlBuilder_.Append(System.Uri.EscapeDataString(ConvertToString(campaignId, System.Globalization.CultureInfo.InvariantCulture)));
                     urlBuilder_.Append("/canenablecrowdfunding");
+                    urlBuilder_.Append('?');
+                    if (offeringIds != null)
+                    {
+                            foreach (var item_ in offeringIds) { urlBuilder_.Append(System.Uri.EscapeDataString("OfferingIds")).Append('=').Append(System.Uri.EscapeDataString(ConvertToString(item_, System.Globalization.CultureInfo.InvariantCulture))).Append('&'); }
+                    }
+                    urlBuilder_.Length--;
 
                     PrepareRequest(client_, request_, urlBuilder_);
 
@@ -510,6 +516,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CrowdfundingCampaignReq
     {
+
+        /// <summary>
+        /// The IDs of the offerings crowdfunders can raise money for
+        /// </summary>
+        [Newtonsoft.Json.JsonProperty("allowedOfferingIds", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<string> AllowedOfferingIds { get; set; }
 
         [Newtonsoft.Json.JsonProperty("storedContents", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public StoredContentsReq StoredContents { get; set; }
@@ -1154,6 +1166,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [Newtonsoft.Json.JsonProperty("allowedOfferings", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<PublishedOffering> AllowedOfferings { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("suggestedGoalAmounts", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<PublishedDonationFormSuggestedAmount>> SuggestedGoalAmounts { get; set; }
 
     }
 

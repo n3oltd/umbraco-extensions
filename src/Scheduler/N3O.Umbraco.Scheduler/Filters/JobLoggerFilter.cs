@@ -11,10 +11,7 @@ public class JobLoggerFilter : JobFilterAttribute, IClientFilter, IServerFilter 
     public void OnCreating(CreatingContext filterContext) {
         _logger ??= GetLogger();
 
-        _logger.Log(LogLevel.Information,
-                    "Job is being created for {JobType} with arguments {JobArguments}",
-                    filterContext.Job.Type.Name,
-                    filterContext.Job.Args);
+        _logger.Log(LogLevel.Information, "Job is being created for {JobType}", filterContext.Job.Type.Name);
     }
 
     public void OnCreated(CreatedContext filterContext) {

@@ -31,8 +31,12 @@ public class ExternalRecordFeed : ChangeFeed<ExternalRecord> {
     }
 
     protected override async Task ProcessChangeAsync(EntityChange<ExternalRecord> entityChange) {
-        if (!JToken.DeepEquals(entityChange.SessionEntity?.Data, entityChange.DatabaseEntity?.Data)) {
-            var externalRecord = entityChange.SessionEntity ?? entityChange.DatabaseEntity;
+        var sessionEntity = entityChange.SessionEntity;
+        var databaseEntity = entityChange.DatabaseEntity;
+
+        if (sessionEntity?.IsPublished != databaseEntity?.IsPublished ||
+            !JToken.DeepEquals(sessionEntity?.Data, databaseEntity?.Data)) {
+            var externalRecord = sessionEntity ?? databaseEntity;
 
             foreach (var content in GetContentShowing(externalRecord)) {
                 foreach (var contentDataChangedHandler in _contentDataChangedHandlers) {

@@ -26,14 +26,7 @@ public class ExternalValues : IExternalValues {
     }
 
     public async Task<T> GetAsync<T>(IPublishedContent content, string alias) {
-        var property = content.GetProperty(alias);
-        var editorAlias = property?.PropertyType.EditorAlias;
-
-        if (!editorAlias.EqualsInvariant(DataConstants.PropertyEditorAliases.ExternalValue)) {
-            throw new Exception($"{alias} is not an external value property of {content.ContentType.Alias}");
-        }
-
-        var configuration = property.PropertyType.DataType.ConfigurationAs<ExternalValueConfiguration>();
+        var configuration = GetConfiguration(content, alias);
         var valueType = GetValueType(configuration.Format);
 
         if (!typeof(T).IsAssignableFrom(valueType) && Nullable.GetUnderlyingType(typeof(T)) != valueType) {
@@ -47,13 +40,7 @@ public class ExternalValues : IExternalValues {
         if (overrideProperty?.HasValue() == true) {
             value = ConvertOverride(overrideProperty.GetValue(), configuration.Format);
         } else {
-            var keyProperty = content.GetProperty(configuration.KeyAlias);
-
-            if (keyProperty == null) {
-                throw new Exception($"{configuration.KeyAlias} is not a property of {content.ContentType.Alias}");
-            }
-
-            value = await GetRecordValueAsync(configuration, keyProperty.GetValue()?.ToString());
+            value = await GetRecordValueAsync(configuration, GetKey(content, configuration));
         }
 
         if (value == null) {
@@ -64,11 +51,7 @@ public class ExternalValues : IExternalValues {
     }
 
     public async Task<object> GetRecordValueAsync(ExternalValueConfiguration configuration, string key) {
-        if (!key.HasValue()) {
-            return null;
-        }
-
-        var record = await GetRecordAsync(ExternalRecord.GetId(configuration.Source, key));
+        var record = await GetRecordAsync(configuration, key);
         var token = (JToken) record?.Data;
 
         foreach (var part in (configuration.Path ?? string.Empty).Split('.')) {
@@ -97,6 +80,42 @@ public class ExternalValues : IExternalValues {
 
             return null;
         }
+    }
+
+    public async Task<bool> IsRecordPublishedAsync(IPublishedContent content, string alias) {
+        var configuration = GetConfiguration(content, alias);
+        var record = await GetRecordAsync(configuration, GetKey(content, configuration));
+
+        return record?.IsPublished == true;
+    }
+
+    private ExternalValueConfiguration GetConfiguration(IPublishedContent content, string alias) {
+        var property = content.GetProperty(alias);
+        var editorAlias = property?.PropertyType.EditorAlias;
+
+        if (!editorAlias.EqualsInvariant(DataConstants.PropertyEditorAliases.ExternalValue)) {
+            throw new Exception($"{alias} is not an external value property of {content.ContentType.Alias}");
+        }
+
+        return property.PropertyType.DataType.ConfigurationAs<ExternalValueConfiguration>();
+    }
+
+    private string GetKey(IPublishedContent content, ExternalValueConfiguration configuration) {
+        var keyProperty = content.GetProperty(configuration.KeyAlias);
+
+        if (keyProperty == null) {
+            throw new Exception($"{configuration.KeyAlias} is not a property of {content.ContentType.Alias}");
+        }
+
+        return keyProperty.GetValue()?.ToString();
+    }
+
+    private async Task<ExternalRecord> GetRecordAsync(ExternalValueConfiguration configuration, string key) {
+        if (!key.HasValue()) {
+            return null;
+        }
+
+        return await GetRecordAsync(ExternalRecord.GetId(configuration.Source, key));
     }
 
     private Task<ExternalRecord> GetRecordAsync(EntityId id) {

@@ -2,5 +2,5 @@
 
 public class PublishedQurbaniItem : PublishedNamedLookup {
     public PublishedFundDimensionValues FundDimensionValues { get; set; }
-    public PublishedPrice Price { get; set; }
+    public PublishedPricing Pricing { get; set; }
 }
