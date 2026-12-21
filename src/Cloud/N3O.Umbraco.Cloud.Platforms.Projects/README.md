@@ -15,5 +15,6 @@ project's `code`. `IProjectRecords` reads it from a project's page, so a site ca
 project without knowing how the record is stored.
 
 Published projects are also kept in a search index of their own, so a site can list them and let
-visitors narrow them down by the fund dimension values their gifts may use. A project whose record
-is not published is left out.
+visitors narrow them down by the fund dimension values their gifts may use. Each keeps the title,
+summary, image and collections its page gives it, where the page has them. A project whose record is
+not published is left out.

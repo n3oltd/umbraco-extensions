@@ -1,8 +1,10 @@
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Media;
 using N3O.Umbraco.Search.Typesense;
 using NodaTime.Extensions;
+using System.Linq;
 using System.Threading.Tasks;
 using Typesense;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -10,14 +12,17 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocument>, ISearchIndexer {
+    private readonly IMediaUrl _mediaUrl;
     private readonly IProjectRecords _projectRecords;
     private ProjectRecord _projectRecord;
 
     public ProjectSearchIndexer(ITypesenseClient typesenseClient,
                                 ISearchDocumentBuilder<ProjectDocument> searchDocumentBuilder,
                                 IVariationContextAccessor variationContextAccessor,
+                                IMediaUrl mediaUrl,
                                 IProjectRecords projectRecords)
         : base(typesenseClient, searchDocumentBuilder, variationContextAccessor) {
+        _mediaUrl = mediaUrl;
         _projectRecords = projectRecords;
     }
 
@@ -40,9 +45,11 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     protected override Task ProcessContentAsync(ISearchDocumentBuilder<ProjectDocument> builder,
                                                 IPublishedContent content) {
         var project = content.As<ProjectContent>();
+        var collectionIds = project.Collection.Select(x => x.Key.ToString()).ToList();
         var fundDimensions = _projectRecord.FundDimensions;
 
         builder.Set(projectDocument => projectDocument.Code = project.Code);
+        builder.Set(projectDocument => projectDocument.CollectionIds = collectionIds);
         builder.Set(projectDocument => projectDocument.CreatedAt = content.CreateDate.ToInstant());
         builder.Set(projectDocument => projectDocument.Dimension1 = fundDimensions.Dimension1);
         builder.Set(projectDocument => projectDocument.Dimension2 = fundDimensions.Dimension2);
@@ -51,6 +58,9 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
         builder.Set(projectDocument => projectDocument.Name = _projectRecord.Name);
         builder.Set(projectDocument => projectDocument.PageUrl = content.AbsoluteUrl());
         builder.Set(projectDocument => projectDocument.SortOrder = content.SortOrder);
+        builder.Set(projectDocument => projectDocument.Summary = project.Summary.TrimOrNull());
+        builder.Set(projectDocument => projectDocument.ThumbnailUrl = _mediaUrl.GetMediaUrl(project.Image));
+        builder.Set(projectDocument => projectDocument.Title = project.Title.TrimOrNull());
 
         return Task.CompletedTask;
     }

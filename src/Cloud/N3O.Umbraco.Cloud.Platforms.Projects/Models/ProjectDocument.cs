@@ -1,3 +1,4 @@
+using N3O.Umbraco.Search.Typesense;
 using N3O.Umbraco.Search.Typesense.Attributes;
 using N3O.Umbraco.Search.Typesense.Models;
 using NodaTime;
@@ -10,6 +11,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects.Models;
 public class ProjectDocument : SearchDocument {
     [Field("code", FieldType.String, true, true)]
     public string Code { get; set; }
+
+    [Field(TypesenseConstants.Fields.CollectionIds, FieldType.StringArray, false, true)]
+    public IEnumerable<string> CollectionIds { get; set; }
 
     [Field("created_at", FieldType.Int64, true, true, sort: true)]
     public Instant CreatedAt { get; set; }
@@ -34,4 +38,13 @@ public class ProjectDocument : SearchDocument {
 
     [Field("sort_order", FieldType.Int32, true, true, sort: true)]
     public int SortOrder { get; set; }
+
+    [Field("summary", FieldType.String, false, true)]
+    public string Summary { get; set; }
+
+    [Field("thumbnail_url", FieldType.String, false, false)]
+    public string ThumbnailUrl { get; set; }
+
+    [Field("title", FieldType.String, false, true, sort: true)]
+    public string Title { get; set; }
 }
