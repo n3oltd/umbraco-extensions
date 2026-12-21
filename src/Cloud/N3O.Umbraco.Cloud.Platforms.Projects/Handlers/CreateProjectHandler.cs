@@ -41,7 +41,7 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
     }
 
     public async Task<None> Handle(CreateProjectCommand req, CancellationToken cancellationToken) {
-        var externalRecord = await req.ExternalRecordId.RunAsync(_repository.GetAsync, false, cancellationToken);
+        var externalRecord = await req.ExternalRecordId.RunAsync(_repository.GetAsync, true, cancellationToken);
 
         if (ShouldCreate(externalRecord)) {
             await CreateAsync(externalRecord);
@@ -83,7 +83,7 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
     }
 
     private bool ShouldCreate(ExternalRecord externalRecord) {
-        return externalRecord?.IsPublished == true &&
+        return externalRecord.IsPublished &&
                _webHostEnvironment.IsStaging() &&
                _contentService.GetById(externalRecord.Id) == null;
     }
