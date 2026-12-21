@@ -61,18 +61,20 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
                                .ToCsv();
     }
 
-    private IEnumerable<string> GetFacetExpressions(FacetItemElement facet) {
+    private IReadOnlyList<string> GetFacetExpressions(FacetItemElement facet) {
         if (facet.Ranges.None()) {
             return [facet.Field.Name];
         }
 
         return facet.Ranges.Select(x => {
             return FormattableString.Invariant($"{facet.Field.Name}({x.Min}..{x.Max}:[{x.Min}, {x.Max}])");
-        });
+        }).ToList();
     }
 
     private string GetFilterBy(CollectionSearchContent collectionSearch, ParameterizedTypesenseText filter) {
-        var filterBy = GetListingFilter(collectionSearch);
+        var filterBy = ParameterizedTypesenseText.Empty();
+
+        filterBy.And(GetListingFilter(collectionSearch));
 
         if (filter != null) {
             filterBy.And(filter);

@@ -50,7 +50,7 @@ tags.
 
 `Tags` holds each pair as it was typed, built by `SearchDocument.GetTag`, so its facet counts can be
 shown to a visitor. Two spellings of one tag are two values there, each with its own count, but a
-Typesense filter ignores capitals, accents and hyphens, so filtering on either finds both.
+Typesense filter ignores capitals, accents and punctuation, so filtering on either finds both.
 
 A site raises the version of its `[Collection]` before it filters on tags. A collection created
 before the tag fields existed still accepts documents that carry them, but Typesense refuses a

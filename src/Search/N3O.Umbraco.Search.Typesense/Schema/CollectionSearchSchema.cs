@@ -199,14 +199,15 @@ public class CollectionSearchSchema : IAsyncComponent {
     private void EnsureTagFilter() {
         var alias = SettingsAliases.ContentTypeAlias();
         var filterTagsAlias = SettingsAliases.PropertyAlias(x => x.FilterTags);
+        var existing = _contentTypes.Find(alias);
 
-        if (_contentTypes.Find(alias).PropertyTypeExists(filterTagsAlias)) {
+        if (existing.PropertyTypeExists(filterTagsAlias)) {
             return;
         }
 
         var designer = _contentTypes.ForExisting(alias);
 
-        designer.WithDeterministicId();
+        designer.WithId(existing.Key);
 
         var tags = designer.Tab("Search").Group("Tags");
 
