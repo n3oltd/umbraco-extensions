@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.WebUtilities;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
+using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
 using Newtonsoft.Json;
@@ -21,7 +22,7 @@ public class ElementLinkFormatter : IElementLinkFormatter {
     public string Format(ElementLinkCategory category,
                          ElementLinkAction action,
                          IReadOnlyDictionary<string, string> parameters = null,
-                         object state = null) {
+                         DonationLinkState state = null) {
         var link = QueryHelpers.AddQueryString($"n3o://{category.Id}/{action.Id}",
                                                parameters.OrEmpty().Where(x => x.Value.HasValue()));
 
@@ -32,7 +33,7 @@ public class ElementLinkFormatter : IElementLinkFormatter {
         return link;
     }
 
-    private string EncodeState(object state) {
+    private string EncodeState(DonationLinkState state) {
         var json = _jsonProvider.SerializeObject(state, Formatting.None);
 
         return WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(json));
