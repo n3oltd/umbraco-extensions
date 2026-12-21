@@ -160,7 +160,7 @@ public class ExternalValues : IExternalValues {
                 return token.Value<decimal>();
 
             case DataConstants.ExternalValueFormats.Text:
-                return token.Value<string>();
+                return token is JArray ? token.Values<string>().ToCsv(true) : token.Value<string>();
 
             default:
                 throw UnrecognisedFormat(format);
