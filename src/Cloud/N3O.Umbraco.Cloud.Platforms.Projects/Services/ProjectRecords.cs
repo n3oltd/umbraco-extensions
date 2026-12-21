@@ -1,11 +1,10 @@
 using Microsoft.Extensions.Options;
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
+using N3O.Umbraco.Cloud.Platforms.Projects.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Cloud.Platforms.Projects.Options;
 using N3O.Umbraco.Data.Entities;
 using N3O.Umbraco.Entities;
-using Newtonsoft.Json.Linq;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,16 +23,6 @@ public class ProjectRecords : IProjectRecords {
         var id = ExternalRecord.GetId(_options.Source, project.Code);
         var externalRecord = await _repository.GetAsync(id, cancellationToken);
 
-        if (externalRecord == null) {
-            return null;
-        }
-
-        var data = externalRecord.Data;
-        var name = data.Value<string>("name");
-        var fundDimensions = data["fundDimensions"]?.ToObject<ProjectRecordFundDimensions>() ??
-                             new ProjectRecordFundDimensions(null, null, null, null);
-        var schemes = data["schemes"]?.ToObject<IEnumerable<ProjectRecordScheme>>();
-
-        return new ProjectRecord(name, externalRecord.IsPublished, fundDimensions, schemes);
+        return externalRecord?.ToProjectRecord();
     }
 }

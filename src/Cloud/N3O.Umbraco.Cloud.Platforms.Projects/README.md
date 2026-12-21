@@ -47,3 +47,7 @@ Each dimension lists the names of the values a gift may use. A part that is miss
 an empty list, and a `capacity` of null means there is no limit. A part of the wrong type raises
 rather than reading as empty, so a mistake in the other system is not mistaken for a project with
 nothing to fund.
+
+A published record for a project that has no page creates that page, unpublished, for editors to
+complete and publish. The package never changes the page afterwards, and never creates pages on a
+production site.

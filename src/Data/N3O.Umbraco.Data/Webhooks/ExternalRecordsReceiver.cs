@@ -13,6 +13,8 @@ using N3O.Umbraco.Webhooks.Models;
 using N3O.Umbraco.Webhooks.Receivers;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using static N3O.Umbraco.Data.DataConstants.Webhooks;
@@ -23,15 +25,18 @@ namespace N3O.Umbraco.Data.Webhooks;
 public class ExternalRecordsReceiver : WebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
+    private readonly IReadOnlyList<IExternalRecordReceivedHandler> _receivedHandlers;
     private readonly IRepository<ExternalRecord> _repository;
     private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
+                                   IEnumerable<IExternalRecordReceivedHandler> receivedHandlers,
                                    IRepository<ExternalRecord> repository,
                                    ExternalRecordsSettings settings) {
         _jsonProvider = jsonProvider;
         _locker = locker;
+        _receivedHandlers = receivedHandlers.ToList();
         _repository = repository;
         _settings = settings;
     }
@@ -54,7 +59,13 @@ public class ExternalRecordsReceiver : WebhookReceiver {
             if (IsUnpublished(eventType)) {
                 await UnpublishAsync(externalRecord);
             } else {
-                await PublishAsync(externalRecord, source, key, data);
+                externalRecord = await PublishAsync(externalRecord, source, key, data);
+            }
+
+            if (externalRecord != null) {
+                foreach (var receivedHandler in _receivedHandlers) {
+                    await receivedHandler.HandleAsync(externalRecord, cancellationToken);
+                }
             }
         }
     }
@@ -80,14 +91,21 @@ public class ExternalRecordsReceiver : WebhookReceiver {
         return value.HasValue() && !value.Contains(StringSeparators.Data);
     }
 
-    private async Task PublishAsync(ExternalRecord externalRecord, string source, string key, JObject data) {
+    private async Task<ExternalRecord> PublishAsync(ExternalRecord externalRecord,
+                                                    string source,
+                                                    string key,
+                                                    JObject data) {
         if (externalRecord == null) {
-            await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
+            externalRecord = ExternalRecord.Create(source, key, data);
+
+            await _repository.InsertAsync(externalRecord);
         } else {
             externalRecord.Publish(data);
 
             await _repository.UpdateAsync(externalRecord);
         }
+
+        return externalRecord;
     }
 
     private async Task UnpublishAsync(ExternalRecord externalRecord) {
