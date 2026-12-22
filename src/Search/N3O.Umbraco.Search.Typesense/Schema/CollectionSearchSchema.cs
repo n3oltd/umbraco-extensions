@@ -11,7 +11,7 @@ using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Community.Contentment.DataEditors;
 using SettingsAliases = N3O.Umbraco.Content.AliasHelper<N3O.Umbraco.Search.Typesense.Content.CollectionSearchContent>;
-using TagsAliases = N3O.Umbraco.Content.AliasHelper<N3O.Umbraco.Search.Typesense.Content.SearchableTagsContent>;
+using TagsAliases = N3O.Umbraco.Content.AliasHelper<N3O.Umbraco.Search.Typesense.Content.SearchTagsContent>;
 
 namespace N3O.Umbraco.Search.Typesense;
 
@@ -237,7 +237,7 @@ public class CollectionSearchSchema : IAsyncComponent {
             return;
         }
 
-        var designer = _contentTypes.NewElement("Searchable Tags", alias);
+        var designer = _contentTypes.NewElement("Search Tags", alias);
 
         designer.WithDeterministicId();
         designer.InFolder(Folder);

@@ -6,7 +6,7 @@ using Umbraco.Community.Contentment.DataEditors;
 
 namespace N3O.Umbraco.Search.Typesense.Content;
 
-public class SearchableTagsContent : UmbracoContent<SearchableTagsContent> {
+public class SearchTagsContent : UmbracoContent<SearchTagsContent> {
     public IEnumerable<DataListItem> SearchableTags =>
         GetValue(x => x.SearchableTags).OrEmpty().Where(x => x.Name.HasValue());
 }

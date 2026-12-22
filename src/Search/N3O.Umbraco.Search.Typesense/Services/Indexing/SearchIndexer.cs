@@ -57,7 +57,7 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
 
         await ProcessContentAsync(_searchDocumentBuilder, (TContent) content);
 
-        var contentTags = content.As<SearchableTagsContent>().SearchableTags.ToList();
+        var contentTags = content.As<SearchTagsContent>().SearchableTags.ToList();
         var searchableTagKeys = contentTags.Select(x => SearchDocument.GetSearchableTagKey(x.Name));
         var searchableTags = contentTags.Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value));
         var tags = contentTags.Select(x => SearchDocument.GetTag(x.Name, x.Value));
