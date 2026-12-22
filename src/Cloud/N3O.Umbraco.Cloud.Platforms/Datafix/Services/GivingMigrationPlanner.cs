@@ -199,7 +199,9 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
     private void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms, List<GivingMigrationIssueRes> dataLoss) {
         var alias = GivingMigrationConstants.Properties.HideQuantity;
         var affected = forms.SelectMany(x => x.Options)
-                            .Count(x => GivingMigrationContent.IsLegacyFlagSet(_languageService, x, alias, alias, []));
+                            .Count(x => GivingMigrationContent.IsLegacyFlagSetInAnyLanguage(_languageService,
+                                                                                            x,
+                                                                                            alias));
 
         if (affected == 0) {
             return;

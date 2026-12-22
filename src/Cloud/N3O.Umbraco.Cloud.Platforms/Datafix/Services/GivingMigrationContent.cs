@@ -169,6 +169,17 @@ public static class GivingMigrationContent {
         return value.TryConvertTo<bool>().Result;
     }
 
+    public static bool IsLegacyFlagSetInAnyLanguage(ILanguageService languageService, IContent source, string alias) {
+        var property = source.Properties.FirstOrDefault(x => x.Alias.EqualsInvariant(alias));
+
+        if (property?.PropertyType.VariesByCulture() != true) {
+            return GetInvariantString(source, alias).TryConvertTo<bool>().Result;
+        }
+
+        return languageService.GetAllCultureCodes()
+                              .Any(x => GetInvariantString(source, alias, x).TryConvertTo<bool>().Result);
+    }
+
     public static string GetLegacyValue(ILanguageService languageService,
                                         IContent source,
                                         string alias,
