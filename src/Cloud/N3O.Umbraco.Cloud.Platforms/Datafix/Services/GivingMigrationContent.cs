@@ -1,8 +1,14 @@
+using N3O.Umbraco.Content;
+using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations.Lookups;
+using N3O.Umbraco.Lookups;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Extensions;
 using UmbracoSystem = Umbraco.Cms.Core.Constants.System;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -115,5 +121,102 @@ public static class GivingMigrationContent {
         }
 
         return contentTypeService.GetComposedOf(composition.Id).Select(x => x.Id).ToList();
+    }
+
+    public static DonationItem GetDonationItem(IContentHelper contentHelper,
+                                               ILookups lookups,
+                                               ILanguageService languageService,
+                                               IContent source,
+                                               ICollection<string> problems,
+                                               out Exception error) {
+        error = null;
+
+        var alias = GivingMigrationConstants.Properties.DonationItem;
+        var value = GetLegacyValue(languageService, source, alias, alias, x => x, []);
+
+        if (!value.HasValue()) {
+            return null;
+        }
+
+        DonationItem donationItem;
+
+        try {
+            donationItem = contentHelper.GetLookupValue<DonationItem>(lookups, source.ContentType.Alias, alias, value);
+        } catch (Exception ex) {
+            error = ex;
+
+            problems.Add(alias + ": the donation item " + value + " could not be read so the locked price and " +
+                         "giving type checks were skipped: " + ex.Message);
+
+            return null;
+        }
+
+        if (donationItem == null) {
+            problems.Add(alias + ": the donation item " + value + " could not be resolved so the locked price and " +
+                         "giving type checks were skipped");
+        }
+
+        return donationItem;
+    }
+
+    public static string GetLegacyValue(ILanguageService languageService,
+                                        IContent source,
+                                        string alias,
+                                        string targetAlias,
+                                        Func<string, string> describe,
+                                        ICollection<string> problems) {
+        var property = source.Properties.FirstOrDefault(x => x.Alias.EqualsInvariant(alias));
+
+        if (property?.PropertyType.VariesByCulture() != true) {
+            return GetInvariantString(source, alias);
+        }
+
+        var defaultCulture = languageService.GetDefaultCultureCode();
+
+        var values = GetCulturesDefaultFirst(languageService, defaultCulture)
+                     .Select(x => (Culture: x, Value: GetInvariantString(source, alias, x)))
+                     .Where(x => x.Value.HasValue() && (describe == null || describe(x.Value).HasValue()))
+                     .ToList();
+
+        if (values.Count == 0) {
+            return null;
+        }
+
+        var used = values[0];
+
+        if (!used.Culture.EqualsInvariant(defaultCulture)) {
+            problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " has no " + defaultCulture +
+                         " value so the " + used.Culture + " value was used");
+        }
+
+        if (describe == null) {
+            return used.Value;
+        }
+
+        var differing = values.Skip(1)
+                              .Where(x => describe(x.Value) != describe(used.Value))
+                              .Select(x => x.Culture + " (" + describe(x.Value) + ")")
+                              .ToList();
+
+        if (differing.Count > 0) {
+            problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " varies by culture and " +
+                         targetAlias + " does not, so the " + used.Culture + " value (" + describe(used.Value) +
+                         ") was used, not the differing " + string.Join(", ", differing));
+        }
+
+        return used.Value;
+    }
+
+    private static string GetInvariantString(IContent source, string alias, string culture = null) {
+        var value = source.GetValue(alias, culture);
+
+        return value == null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
+    }
+
+    private static IReadOnlyList<string> GetCulturesDefaultFirst(ILanguageService languageService,
+                                                                 string defaultCulture) {
+        return languageService.GetAllCultureCodes()
+                              .OrderBy(x => x.EqualsInvariant(defaultCulture) ? 0 : 1)
+                              .ToList();
     }
 }

@@ -235,8 +235,9 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
 
             SetContentPlaceholders(publisher, plan.CrossSellName, placeholders, description);
 
-            var state = CopyVerbatimState(upsell, publisher, problems);
-            var donationItem = GetDonationItem(plan.CrossSellContentTypeAlias, state);
+            CopyVerbatimState(upsell, publisher, problems);
+
+            var donationItem = GetDonationItem(upsell, problems, out _);
 
             CopyGiftType(upsell, publisher, GivingMigrationConstants.Properties.GivingType, problems);
 
@@ -253,15 +254,16 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                 GivingMigrationConstants.Properties.Stage,
                 BuildDataListJson(GivingMigrationConstants.Stages.Cart));
 
-            var fixedAmount = GetLegacyDecimal(upsell,
-                                               GivingMigrationConstants.Properties.FixedAmount,
-                                               GivingMigrationConstants.Properties.Amount,
-                                               problems);
+            var fixedAmount = GetLegacyValue(upsell,
+                                             GivingMigrationConstants.Properties.FixedAmount,
+                                             GivingMigrationConstants.Properties.Amount,
+                                             FormatAmount,
+                                             problems);
 
-            if (fixedAmount.HasValue) {
+            if (decimal.TryParse(fixedAmount, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount)) {
                 CopyFixedAmount(upsell,
                                 publisher,
-                                fixedAmount.Value,
+                                amount,
                                 plan.CrossSellContentTypeAlias,
                                 donationItem,
                                 problems);
@@ -484,11 +486,12 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
             return;
         }
 
-        var state = CopyVerbatimState(option, publisher, problems);
-        var donationItem = GetDonationItem(offering.OfferingContentTypeAlias, state);
+        CopyVerbatimState(option, publisher, problems);
+
+        var donationItem = GetDonationItem(option, problems, out var donationItemError);
 
         CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
-        CopyGiftTypeLock(offering, option, publisher, problems);
+        CopyGiftTypeLock(offering, option, publisher, donationItem, donationItemError, problems);
 
         CopySuggestedAmounts(option,
                              publisher,
@@ -524,7 +527,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
             return;
         }
 
-        if (donationItem.HasLockedPrice()) {
+        if (fixedAmount.IsGreaterThanZero() && donationItem.HasAnyLockedPrice()) {
             problems.Add(target + ": " + donationItem.Name + " has a locked price so the legacy fixed amount of " +
                          source.Name + " (" + FormatAmount(fixedAmount) + ") was not migrated");
 
@@ -534,11 +537,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         Set(publisher, target, fixedAmount);
     }
 
-    private IReadOnlyDictionary<string, string> CopyVerbatimState(IContent source,
-                                                                  IContentPublisher publisher,
-                                                                  ICollection<string> problems) {
-        var state = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
+    private void CopyVerbatimState(IContent source, IContentPublisher publisher, ICollection<string> problems) {
         foreach (var alias in VerbatimStateAliases) {
             if (!publisher.HasProperty(alias)) {
                 continue;
@@ -548,12 +547,8 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
 
             if (value.HasValue()) {
                 Set(publisher, alias, value);
-
-                state[alias] = value;
             }
         }
-
-        return state;
     }
 
     private void CopyGiftType(IContent source,
@@ -595,8 +590,15 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
     private void CopyGiftTypeLock(GivingMigrationOfferingRes offering,
                                   IContent option,
                                   IContentPublisher publisher,
+                                  DonationItem donationItem,
+                                  Exception donationItemError,
                                   ICollection<string> problems) {
-        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, out var problem);
+        var giftType = LegacyGiftTypeLock.Resolve(_languageService,
+                                                  option,
+                                                  donationItem,
+                                                  donationItemError,
+                                                  problems,
+                                                  out var problem);
 
         if (problem != null) {
             problems.Add(offering.OfferingName + ": " + problem);
@@ -620,8 +622,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
     }
 
     private string DescribeAmounts(string json) {
-        var items = GivingMigrationBlocks.ReadContent(_jsonSerializer, json) ??
-                    GivingMigrationBlocks.ReadNestedContent(json);
+        var items = ReadBlocks(json);
 
         if (items == null) {
             return json;
@@ -745,8 +746,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                                     out int emptyItems) {
         emptyItems = 0;
 
-        var source = GivingMigrationBlocks.ReadContent(_jsonSerializer, json) ??
-                     GivingMigrationBlocks.ReadNestedContent(json);
+        var source = ReadBlocks(json);
 
         if (source == null) {
             return null;
@@ -776,6 +776,11 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         return GivingMigrationBlocks.Serialize(_jsonSerializer, elementType, items, cultures);
+    }
+
+    private IReadOnlyList<BlockItemData> ReadBlocks(string json) {
+        return GivingMigrationBlocks.ReadContent(_jsonSerializer, json) ??
+               GivingMigrationBlocks.ReadNestedContent(json);
     }
 
     private IContentType ResolveBlockElementType(string contentTypeAlias,
@@ -809,23 +814,22 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         return _dataTypeService.GetAsync(propertyType.DataTypeKey).GetAwaiter().GetResult();
     }
 
-    private DonationItem GetDonationItem(string contentTypeAlias, IReadOnlyDictionary<string, string> state) {
-        var alias = GivingMigrationConstants.Properties.DonationItem;
+    private DonationItem GetDonationItem(IContent source, ICollection<string> problems, out Exception error) {
+        var donationItem = GivingMigrationContent.GetDonationItem(_contentHelper,
+                                                                  _lookups,
+                                                                  _languageService,
+                                                                  source,
+                                                                  problems,
+                                                                  out error);
 
-        if (!state.TryGetValue(alias, out var value)) {
-            return null;
+        if (error != null) {
+            _logger.LogWarning(error,
+                               "Could not resolve the donation item of {ContentType} {ContentId}",
+                               source.ContentType.Alias,
+                               source.Key);
         }
 
-        try {
-            return _contentHelper.GetLookupValue<DonationItem>(_lookups, contentTypeAlias, alias, value);
-        } catch (Exception ex) {
-            _logger.LogWarning(ex,
-                               "Could not resolve the donation item {Value} of {ContentType}",
-                               value,
-                               contentTypeAlias);
-
-            return null;
-        }
+        return donationItem;
     }
 
     private static string RefuseSuggestedAmounts(DonationItem donationItem, GivingType givingType) {
@@ -833,7 +837,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
             return null;
         }
 
-        if (donationItem.HasLockedPrice()) {
+        if (donationItem.HasAnyLockedPrice()) {
             return donationItem.Name + " has a locked price";
         }
 
@@ -849,82 +853,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
                                   string targetAlias,
                                   Func<string, string> describe,
                                   ICollection<string> problems) {
-        var property = source.Properties.FirstOrDefault(x => x.Alias.EqualsInvariant(alias));
-
-        if (property?.PropertyType.VariesByCulture() != true) {
-            return source.GetValue<string>(alias);
-        }
-
-        var defaultCulture = _languageService.GetDefaultCultureCode();
-
-        var values = GetCulturesDefaultFirst(defaultCulture)
-                     .Select(x => (Culture: x, Value: source.GetValue<string>(alias, x)))
-                     .Where(x => x.Value.HasValue() && (describe == null || describe(x.Value).HasValue()))
-                     .ToList();
-
-        if (values.Count == 0) {
-            return null;
-        }
-
-        var used = values[0];
-
-        if (!used.Culture.EqualsInvariant(defaultCulture)) {
-            problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " has no " + defaultCulture +
-                         " value so the " + used.Culture + " value was used");
-        }
-
-        if (describe == null) {
-            return used.Value;
-        }
-
-        var differing = values.Skip(1)
-                              .Where(x => describe(x.Value) != describe(used.Value))
-                              .Select(x => x.Culture + " (" + describe(x.Value) + ")")
-                              .ToList();
-
-        if (differing.Count > 0) {
-            problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " varies by culture and " +
-                         targetAlias + " does not, so the " + used.Culture + " value (" + describe(used.Value) +
-                         ") was used, not the differing " + string.Join(", ", differing));
-        }
-
-        return used.Value;
-    }
-
-    private decimal? GetLegacyDecimal(IContent source,
-                                      string alias,
-                                      string targetAlias,
-                                      ICollection<string> problems) {
-        var property = source.Properties.FirstOrDefault(x => x.Alias.EqualsInvariant(alias));
-
-        if (property?.PropertyType.VariesByCulture() != true) {
-            return source.GetValue<decimal?>(alias);
-        }
-
-        var defaultCulture = _languageService.GetDefaultCultureCode();
-
-        var values = GetCulturesDefaultFirst(defaultCulture)
-                     .Select(x => (Culture: x, Value: source.GetValue<decimal?>(alias, x)))
-                     .Where(x => x.Value.HasValue)
-                     .ToList();
-
-        if (values.Count == 0) {
-            return null;
-        }
-
-        var used = values[0];
-        var differing = values.Skip(1).Where(x => x.Value != used.Value).ToList();
-
-        if (!used.Culture.EqualsInvariant(defaultCulture) || differing.Count > 0) {
-            problems.Add(targetAlias + ": the legacy " + alias + " of " + source.Name + " varies by culture so the " +
-                         used.Culture + " value of " + FormatAmount(used.Value.Value) + " was used");
-        }
-
-        return used.Value;
-    }
-
-    private IReadOnlyList<string> GetCulturesDefaultFirst(string defaultCulture) {
-        return _languageService.GetAllCultureCodes().OrderBy(x => x.EqualsInvariant(defaultCulture) ? 0 : 1).ToList();
+        return GivingMigrationContent.GetLegacyValue(_languageService, source, alias, targetAlias, describe, problems);
     }
 
     private void SetContentPlaceholders(IContentPublisher publisher,
