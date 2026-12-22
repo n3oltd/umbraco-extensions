@@ -10,7 +10,8 @@ and the staging list in every other, so no non-production site can post to the l
 
 Incoming hooks are handled by an `IWebhookReceiver` carrying `[WebhookReceiver]` with the hook
 identifier it answers to, discovered automatically; the identifier in the route decides which one
-runs.
+runs. A receiver refuses every call unless it authorises it, so each one checks that the caller is
+known before anything is processed.
 
 An `IWebhookTransform` can rewrite an outgoing body before it is sent, claiming the bodies it
 applies to by inspecting them; transforms are applied in attribute order and more than one can apply

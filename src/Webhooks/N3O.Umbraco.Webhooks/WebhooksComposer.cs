@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using N3O.Umbraco.Composing;
 using N3O.Umbraco.Extensions;
@@ -19,5 +20,14 @@ public class WebhooksComposer : Composer {
         
         RegisterAll(t => t.ImplementsInterface<IWebhookTransform>(),
                     t => builder.Services.AddTransient(typeof(IWebhookTransform), t));
+
+        RegisterSettings(builder);
+    }
+
+    private void RegisterSettings(IUmbracoBuilder builder) {
+        var settings = builder.Config.GetSection(WebhooksSettings.SectionName).Get<WebhooksSettings>() ??
+                       new WebhooksSettings();
+
+        builder.Services.AddSingleton(settings);
     }
 }

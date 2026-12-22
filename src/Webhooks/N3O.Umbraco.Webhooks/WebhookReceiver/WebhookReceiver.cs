@@ -18,5 +18,5 @@ public abstract class WebhookReceiver : IWebhookReceiver {
 
     protected abstract Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken);
 
-    protected virtual Task<bool> AuthoriseAsync(WebhookPayload payload) => Task.FromResult(true);
+    protected virtual Task<bool> AuthoriseAsync(WebhookPayload payload) => Task.FromResult(false);
 }

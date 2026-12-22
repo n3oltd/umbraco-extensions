@@ -60,10 +60,7 @@ public class ExternalRecordsReceiver : WebhookReceiver {
     }
 
     protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        var suppliedSecret = payload.GetHeader(WebhooksConstants.HttpHeaders.WebhookSecret);
-        var isAuthorised = _settings.SharedSecret.HasValue() && suppliedSecret.EqualsSecret(_settings.SharedSecret);
-
-        return Task.FromResult(isAuthorised);
+        return Task.FromResult(payload.HasSecret(_settings.SharedSecret));
     }
 
     private bool IsPublished(string eventType) {

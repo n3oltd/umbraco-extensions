@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
+using N3O.Umbraco.Webhooks;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -21,15 +22,18 @@ public class PlatformsPagesReceiver : WebhookReceiver {
     private readonly IReadOnlyList<IPlatformsPagesChangedHandler> _changedHandlers;
     private readonly IJsonProvider _jsonProvider;
     private readonly ILogger<PlatformsPagesReceiver> _logger;
+    private readonly WebhooksSettings _settings;
 
     public PlatformsPagesReceiver(ICdnClient cdnClient,
                                   IEnumerable<IPlatformsPagesChangedHandler> changedHandlers,
                                   IJsonProvider jsonProvider,
-                                  ILogger<PlatformsPagesReceiver> logger) {
+                                  ILogger<PlatformsPagesReceiver> logger,
+                                  WebhooksSettings settings) {
         _cdnClient = cdnClient;
         _changedHandlers = changedHandlers.ToList();
         _jsonProvider = jsonProvider;
         _logger = logger;
+        _settings = settings;
     }
 
     protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
@@ -50,6 +54,10 @@ public class PlatformsPagesReceiver : WebhookReceiver {
         foreach (var changedHandler in _changedHandlers) {
             await changedHandler.HandleAsync(eventType, page, cancellationToken);
         }
+    }
+
+    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
+        return Task.FromResult(payload.HasSecret(_settings.SharedSecret));
     }
 
     private async Task EvictAsync(string eventType,
