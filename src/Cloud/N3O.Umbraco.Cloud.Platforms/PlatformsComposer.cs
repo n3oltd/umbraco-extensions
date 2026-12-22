@@ -20,6 +20,7 @@ public class PlatformsComposer : Composer {
         builder.Services.AddTransient<ICrowdfundingCampaignChecker, CrowdfundingCampaignChecker>();
         builder.Services.AddTransient<ICrowdfundingCampaignContentCopier, CrowdfundingCampaignContentCopier>();
         builder.Services.AddTransient<IDonationButtonSender, DonationButtonSender>();
+        builder.Services.AddSingleton<IElementLinkFormatter, ElementLinkFormatter>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();
         builder.Services.AddTransient<IPlatformsContentTypeSeeder, PlatformsContentTypeSeeder>();

@@ -84,6 +84,15 @@ public static class PlatformsConstants {
 
     public static class ElementLinkFragmentKeys {
         public const string ElementLink = "n3o";
+        public const string State = "s";
+    }
+
+    public static class ElementLinkParameters {
+        public const string Campaign = "campaign";
+        public const string Element = "el";
+        public const string Id = "id";
+        public const string Offering = "offering";
+        public const string Page = "page";
     }
 
     public static class Feeds {
