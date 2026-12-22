@@ -2,6 +2,7 @@
 using N3O.Umbraco.Exceptions;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
+using N3O.Umbraco.Webhooks;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -24,11 +25,16 @@ public class ImportReceiver : WebhookReceiver {
     private readonly IClock _clock;
     private readonly IJsonProvider _jsonProvider;
     private readonly IImportQueue _importQueue;
+    private readonly WebhooksSettings _settings;
 
-    public ImportReceiver(IClock clock, IJsonProvider jsonProvider, IImportQueue importQueue) {
+    public ImportReceiver(IClock clock,
+                          IJsonProvider jsonProvider,
+                          IImportQueue importQueue,
+                          WebhooksSettings settings) {
         _clock = clock;
         _jsonProvider = jsonProvider;
         _importQueue = importQueue;
+        _settings = settings;
     }
     
     protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
@@ -57,7 +63,11 @@ public class ImportReceiver : WebhookReceiver {
 
         await _importQueue.CommitAsync();
     }
-    
+
+    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
+        return Task.FromResult(payload.HasSecret(_settings.SharedSecret));
+    }
+
     private (Guid ContainerId, string ContentTypeAlias) GetRouteParameters(IReadOnlyList<string> routeSegments) {
         if (routeSegments.Count != 2) {
             throw new Exception("Container ID and content type must both be specified");

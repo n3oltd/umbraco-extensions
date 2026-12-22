@@ -20,4 +20,10 @@ public static class WebhookPayloadExtensions {
     public static string GetEventType(this WebhookPayload payload) {
         return payload.GetHeader(WebhooksConstants.HttpHeaders.EventType);
     }
+
+    public static bool HasSecret(this WebhookPayload payload, string secret) {
+        var suppliedSecret = payload.GetHeader(WebhooksConstants.HttpHeaders.WebhookSecret);
+
+        return secret.HasValue() && suppliedSecret.EqualsSecret(secret.Sha256());
+    }
 }
