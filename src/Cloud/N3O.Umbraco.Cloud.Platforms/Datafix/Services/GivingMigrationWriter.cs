@@ -488,6 +488,7 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         var donationItem = GetDonationItem(offering.OfferingContentTypeAlias, state);
 
         CopyGiftType(option, publisher, GivingMigrationConstants.Properties.DefaultGivingType, problems);
+        CopyGiftTypeLock(offering, option, publisher, problems);
 
         CopySuggestedAmounts(option,
                              publisher,
@@ -589,6 +590,19 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         }
 
         Set(publisher, target, JsonConvert.SerializeObject(giftTypes));
+    }
+
+    private void CopyGiftTypeLock(GivingMigrationOfferingRes offering,
+                                  IContent option,
+                                  IContentPublisher publisher,
+                                  ICollection<string> problems) {
+        var giftType = LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, out var problem);
+
+        if (problem != null) {
+            problems.Add(offering.OfferingName + ": " + problem);
+        } else if (giftType != null) {
+            Set(publisher, GivingMigrationConstants.Properties.LockedGiftType, BuildDataListJson(giftType.Id));
+        }
     }
 
     private static string Describe(Exception ex) {
