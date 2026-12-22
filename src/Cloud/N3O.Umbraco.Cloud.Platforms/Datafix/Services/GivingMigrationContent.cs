@@ -159,6 +159,16 @@ public static class GivingMigrationContent {
         return donationItem;
     }
 
+    public static bool IsLegacyFlagSet(ILanguageService languageService,
+                                       IContent source,
+                                       string alias,
+                                       string targetAlias,
+                                       ICollection<string> problems) {
+        var value = GetLegacyValue(languageService, source, alias, targetAlias, x => x, problems);
+
+        return value.TryConvertTo<bool>().Result;
+    }
+
     public static string GetLegacyValue(ILanguageService languageService,
                                         IContent source,
                                         string alias,

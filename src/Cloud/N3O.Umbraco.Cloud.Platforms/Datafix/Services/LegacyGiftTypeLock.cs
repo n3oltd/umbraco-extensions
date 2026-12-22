@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
-using Umbraco.Extensions;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
@@ -90,13 +89,10 @@ public static class LegacyGiftTypeLock {
                               IContent option,
                               string alias,
                               ICollection<string> problems) {
-        var value = GivingMigrationContent.GetLegacyValue(languageService,
-                                                          option,
-                                                          alias,
-                                                          GivingMigrationConstants.Properties.LockedGiftType,
-                                                          x => x,
-                                                          problems);
-
-        return value.TryConvertTo<bool>().Result;
+        return GivingMigrationContent.IsLegacyFlagSet(languageService,
+                                                      option,
+                                                      alias,
+                                                      GivingMigrationConstants.Properties.LockedGiftType,
+                                                      problems);
     }
 }

@@ -196,10 +196,10 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         return crossSells;
     }
 
-    private static void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms,
-                                                List<GivingMigrationIssueRes> dataLoss) {
+    private void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms, List<GivingMigrationIssueRes> dataLoss) {
+        var alias = GivingMigrationConstants.Properties.HideQuantity;
         var affected = forms.SelectMany(x => x.Options)
-                            .Count(x => x.GetValue<bool>(GivingMigrationConstants.Properties.HideQuantity));
+                            .Count(x => GivingMigrationContent.IsLegacyFlagSet(_languageService, x, alias, alias, []));
 
         if (affected == 0) {
             return;

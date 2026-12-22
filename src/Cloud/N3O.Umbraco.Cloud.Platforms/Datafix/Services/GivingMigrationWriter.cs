@@ -521,8 +521,10 @@ public class GivingMigrationWriter : IGivingMigrationWriter {
         var target = GivingMigrationConstants.Properties.Amount;
 
         if (!publisher.HasProperty(target)) {
-            problems.Add(target + ": " + targetContentTypeAlias + " has no " + target + " property so the legacy " +
-                         "fixed amount of " + FormatAmount(fixedAmount) + " was dropped");
+            if (fixedAmount.IsGreaterThanZero()) {
+                problems.Add(target + ": " + targetContentTypeAlias + " has no " + target + " property so the " +
+                             "legacy fixed amount of " + FormatAmount(fixedAmount) + " was dropped");
+            }
 
             return;
         }
