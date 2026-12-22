@@ -50,6 +50,7 @@ export class N3oTextResourceEditorElement extends HTMLElement implements UmbProp
                 value: this.#value,
                 onChange: (value: TextResourceEntry[]) => {
                     this.#value = value;
+                    this.#render();
                     this.dispatchEvent(new UmbChangeEvent());
                 },
             }),
