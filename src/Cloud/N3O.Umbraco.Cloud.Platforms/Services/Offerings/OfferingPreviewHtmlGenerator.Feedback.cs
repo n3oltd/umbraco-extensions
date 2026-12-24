@@ -36,23 +36,21 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
                                                 ILookups lookups,
                                                 IMarkupEngine markupEngine,
                                                 IMediaLocator mediaLocator,
-                                                IPublishedValueFallback publishedValueFallback,
-                                                IBaseCurrencyAccessor baseCurrencyAccessor)
+                                                IPublishedValueFallback publishedValueFallback)
         : base(cdnClient,
                jsonProvider,
                mediaUrl,
                lookups,
                markupEngine,
                mediaLocator,
-               publishedValueFallback,
-               baseCurrencyAccessor) {
+               publishedValueFallback) {
         _lookups = lookups;
     }
 
     protected override OurAllocationType OfferingAllocationType => AllocationTypes.Feedback;
 
     protected override void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content,
-                                                     PublishedAllocationIntent allocationIntent) {
+                                                     PublishedAllocationIntentWithOptionalValue allocationIntent) {
         var feedbackScheme = GetFeedbackScheme(content); 
         
         allocationIntent.Type = AllocationType.Feedback;
@@ -91,7 +89,6 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
             
             publishedRule.Price = new PublishedPrice();
             publishedRule.Price.Amount = (double) pricingRule.Price.Amount;
-            publishedRule.Price.Locked = pricingRule.Price.Locked;
 
             publishedRule.FundDimensions = new PublishedFundDimensionValues();
             publishedRule.FundDimensions.Dimension1 = pricingRule.FundDimensions.Dimension1?.Name;
@@ -101,9 +98,9 @@ public class FeedbackOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator
         }
         
         var publishedPricing = new PublishedPricing();
+        publishedPricing.Locked = feedbackScheme.HasAnyLockedPrice();
         publishedPricing.Price = new PublishedPrice();
         publishedPricing.Price.Amount = (double) feedbackScheme.Pricing.Price.Amount;
-        publishedPricing.Price.Locked = feedbackScheme.Pricing.Price.Locked;
         publishedPricing.Rules = publishedPriceRules;
         
         return publishedPricing;

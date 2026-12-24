@@ -34,14 +34,12 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
                                            ILookups lookups,
                                            IMarkupEngine markupEngine,
                                            IMediaLocator mediaLocator,
-                                           IPublishedValueFallback publishedValueFallback,
-                                           IBaseCurrencyAccessor baseCurrencyAccessor)
+                                           IPublishedValueFallback publishedValueFallback)
         : base(cdnClient, jsonProvider, lookups) {
         _jsonProvider = jsonProvider;
         _mediaUrl = mediaUrl;
         _markupEngine = markupEngine;
         _mediaLocator = mediaLocator;
-        BaseCurrencyAccessor = baseCurrencyAccessor;
         _publishedValueFallback = publishedValueFallback;
     }
     
@@ -55,8 +53,6 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         var icon = GetMediaWithCrops(content, AliasHelper<DonationFormContentContent>.PropertyAlias(x => x.Icon));
         var shortDescription = content[AliasHelper<DonationFormContentContent>.PropertyAlias(x => x.Description)]?.ToString();
         
-        var currency = BaseCurrencyAccessor.GetBaseCurrency().Code.ToEnum<Currency>();
-        
         var publishedOffering = new PublishedOffering();
         publishedOffering.Id = content[AliasHelper<OfferingContent>.PropertyAlias(x => x.Key)].ToString();
         publishedOffering.Name = content[AliasHelper<IPublishedContent>.PropertyAlias(x => x.Name)]?.ToString();
@@ -64,7 +60,7 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormContent.Image = new PublishedImageContent();
         publishedOffering.FormContent.Image.Format = PropertyFormat.Image;
         publishedOffering.FormContent.Image.Main = new PublishedProcessedImage();
-        publishedOffering.FormContent.Image.Main.Url = new Uri(_mediaUrl.GetMediaUrl(image, urlMode: UrlMode.Absolute));
+        publishedOffering.FormContent.Image.Main.Url = _mediaUrl.GetMediaUrl(image, urlMode: UrlMode.Absolute);
         publishedOffering.FormContent.Image.Main.Size = new PublishedSize();
         publishedOffering.FormContent.Image.Main.Size.Width = (int) image.Properties.Single(x => x.Alias == MediaConstants.Width).GetValue();
         publishedOffering.FormContent.Image.Main.Size.Height = (int) image.Properties.Single(x => x.Alias == MediaConstants.Height).GetValue();
@@ -78,21 +74,12 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         publishedOffering.FormContent.Description.Format = PropertyFormat.Html;
         
         publishedOffering.FormState = new PublishedDonationFormState();
-        publishedOffering.FormState.CartItem = new PublishedCartItem();
-        publishedOffering.FormState.CartItem.Type = CartItemType.NewDonation;
-        publishedOffering.FormState.CartItem.Currency = currency;
-        publishedOffering.FormState.CartItem.Value = new MoneyRes();
-        publishedOffering.FormState.CartItem.Value.Currency = currency;
-        publishedOffering.FormState.CartItem.Value.Amount = 0d;
-        
+        publishedOffering.FormState.CartItem = new PublishedCartItemWithOptionalValue();
         publishedOffering.FormState.CartItem.Type = CartItemType.NewDonation;
 
-        publishedOffering.FormState.CartItem.NewDonation = new PublishedNewDonation();
-        publishedOffering.FormState.CartItem.NewDonation.Allocation = new PublishedAllocationIntent();
+        publishedOffering.FormState.CartItem.NewDonation = new PublishedNewDonationWithOptionalValue();
+        publishedOffering.FormState.CartItem.NewDonation.Allocation = new PublishedAllocationIntentWithOptionalValue();
         publishedOffering.FormState.CartItem.NewDonation.Allocation.FundDimensions = GetPublishedOfferingFundDimensions(content);
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value = new Money();
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value.Currency = currency;
-        publishedOffering.FormState.CartItem.NewDonation.Allocation.Value.Amount = 0d;
         
         PopulateAllocationIntent(content, publishedOffering.FormState.CartItem.NewDonation.Allocation);
         
@@ -136,10 +123,8 @@ public abstract class OfferingPreviewHtmlGenerator : PreviewHtmlGenerator {
         return mediaDto?.ToMediaWithCrops(_publishedValueFallback, _mediaLocator);
     }
     
-    protected IBaseCurrencyAccessor BaseCurrencyAccessor { get; set; }
-    
     protected abstract void PopulateAllocationIntent(IReadOnlyDictionary<string, object> content,
-                                                     PublishedAllocationIntent publishedOffering);
+                                                     PublishedAllocationIntentWithOptionalValue publishedOffering);
     
     protected virtual void PopulateFormStateOptions(IReadOnlyDictionary<string, object> content,
                                                     PublishedDonationFormOptions publishedOffering) { }
