@@ -28,7 +28,10 @@ public partial class DonationFormStateReqMapping {
         var allocationIntent = await src.FormState
                                         .ToAllocationIntentWithOptionalValueReqAsync(_cdnClient,
                                                                                      includeQurbaniSeason: src is not OfferingContent);
-        allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(src);
+
+        if (src is CrossSellContent crossSellContent) {
+            allocationIntent.PlatformsContribution = GetPlatformsContributionInfoReq(crossSellContent);
+        }
 
         var amount = GetAmount(src);
 
@@ -73,11 +76,11 @@ public partial class DonationFormStateReqMapping {
         }
     }
 
-    private PlatformsContributionInfoReq GetPlatformsContributionInfoReq(IHoldDonationFormStateContent src) {
+    private PlatformsContributionInfoReq GetPlatformsContributionInfoReq(CrossSellContent src) {
         var platformsContribution = new PlatformsContributionInfoReq();
         platformsContribution.ContributionId = Guid.NewGuid().ToString();
 
-        src.PopulateContributionInfo(_cdnClient, platformsContribution);
+        src.PopulateContributionInfo(platformsContribution);
 
         return platformsContribution;
     }
