@@ -84,6 +84,15 @@ public static class PlatformsConstants {
 
     public static class ElementLinkFragmentKeys {
         public const string ElementLink = "n3o";
+        public const string State = "s";
+    }
+
+    public static class ElementLinkParameters {
+        public const string Campaign = "campaign";
+        public const string Element = "el";
+        public const string Id = "id";
+        public const string Offering = "offering";
+        public const string Page = "page";
     }
 
     public static class Feeds {
@@ -192,23 +201,6 @@ public static class PlatformsConstants {
             public const string Offerings = "offerings";
             public const string PlatformsPages = "platformsPages";
             public const string QurbaniSeason = "qurbaniSeason";
-            public const string ZakatSettings = "zakatSettings";
-        }
-    }
-
-    public static class Zakat {
-        public static class Settings {
-            public static class Calculator {
-                public const string Alias = "zakatCalculatorSettings";
-
-                public static class Field {
-                    public const string Alias = "zakatCalculatorFieldSettings";
-                }
-
-                public static class Section {
-                    public const string Alias = "zakatCalculatorSectionSettings";
-                }
-            }
         }
     }
 }

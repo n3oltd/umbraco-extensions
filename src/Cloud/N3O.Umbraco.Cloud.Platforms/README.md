@@ -1,9 +1,8 @@
 # N3O.Umbraco.Cloud.Platforms
 
 Gives editors the content types behind the giving platform — campaigns, offerings, cross-sells,
-crowdfunding campaigns, donation form content and state, Qurbani seasons and the Zakat calculator —
-and publishes what they edit to the cloud, so the front end reads it from the platform rather than
-from Umbraco.
+crowdfunding campaigns, donation form content and state, and Qurbani seasons — and publishes what
+they edit to the cloud, so the front end reads it from the platform rather than from Umbraco.
 
 Publication is event-driven. Saving, publishing, unpublishing or deleting one of these content items
 raises a notification whose handler builds the corresponding request and queues it as a background
@@ -40,3 +39,9 @@ as `#n3o=<element>/<action>?<parameters>`, for platforms.js to open on arrival. 
 campaign or offering is missing, or that names neither, goes to the Donate page with the same
 fragment, and the site root when no Donate page is set. When the campaigns file can't be read, the
 site answers 503, as it does for a platforms page whose file can't be read.
+
+An element link written into a page, which platforms.js opens on click, has the form
+`n3o://<category>/<action>?<parameters>#s=1.<state>`. `IElementLinkFormatter` writes it from an
+`ElementLinkCategories` and `ElementLinkActions` value, the parameters (`ElementLinkParameters`
+names them) and an optional `DonationLinkState`. A parameter with no value is
+left out, and the state is JSON encoded as base64url.
