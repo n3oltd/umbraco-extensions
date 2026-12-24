@@ -84,7 +84,7 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
         publishedDonationItem.Id = donationItem.Id;
         publishedDonationItem.Name = donationItem.Name;
         publishedDonationItem.AllowOneTime = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.Donation);
-        publishedDonationItem.AllowOneTime = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.RegularGiving);
+        publishedDonationItem.AllowRecurring = donationItem.AllowedGivingTypes.HasAny(x => x == GivingTypes.RegularGiving);
         publishedDonationItem.FundDimensionOptions = fundDimensionOptions;
         
         if (donationItem.HasPricing()) {
@@ -125,19 +125,24 @@ public class FundOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenerator {
             
             publishedRule.Price = new PublishedPrice();
             publishedRule.Price.Amount = (double) pricingRule.Price.Amount;
-            publishedRule.Price.Locked = pricingRule.Price.Locked;
 
             publishedRule.FundDimensions = new PublishedFundDimensionValues();
             publishedRule.FundDimensions.Dimension1 = pricingRule.FundDimensions.Dimension1?.Name;
             publishedRule.FundDimensions.Dimension2 = pricingRule.FundDimensions.Dimension2?.Name;
             publishedRule.FundDimensions.Dimension3 = pricingRule.FundDimensions.Dimension3?.Name;
             publishedRule.FundDimensions.Dimension4 = pricingRule.FundDimensions.Dimension4?.Name;
+
+            publishedPriceRules.Add(publishedRule);
         }
         
         var publishedPricing = new PublishedPricing();
-        publishedPricing.Price = new PublishedPrice();
-        publishedPricing.Price.Amount = (double) donationItem.Pricing.Price.Amount;
-        publishedPricing.Price.Locked = donationItem.Pricing.Price.Locked;
+        publishedPricing.Locked = donationItem.HasAnyLockedPrice();
+
+        if (donationItem.HasPrice()) {
+            publishedPricing.Price = new PublishedPrice();
+            publishedPricing.Price.Amount = (double) donationItem.Pricing.Price.Amount;
+        }
+
         publishedPricing.Rules = publishedPriceRules;
         
         return publishedPricing;

@@ -3,6 +3,7 @@ using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Context;
+using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Json;
@@ -18,7 +19,6 @@ using Umbraco.Extensions;
 using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
 using JObject = Newtonsoft.Json.Linq.JObject;
 using OurAllocationType = N3O.Umbraco.Giving.Allocations.Lookups.AllocationType;
-using PlatformsPublishedPrice = N3O.Umbraco.Cloud.Platforms.Clients.PublishedPrice;
 using PlatformsPublishedSponsorshipScheme = N3O.Umbraco.Cloud.Platforms.Clients.PublishedSponsorshipScheme;
 
 namespace N3O.Umbraco.Cloud.Platforms;
@@ -126,9 +126,9 @@ public class SponsorshipOfferingPreviewHtmlGenerator : OfferingPreviewHtmlGenera
         var component = new PublishedBeneficiaryComponent();
         component.Name = sponsorshipScheme.Components.First().Name;
         component.Quantity = 1;
-        component.Price = new PlatformsPublishedPrice();
+        component.Price = new PublishedCalculatedPrice();
         component.Price.Amount = (double) sponsorshipScheme.Components.First().Pricing.Price.Amount;
-        component.Price.Locked = sponsorshipScheme.Components.First().Pricing.Price.Locked;
+        component.Price.Locked = sponsorshipScheme.Components.First().HasAnyLockedPrice();
         
         return component.Yield();
     }

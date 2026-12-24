@@ -2,7 +2,6 @@ using N3O.Umbraco.Cloud.Platforms.Content;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
-using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
@@ -25,10 +24,6 @@ public class QurbaniCrossSellValidator : CrossSellValidator {
     
     protected override bool HasAnyLockedPrice(ContentProperties content) {
         return GetQurbaniItem(content)?.Price?.Locked == true;
-    }
-
-    protected override bool HasLockedPrice(ContentProperties content) {
-        return false;
     }
 
     private QurbaniItem GetQurbaniItem(ContentProperties content) {
