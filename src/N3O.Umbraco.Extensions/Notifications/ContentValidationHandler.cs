@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Events;
+using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Extensions;
 
@@ -30,8 +31,8 @@ public class ContentValidationHandler : INotificationAsyncHandler<ContentSavingN
     public Task HandleAsync(ContentSavingNotification notification, CancellationToken cancellationToken) {
         foreach (var content in notification.SavedEntities) {
             if (content.ContentType.VariesByCulture()) {
-                foreach (var editedCulture in content.EditedCultures.OrEmpty()) {
-                    var contentProperties = _contentHelper.GetContentProperties(content, editedCulture);
+                foreach (var culture in GetCulturesToValidate(notification, content)) {
+                    var contentProperties = _contentHelper.GetContentProperties(content, culture);
 
                     Validate(contentProperties, notification);
                 }
@@ -43,6 +44,20 @@ public class ContentValidationHandler : INotificationAsyncHandler<ContentSavingN
         }
 
         return Task.CompletedTask;
+    }
+
+    private IReadOnlyList<string> GetCulturesToValidate(ContentSavingNotification notification, IContent content) {
+        var cultures = content.AvailableCultures.OrEmpty();
+
+        if (content.Properties.Any(IsInvariantEdit)) {
+            return cultures.ToList();
+        }
+
+        return cultures.Where(x => notification.IsSavingCulture(content, x)).ToList();
+    }
+
+    private bool IsInvariantEdit(IProperty property) {
+        return !property.PropertyType.VariesByCulture() && property.IsDirty();
     }
 
     private void Validate(ContentProperties content, ContentSavingNotification notification) {
