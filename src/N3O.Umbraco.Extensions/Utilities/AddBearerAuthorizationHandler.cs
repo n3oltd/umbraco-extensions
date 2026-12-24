@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
@@ -11,7 +12,10 @@ public class AddBearerAuthorizationHandler : DelegatingHandler {
     public AddBearerAuthorizationHandler(string bearerToken) {
         _bearerToken = bearerToken;
 
-        InnerHandler = new HttpClientHandler();
+        var httpClientHandler = new HttpClientHandler();
+        httpClientHandler.AutomaticDecompression = DecompressionMethods.All;
+
+        InnerHandler = httpClientHandler;
     }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
