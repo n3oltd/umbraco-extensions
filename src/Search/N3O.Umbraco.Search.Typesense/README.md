@@ -55,7 +55,8 @@ The index picker offers registered schemas with an indexed `collection_ids` stri
 site's indexer fills that array with the content collection keys, and
 `TypesenseHelper.GetContentCollectionFilter` builds the matching search filter. The facet picker
 reads the selected schema. A range requires a sortable numeric facet and excludes its upper
-bound. The listing layout chooses its view and browser results template.
+bound. A facet can also be a tag, so a visitor chooses from the values editors have given it. The
+listing layout chooses its view and browser results template.
 
 An editor's settings can also be run as one search, so a listing's first page and the searches a
 visitor makes from it agree. A collection lists either the items picked for it or everything with

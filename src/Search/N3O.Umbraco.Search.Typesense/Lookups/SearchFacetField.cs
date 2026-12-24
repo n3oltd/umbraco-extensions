@@ -14,16 +14,19 @@ public class SearchFacetField : NamedLookup {
     public SearchFacetField(CollectionInfo collection, Field field)
         : base($"{collection.Name.Base}:{field.Name}", field.Name) {
         Index = collection.Name.Base;
+        RequiresTagName = field.Name == TypesenseConstants.Fields.Tags;
         SupportsRanges = field.Sort == true && NumericTypes.Contains(field.Type);
     }
 
     public string Index { get; }
+    public bool RequiresTagName { get; }
     public bool SupportsRanges { get; }
 }
 
 public class SearchFacetFields : LookupsCollection<SearchFacetField> {
     private static readonly IReadOnlyList<string> SearchDocumentFields = typeof(SearchDocument).GetProperties()
                                                                          .Select(TypesenseField.ToSearchFieldName)
+                                                                         .Except([TypesenseConstants.Fields.Tags])
                                                                          .ToList();
 
     protected override Task<IReadOnlyList<SearchFacetField>> LoadAllAsync(CancellationToken cancellationToken) {

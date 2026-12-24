@@ -9,4 +9,5 @@ public class FacetItemElement : UmbracoElement<FacetItemElement> {
     public SearchFacetField Field => GetValue(x => x.Field);
     public string Label => GetValue(x => x.Label);
     public IEnumerable<FacetRangeItemElement> Ranges => GetNestedAs(x => x.Ranges);
+    public string TagName => GetValue(x => x.TagName);
 }

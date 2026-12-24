@@ -51,14 +51,20 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
     }
 
     private bool CanFacet(FacetItemElement facet, CollectionInfo collectionInfo) {
-        return facet.Field?.Index == collectionInfo.Name.Base && (facet.Field.SupportsRanges || facet.Ranges.None());
+        return facet.Field?.Index == collectionInfo.Name.Base &&
+               (facet.Field.SupportsRanges || facet.Ranges.None()) &&
+               (!facet.Field.RequiresTagName || facet.TagName.HasValue());
     }
 
     private string GetFacetBy(CollectionSearchContent collectionSearch, CollectionInfo collectionInfo) {
-        return collectionSearch.Facets
-                               .Where(x => CanFacet(x, collectionInfo))
-                               .SelectMany(GetFacetExpressions)
-                               .ToCsv();
+        var facets = collectionSearch.Facets.Where(x => CanFacet(x, collectionInfo)).ToList();
+        var expressions = facets.Where(x => !x.Field.RequiresTagName).SelectMany(GetFacetExpressions).ToList();
+
+        if (facets.Any(x => x.Field.RequiresTagName)) {
+            expressions.Add(TypesenseConstants.Fields.Tags);
+        }
+
+        return expressions.ToCsv();
     }
 
     private IReadOnlyList<string> GetFacetExpressions(FacetItemElement facet) {

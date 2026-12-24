@@ -45,7 +45,13 @@ public class SearchFacetFieldDataSource : LookupsDataSource<SearchFacetField> {
     }
 
     protected override string GetDescription(SearchFacetField searchFacetField) {
-        return searchFacetField.SupportsRanges ? "Numeric: takes ranges" : null;
+        if (searchFacetField.RequiresTagName) {
+            return "The values of one tag: takes a tag name";
+        } else if (searchFacetField.SupportsRanges) {
+            return "Numeric: takes ranges";
+        } else {
+            return null;
+        }
     }
 
     protected override string GetIcon(SearchFacetField searchFacetField) => "icon-filter";

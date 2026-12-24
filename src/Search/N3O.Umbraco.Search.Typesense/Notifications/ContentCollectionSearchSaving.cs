@@ -77,6 +77,14 @@ public class ContentCollectionSearchSaving : INotificationAsyncHandler<ContentSa
             if (invalidFacet != null) {
                 notification.CancelWithError(
                     $"Remove the ranges from '{invalidFacet.Label}'. Ranges require a sortable numeric field.");
+
+                continue;
+            }
+
+            var unnamedFacet = facets.FirstOrDefault(x => x.Field?.RequiresTagName == true && !x.TagName.HasValue());
+
+            if (unnamedFacet != null) {
+                notification.CancelWithError($"Enter a tag name for '{unnamedFacet.Label}'.");
             }
         }
 

@@ -58,6 +58,7 @@ public class CollectionSearchSchema : IAsyncComponent {
         EnsureRange();
         EnsureBlockList<FacetRangeItemElement>(RangesDataType, null);
         EnsureFacet();
+        EnsureFacetTagName();
         EnsureBlockList<FacetItemElement>(FacetsDataType, 6);
         EnsureComposition();
         EnsureTagFilter();
@@ -120,6 +121,26 @@ public class CollectionSearchSchema : IAsyncComponent {
              .Description("The facet fields of the collection's saved search index");
         group.ContentmentDataList(x => x.Control).DataType(ControlDataType);
         group.BlockList(x => x.Ranges).DataType(RangesDataType).Description("Sortable numeric fields only");
+
+        designer.Save();
+    }
+
+    private void EnsureFacetTagName() {
+        var alias = AliasHelper<FacetItemElement>.ContentTypeAlias();
+        var tagNameAlias = AliasHelper<FacetItemElement>.PropertyAlias(x => x.TagName);
+        var existing = _contentTypes.Find(alias);
+
+        if (existing.PropertyTypeExists(tagNameAlias)) {
+            return;
+        }
+
+        var designer = _contentTypes.ForExisting(alias);
+
+        designer.WithId(existing.Key);
+
+        designer.Group("General")
+                .TextBox(tagNameAlias)
+                .Description("For the tags field only: the name of the tag whose values visitors choose from");
 
         designer.Save();
     }
