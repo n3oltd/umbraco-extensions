@@ -138,6 +138,8 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         export.Formatting();
 
         await _repository.UpdateAsync(export);
@@ -149,13 +151,15 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
 
             if (req.Model.Format == WorkbookFormats.Csv) {
                 workbookFormat = WorkbookFormats.Csv;
-                await WriteCsvAsync(table, stream);
+                await WriteCsvAsync(table, stream, cancellationToken);
             } else if (req.Model.Format == WorkbookFormats.Excel) {
                 workbookFormat = WorkbookFormats.Excel;
-                await WriteExcelAsync(table, stream);
+                await WriteExcelAsync(table, stream, cancellationToken);
             } else {
                 throw UnrecognisedValueException.For(req.Model.Format);
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             stream.Rewind();
 
@@ -194,18 +198,18 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
         return dict;
     }
 
-    private async Task WriteCsvAsync(ITable table, Stream stream) {
+    private async Task WriteCsvAsync(ITable table, Stream stream, CancellationToken cancellationToken) {
         var workbook = _workspace.CreateCsvWorkbook();
         workbook.Headers(true);
         workbook.AddTable(table);
 
-        await workbook.SaveAsync(stream);
+        await workbook.SaveAsync(stream, cancellationToken);
     }
 
-    private async Task WriteExcelAsync(ITable table, Stream stream) {
+    private async Task WriteExcelAsync(ITable table, Stream stream, CancellationToken cancellationToken) {
         var workbook = _workspace.CreateExcelWorkbook();
         workbook.AddWorksheet("Data").InsertTable(_excelTableBuilder.Value.ForTable(table).Build());
         
-        await workbook.SaveAsync(stream);
+        await workbook.SaveAsync(stream, cancellationToken);
     }
 }
