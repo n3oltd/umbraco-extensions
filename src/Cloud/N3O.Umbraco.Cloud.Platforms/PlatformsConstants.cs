@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
@@ -120,18 +119,6 @@ public static class PlatformsConstants {
         public const string Fund = "platformsFundOffering";
         public const string Qurbani = "platformsQurbaniOffering";
         public const string Sponsorship = "platformsSponsorshipOffering";
-    }
-
-    public static class PersonalLinks {
-        public const string AuthorizationParameter = "a";
-
-        public static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(5);
-
-        public static class Models {
-            public const string Account = "account";
-            public const string Beneficiary = "beneficiary";
-            public const string Sponsorship = "sponsorship";
-        }
     }
 
     public static class Platforms {

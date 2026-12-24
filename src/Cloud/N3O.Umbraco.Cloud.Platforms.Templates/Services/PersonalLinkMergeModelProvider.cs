@@ -1,5 +1,4 @@
 using N3O.Umbraco.Templates;
-using N3O.Umbraco.Templates.Models;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,7 +19,7 @@ public class PersonalLinkMergeModelProvider : MergeModelsProvider {
                                                       Dictionary<string, object> mergeModels,
                                                       CancellationToken cancellationToken = default) {
         foreach (var (key, model) in await _personalLinkRecords.GetModelsAsync()) {
-            mergeModels[key] = PlainText.ForModel(model);
+            mergeModels[key] = model;
         }
     }
 }

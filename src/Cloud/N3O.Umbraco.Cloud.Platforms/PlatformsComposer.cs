@@ -22,8 +22,6 @@ public class PlatformsComposer : Composer {
         builder.Services.AddSingleton<IElementLinkFormatter, ElementLinkFormatter>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();
-        builder.Services.AddSingleton<IPersonalLinkAuthorizations, PersonalLinkAuthorizations>();
-        builder.Services.AddSingleton<IPersonalLinkExchange, PersonalLinkExchange>();
         builder.Services.AddScoped<IPersonalLinkRecords, PersonalLinkRecords>();
         builder.Services.AddTransient<IPlatformsContentTypeSeeder, PlatformsContentTypeSeeder>();
         builder.Services.AddTransient<IPlatformsDataTypeSeeder, PlatformsDataTypeSeeder>();

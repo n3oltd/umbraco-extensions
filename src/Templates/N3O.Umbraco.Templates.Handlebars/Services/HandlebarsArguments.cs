@@ -1,6 +1,5 @@
 using HandlebarsDotNet;
 using N3O.Umbraco.Json;
-using N3O.Umbraco.Templates.Models;
 
 namespace N3O.Umbraco.Templates.Handlebars;
 
@@ -16,7 +15,7 @@ public class HandlebarsArguments {
     public int Count => _arguments.Length;
 
     public TValue Get<TValue>(int index) {
-        var argument = _arguments[index] is PlainText plainText ? plainText.Text : _arguments[index];
+        var argument = _arguments[index];
 
         if (argument == default) {
             return default;

@@ -1,30 +1,24 @@
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
-using N3O.Umbraco.Entities;
-using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class SponsorshipPersonalLinkRecordType : IPersonalLinkRecordType {
-    private readonly Lazy<ClientFactory<SponsorshipsClient>> _clientFactory;
+    private readonly ClientFactory<SponsorshipsClient> _clientFactory;
 
-    public SponsorshipPersonalLinkRecordType(Lazy<ClientFactory<SponsorshipsClient>> clientFactory) {
+    public SponsorshipPersonalLinkRecordType(ClientFactory<SponsorshipsClient> clientFactory) {
         _clientFactory = clientFactory;
     }
 
-    public async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(EntityId id,
-                                                                            string bearerToken,
-                                                                            CancellationToken cancellationToken = default) {
-        var client = _clientFactory.Value.Create(CloudApiTypes.Connect, bearerToken);
-
-        var sponsorship = await client.InvokeAsync(x => x.GetSponsorshipByIdAsync(id, cancellationToken));
+    public async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(string id, string bearerToken) {
+        var client = _clientFactory.Create(CloudApiTypes.Connect, bearerToken);
+        var sponsorship = await client.InvokeAsync(x => x.GetSponsorshipByIdAsync(id));
 
         var models = new Dictionary<string, object>();
-        models[PlatformsConstants.PersonalLinks.Models.Beneficiary] = sponsorship.Beneficiary;
-        models[PlatformsConstants.PersonalLinks.Models.Sponsorship] = sponsorship;
+        models["beneficiary"] = sponsorship.Beneficiary;
+        models["sponsorship"] = sponsorship;
 
         return models;
     }
