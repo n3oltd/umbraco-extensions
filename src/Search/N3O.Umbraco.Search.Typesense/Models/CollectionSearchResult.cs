@@ -30,7 +30,9 @@ public class CollectionSearchResult<TDocument> where TDocument : SearchDocument 
                            .Where(x => x.FieldName == TypesenseConstants.Fields.Tags)
                            .SelectMany(x => x.Counts)
                            .Where(x => x.Value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                           .GroupBy(x => x.Value.Substring(prefix.Length), x => x.Count)
+                           .GroupBy(x => x.Value.Substring(prefix.Length),
+                                    x => x.Count,
+                                    StringComparer.OrdinalIgnoreCase)
                            .Where(x => x.Key.HasValue())
                            .Select(x => new FacetCountHit(x.Key, x.Sum(), x.Key))
                            .OrderByDescending(x => x.Count)
