@@ -26,9 +26,9 @@ public class PersonalLinkExchange : IPersonalLinkExchange {
         _cloudUrl = cloudUrl;
     }
 
-    public async Task<PersonalLinkSession> ExchangeAsync(string accountAuthorization,
+    public async Task<PersonalLinkSession> ExchangeAsync(string link,
                                                          CancellationToken cancellationToken = default) {
-        var req = JsonConvert.SerializeObject(new { accountAuthorization });
+        var req = JsonConvert.SerializeObject(new { accountAuthorization = link });
 
         using (var httpClient = _httpClientFactory.CreateClient(null, null))
         using (var content = new StringContent(req, Encoding.UTF8, MediaTypeNames.Application.Json))
@@ -54,7 +54,16 @@ public class PersonalLinkExchange : IPersonalLinkExchange {
             throw new Exception("The exchange of an account authorization returned no token");
         }
 
-        return new PersonalLinkSession(bearerToken, TimeSpan.FromSeconds(expiresIn.Value), ToReferences(res));
+        return new PersonalLinkSession(bearerToken,
+                                       TimeSpan.FromSeconds(expiresIn.Value),
+                                       ToParameters(res),
+                                       ToReferences(res));
+    }
+
+    private IReadOnlyDictionary<string, string> ToParameters(JObject res) {
+        var parameters = res["parameters"] as JObject;
+
+        return parameters.OrEmpty(x => x.Properties()).ToDictionary(x => x.Name, x => (string) x.Value);
     }
 
     private IReadOnlyList<PersonalLinkReference> ToReferences(JObject res) {

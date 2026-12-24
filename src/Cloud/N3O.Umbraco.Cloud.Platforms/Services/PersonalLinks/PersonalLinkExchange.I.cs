@@ -5,5 +5,5 @@ using System.Threading.Tasks;
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public interface IPersonalLinkExchange {
-    Task<PersonalLinkSession> ExchangeAsync(string accountAuthorization, CancellationToken cancellationToken = default);
+    Task<PersonalLinkSession> ExchangeAsync(string link, CancellationToken cancellationToken = default);
 }

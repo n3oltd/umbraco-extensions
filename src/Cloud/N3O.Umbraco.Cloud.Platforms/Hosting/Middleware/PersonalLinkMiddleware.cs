@@ -16,7 +16,8 @@ using System.Threading.Tasks;
 namespace N3O.Umbraco.Cloud.Platforms.Hosting;
 
 public class PersonalLinkMiddleware : IMiddleware {
-    private static readonly Regex AuthorizationPattern = new("^[A-Za-z0-9_-]{51,2048}$", RegexOptions.CultureInvariant);
+    private static readonly Regex LinkPattern = new(@"^(?<authorization>[A-Za-z0-9_-]{51,2048})(\..*)?\z",
+                                                    RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
     private readonly ILogger<PersonalLinkMiddleware> _logger;
     private readonly IPersonalLinkAuthorizations _personalLinkAuthorizations;
@@ -41,21 +42,31 @@ public class PersonalLinkMiddleware : IMiddleware {
         var isRead = HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);
         var parameter = request.Query[PlatformsConstants.PersonalLinks.AuthorizationParameter].ToString();
         var pendingId = isRead ? EntityId.TryParse(parameter) : null;
-        var pendingAuthorization = pendingId != null ? _personalLinkAuthorizations.Get(pendingId) : null;
+        var pendingLink = pendingId != null ? _personalLinkAuthorizations.Get(pendingId) : null;
 
-        if (isRead && AuthorizationPattern.IsMatch(parameter)) {
+        if (isRead && LinkPattern.IsMatch(parameter)) {
             // Taken off the request first, so nothing that logs the request from here on can record it
             request.QueryString = Without(request.Query, PlatformsConstants.PersonalLinks.AuthorizationParameter);
 
             await OpenAsync(context, next, parameter, null);
-        } else if (pendingAuthorization.HasValue()) {
-            await OpenAsync(context, next, pendingAuthorization, pendingId);
+        } else if (pendingLink.HasValue()) {
+            await OpenAsync(context, next, pendingLink, pendingId);
         } else {
             if (isRead && _recordTypes.Any(x => request.Query.ContainsKey(x.Parameter))) {
                 KeepPrivate(context.Response);
             }
 
             await next(context);
+        }
+    }
+
+    private void AddParameters(HttpRequest request, IReadOnlyDictionary<string, string> parameters) {
+        var reserved = _recordTypes.Select(x => x.Parameter)
+                                   .Concat(PlatformsConstants.PersonalLinks.AuthorizationParameter)
+                                   .ToList();
+
+        foreach (var (name, value) in parameters.Where(x => !reserved.Contains(x.Key, StringComparer.InvariantCultureIgnoreCase))) {
+            request.QueryString = Without(request.Query, name).Add(name, value);
         }
     }
 
@@ -88,7 +99,7 @@ public class PersonalLinkMiddleware : IMiddleware {
 
     private async Task OpenAsync(HttpContext context,
                                  RequestDelegate next,
-                                 string accountAuthorization,
+                                 string link,
                                  EntityId pendingId) {
         KeepPrivate(context.Response);
 
@@ -96,9 +107,9 @@ public class PersonalLinkMiddleware : IMiddleware {
             using (var timeLimit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted)) {
                 timeLimit.CancelAfter(PlatformsConstants.PersonalLinks.TimeLimit);
 
-                var session = await _personalLinkExchange.ExchangeAsync(accountAuthorization, timeLimit.Token);
+                var session = await _personalLinkExchange.ExchangeAsync(link, timeLimit.Token);
 
-                RedirectToRecords(context, session, accountAuthorization, pendingId);
+                RedirectToRecords(context, session, link, pendingId);
             }
         } catch (Exception) when (context.RequestAborted.IsCancellationRequested) {
             return;
@@ -108,15 +119,15 @@ public class PersonalLinkMiddleware : IMiddleware {
             if (pendingId != null) {
                 await next(context);
             } else {
-                RedirectToPending(context, accountAuthorization);
+                RedirectToPending(context, link);
             }
         }
     }
 
-    private void RedirectToPending(HttpContext context, string accountAuthorization) {
+    private void RedirectToPending(HttpContext context, string link) {
         var pendingId = EntityId.New();
 
-        _personalLinkAuthorizations.Keep(pendingId, accountAuthorization);
+        _personalLinkAuthorizations.Keep(pendingId, link);
 
         context.Request.QueryString = context.Request.QueryString.Add(PlatformsConstants.PersonalLinks.AuthorizationParameter,
                                                                       pendingId.ToString());
@@ -126,7 +137,7 @@ public class PersonalLinkMiddleware : IMiddleware {
 
     private void RedirectToRecords(HttpContext context,
                                    PersonalLinkSession session,
-                                   string accountAuthorization,
+                                   string link,
                                    EntityId pendingId) {
         context.Request.QueryString = Without(context.Request.Query, PlatformsConstants.PersonalLinks.AuthorizationParameter);
 
@@ -137,7 +148,10 @@ public class PersonalLinkMiddleware : IMiddleware {
         if (session != null) {
             _personalLinkCookie.SetValue(context.Response.Cookies, session.BearerToken, session.Lifetime);
 
-            NameRecords(context.Request, session.References, accountAuthorization);
+            AddParameters(context.Request, session.Parameters);
+            NameRecords(context.Request,
+                        session.References,
+                        LinkPattern.Match(link).Groups["authorization"].Value);
         }
 
         context.Response.Redirect(GetAddress(context.Request));

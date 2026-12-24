@@ -56,6 +56,20 @@ is added to that address by ID, as `sponsorship=<id>`, so a refresh or a second 
 Every other query parameter is kept. An authorization that has expired or isn't valid sets no cookie
 and names no record.
 
+### Parameters
+
+A link can also carry parameters, small pieces of text its author chose, such as `year` or `source`.
+They are written into the address as ordinary query parameters, replacing any of the same name that
+are already there, and a page reads them from the query like any other. The package knows none of
+their names. A parameter named `a`, or after a type of record, is ignored.
+
+A parameter chooses what a page shows. It must never decide what someone may see: anyone can edit the
+address, or open the link without its parameters, so a page needs a sensible default for each one. As
+with any query parameter, its value is untrusted text. Turn it into the type the page expects, and
+where a view has to print the text itself, print `value.WithoutTemplateSyntax()`.
+
+### The session
+
 Only personal links read that bearer. It doesn't sign the visitor in to the rest of the site, and never
 replaces a sign-in they already have.
 
@@ -66,17 +80,50 @@ again, so it goes on showing the record until the link expires. `IPersonalLinkAu
 to code that sends the visitor on to another page that accepts one. Redirect to that page from the
 server: a link written into the page puts the authorization within reach of the page's analytics.
 
+### Records
+
 `IPersonalLinkRecords` gives a view the records the address names, as models: `account`,
 `sponsorship` and `beneficiary`. They are fetched with the visitor's own bearer, so an ID that
-belongs to another account gives no models. An `IPersonalLinkRecordType` adds another type of record:
-its query parameter, the reference type that stands for it in an authorization, and the models it
-fetches.
+belongs to another account gives no models.
+
+A site or package adds another type of record by implementing `IPersonalLinkRecordType`, which is
+found and registered by itself:
+
+```csharp
+public class PledgePersonalLinkRecordType : IPersonalLinkRecordType {
+    private readonly IPledges _pledges;
+
+    public PledgePersonalLinkRecordType(IPledges pledges) {
+        _pledges = pledges;
+    }
+
+    public async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(EntityId id,
+                                                                            string bearerToken,
+                                                                            CancellationToken cancellationToken = default) {
+        var models = new Dictionary<string, object>();
+        models["pledge"] = await _pledges.GetAsync(id, bearerToken, cancellationToken);
+
+        return models;
+    }
+
+    public string Parameter => "pledge";
+    public string ReferenceType => "PL";
+}
+```
+
+`ReferenceType` is the type the authorization gives the record, `Parameter` is the query parameter that
+names it, and each model is available to views and placeholders under its key. A link about a type of
+record no one has registered still opens the page and signs its visitor in; the address names no record.
+
+### When N3O Cloud can't be reached
 
 A page waits up to five seconds for N3O Cloud. When it can't be reached, `IsUnavailableAsync` is true,
 so the page can ask the visitor to try again, which a missing record is not. A link opened at such a
 time is kept, and the page tries it again on each refresh.
 
 Record values are treated as text wherever a page prints them, from a view or from a placeholder.
+
+### Privacy
 
 These pages are sent with `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`. A CDN
 rule that caches pages whatever their headers say must leave them out. The authorization is taken off
