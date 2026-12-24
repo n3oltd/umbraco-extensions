@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Primitives;
 using N3O.Umbraco.Cloud.Platforms.Context;
 using N3O.Umbraco.Cloud.Platforms.Models;
+using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using System;
 using System.Collections.Generic;
@@ -19,42 +20,36 @@ public class PersonalLinkMiddleware : IMiddleware {
 
     private readonly ILogger<PersonalLinkMiddleware> _logger;
     private readonly IPersonalLinkAuthorizations _personalLinkAuthorizations;
+    private readonly PersonalLinkCookie _personalLinkCookie;
     private readonly IPersonalLinkExchange _personalLinkExchange;
     private readonly IReadOnlyList<IPersonalLinkRecordType> _recordTypes;
-    private readonly UserCookie _userCookie;
 
     public PersonalLinkMiddleware(ILogger<PersonalLinkMiddleware> logger,
                                   IPersonalLinkAuthorizations personalLinkAuthorizations,
+                                  PersonalLinkCookie personalLinkCookie,
                                   IPersonalLinkExchange personalLinkExchange,
-                                  IEnumerable<IPersonalLinkRecordType> recordTypes,
-                                  UserCookie userCookie) {
+                                  IEnumerable<IPersonalLinkRecordType> recordTypes) {
         _logger = logger;
         _personalLinkAuthorizations = personalLinkAuthorizations;
+        _personalLinkCookie = personalLinkCookie;
         _personalLinkExchange = personalLinkExchange;
         _recordTypes = recordTypes.ToList();
-        _userCookie = userCookie;
     }
 
     public async Task InvokeAsync(HttpContext context, RequestDelegate next) {
         var request = context.Request;
         var isRead = HttpMethods.IsGet(request.Method) || HttpMethods.IsHead(request.Method);
-        var accountAuthorization = isRead ? FindAccountAuthorization(request.Query) : null;
+        var parameter = request.Query[PlatformsConstants.PersonalLinks.AuthorizationParameter].ToString();
+        var pendingId = isRead ? EntityId.TryParse(parameter) : null;
+        var pendingAuthorization = pendingId != null ? _personalLinkAuthorizations.Get(pendingId) : null;
 
-        if (accountAuthorization.HasValue()) {
+        if (isRead && AuthorizationPattern.IsMatch(parameter)) {
             // Taken off the request first, so nothing that logs the request from here on can record it
             request.QueryString = Without(request.Query, PlatformsConstants.PersonalLinks.AuthorizationParameter);
 
-            KeepPrivate(context.Response);
-
-            var session = await ExchangeAsync(accountAuthorization, context.RequestAborted);
-
-            if (session != null) {
-                _userCookie.SetValue(context.Response.Cookies, session.BearerToken, session.Lifetime);
-
-                NameRecords(request, session.References, accountAuthorization);
-            }
-
-            context.Response.Redirect(GetAddress(request));
+            await OpenAsync(context, next, parameter, null);
+        } else if (pendingAuthorization.HasValue()) {
+            await OpenAsync(context, next, pendingAuthorization, pendingId);
         } else {
             if (isRead && _recordTypes.Any(x => request.Query.ContainsKey(x.Parameter))) {
                 KeepPrivate(context.Response);
@@ -62,23 +57,6 @@ public class PersonalLinkMiddleware : IMiddleware {
 
             await next(context);
         }
-    }
-
-    private async Task<PersonalLinkSession> ExchangeAsync(string accountAuthorization,
-                                                          CancellationToken cancellationToken) {
-        try {
-            return await _personalLinkExchange.ExchangeAsync(accountAuthorization, cancellationToken);
-        } catch (Exception ex) {
-            _logger.LogError(ex, "Could not exchange a personal link: {Error}", ex.Message);
-
-            return null;
-        }
-    }
-
-    private string FindAccountAuthorization(IQueryCollection query) {
-        var value = query[PlatformsConstants.PersonalLinks.AuthorizationParameter].ToString();
-
-        return AuthorizationPattern.IsMatch(value) ? value : null;
     }
 
     private string GetAddress(HttpRequest request) {
@@ -106,6 +84,63 @@ public class PersonalLinkMiddleware : IMiddleware {
                 _personalLinkAuthorizations.Keep(reference.Id, accountAuthorization);
             }
         }
+    }
+
+    private async Task OpenAsync(HttpContext context,
+                                 RequestDelegate next,
+                                 string accountAuthorization,
+                                 EntityId pendingId) {
+        KeepPrivate(context.Response);
+
+        try {
+            using (var timeLimit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted)) {
+                timeLimit.CancelAfter(PlatformsConstants.PersonalLinks.TimeLimit);
+
+                var session = await _personalLinkExchange.ExchangeAsync(accountAuthorization, timeLimit.Token);
+
+                RedirectToRecords(context, session, accountAuthorization, pendingId);
+            }
+        } catch (Exception) when (context.RequestAborted.IsCancellationRequested) {
+            return;
+        } catch (Exception ex) {
+            _logger.LogError(ex, "Could not exchange a personal link: {Error}", ex.Message);
+
+            if (pendingId != null) {
+                await next(context);
+            } else {
+                RedirectToPending(context, accountAuthorization);
+            }
+        }
+    }
+
+    private void RedirectToPending(HttpContext context, string accountAuthorization) {
+        var pendingId = EntityId.New();
+
+        _personalLinkAuthorizations.Keep(pendingId, accountAuthorization);
+
+        context.Request.QueryString = context.Request.QueryString.Add(PlatformsConstants.PersonalLinks.AuthorizationParameter,
+                                                                      pendingId.ToString());
+
+        context.Response.Redirect(GetAddress(context.Request));
+    }
+
+    private void RedirectToRecords(HttpContext context,
+                                   PersonalLinkSession session,
+                                   string accountAuthorization,
+                                   EntityId pendingId) {
+        context.Request.QueryString = Without(context.Request.Query, PlatformsConstants.PersonalLinks.AuthorizationParameter);
+
+        if (pendingId != null) {
+            _personalLinkAuthorizations.Forget(pendingId);
+        }
+
+        if (session != null) {
+            _personalLinkCookie.SetValue(context.Response.Cookies, session.BearerToken, session.Lifetime);
+
+            NameRecords(context.Request, session.References, accountAuthorization);
+        }
+
+        context.Response.Redirect(GetAddress(context.Request));
     }
 
     private QueryString Without(IEnumerable<KeyValuePair<string, StringValues>> query, string parameter) {

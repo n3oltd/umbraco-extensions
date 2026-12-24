@@ -16,13 +16,17 @@ public class PersonalLinkAuthorizations : IPersonalLinkAuthorizations {
         _httpContextAccessor = httpContextAccessor;
     }
 
-    public string Get(EntityId recordId) {
-        return _httpContextAccessor.HttpContext?.Request.Cookies[GetCookieName(recordId)];
+    public void Forget(EntityId id) {
+        _httpContextAccessor.HttpContext.Response.Cookies.Delete(GetCookieName(id), GetCookieOptions());
     }
 
-    public void Keep(EntityId recordId, string accountAuthorization) {
+    public string Get(EntityId id) {
+        return _httpContextAccessor.HttpContext?.Request.Cookies[GetCookieName(id)];
+    }
+
+    public void Keep(EntityId id, string accountAuthorization) {
         var httpContext = _httpContextAccessor.HttpContext;
-        var cookieName = GetCookieName(recordId);
+        var cookieName = GetCookieName(id);
         var cookieOptions = GetCookieOptions();
 
         // Browsers send the cookies they have held longest first
@@ -37,8 +41,8 @@ public class PersonalLinkAuthorizations : IPersonalLinkAuthorizations {
         httpContext.Response.Cookies.Append(cookieName, accountAuthorization, cookieOptions);
     }
 
-    private string GetCookieName(EntityId recordId) {
-        return $"{CookiePrefix}{recordId.Value:N}";
+    private string GetCookieName(EntityId id) {
+        return $"{CookiePrefix}{id.Value:N}";
     }
 
     private CookieOptions GetCookieOptions() {

@@ -30,6 +30,8 @@ public class HandlebarsFactory : IHandlebarsFactory {
     
         _templateFormatters.Do(f => handlebars.Configuration.FormatterProviders.Add(new HandlebarsFormatter(f)));
         
+        handlebars.Configuration.FormatterProviders.Add(new PlainTextFormatter());
+
         foreach (var (partialAlias, partialMarkup) in partials.OrEmpty()) {
             handlebars.RegisterTemplate(partialAlias, partialMarkup);
         }

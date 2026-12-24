@@ -4,6 +4,8 @@ using N3O.Umbraco.Cloud.Exceptions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Context;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using System;
@@ -18,43 +20,47 @@ namespace N3O.Umbraco.Cloud.Platforms;
 public class PersonalLinkRecords : IPersonalLinkRecords {
     private const string PublishingStage = "live";
 
-    private static readonly IReadOnlyDictionary<string, object> None = new Dictionary<string, object>();
-
     private readonly Lazy<ClientFactory<PlatformsConnectClient>> _clientFactory;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<PersonalLinkRecords> _logger;
     private readonly IPersonalLinkAuthorizations _personalLinkAuthorizations;
     private readonly IPersonalLinkExchange _personalLinkExchange;
+    private readonly PersonalLinkCookie _personalLinkCookie;
     private readonly IReadOnlyList<IPersonalLinkRecordType> _recordTypes;
-    private readonly UserCookie _userCookie;
-    private Task<IReadOnlyDictionary<string, object>> _models;
+    private Task<PersonalLinkRecordsResult> _result;
 
     public PersonalLinkRecords(Lazy<ClientFactory<PlatformsConnectClient>> clientFactory,
                                IHttpContextAccessor httpContextAccessor,
                                ILogger<PersonalLinkRecords> logger,
                                IPersonalLinkAuthorizations personalLinkAuthorizations,
+                               PersonalLinkCookie personalLinkCookie,
                                IPersonalLinkExchange personalLinkExchange,
-                               IEnumerable<IPersonalLinkRecordType> recordTypes,
-                               UserCookie userCookie) {
+                               IEnumerable<IPersonalLinkRecordType> recordTypes) {
         _clientFactory = clientFactory;
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
         _personalLinkAuthorizations = personalLinkAuthorizations;
+        _personalLinkCookie = personalLinkCookie;
         _personalLinkExchange = personalLinkExchange;
         _recordTypes = recordTypes.ToList();
-        _userCookie = userCookie;
     }
 
-    public async Task<T> GetAsync<T>(string model, CancellationToken cancellationToken = default) where T : class {
-        var models = await GetModelsAsync(cancellationToken);
+    public async Task<T> GetAsync<T>(string model) where T : class {
+        var models = await GetModelsAsync();
 
         return models.GetValueOrDefault(model) as T;
     }
 
-    public Task<IReadOnlyDictionary<string, object>> GetModelsAsync(CancellationToken cancellationToken = default) {
-        _models ??= FetchModelsAsync(cancellationToken);
+    public async Task<IReadOnlyDictionary<string, object>> GetModelsAsync() {
+        var result = await GetResultAsync();
 
-        return _models;
+        return result.Models;
+    }
+
+    public async Task<bool> IsUnavailableAsync() {
+        var result = await GetResultAsync();
+
+        return result.IsUnavailable;
     }
 
     private async Task<object> FetchAccountAsync(string bearerToken, CancellationToken cancellationToken) {
@@ -62,31 +68,6 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
         var res = await client.InvokeAsync(x => x.GetPlatformsAccountAsync(PublishingStage, cancellationToken));
 
         return res.Account;
-    }
-
-    private async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(CancellationToken cancellationToken) {
-        var query = _httpContextAccessor.HttpContext?.Request.Query;
-        var named = _recordTypes.Select(x => (RecordType: x, Id: EntityId.TryParse(query?[x.Parameter])))
-                                .Where(x => x.Id != null)
-                                .ToList();
-
-        if (!named.Any()) {
-            return None;
-        }
-
-        try {
-            return await FetchModelsAsync(named, _userCookie.GetValue(), cancellationToken) ??
-                   await FetchModelsAsync(named, await RenewBearerAsync(named, cancellationToken), cancellationToken) ??
-                   None;
-        } catch (OperationCanceledException ex) {
-            _logger.LogWarning(ex, "Timed out loading the records a personal link names");
-
-            return None;
-        } catch (Exception ex) {
-            _logger.LogError(ex, "Could not load the records a personal link names: {Error}", ex.Message);
-
-            return None;
-        }
     }
 
     private async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(IReadOnlyList<(IPersonalLinkRecordType RecordType, EntityId Id)> named,
@@ -105,16 +86,56 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
             await Task.WhenAll(account, records);
 
             var models = new Dictionary<string, object>();
-            models[PlatformsConstants.PersonalLinks.Models.Account] = await account;
+            models[PlatformsConstants.PersonalLinks.Models.Account] = (await account).WithoutTemplateSyntax();
 
             foreach (var (key, model) in (await records).SelectMany(x => x)) {
-                models[key] = model;
+                models[key] = model.WithoutTemplateSyntax();
             }
 
             return models;
         } catch (CloudApiException ex) when (IsRefused(ex)) {
             return null;
         }
+    }
+
+    private async Task<PersonalLinkRecordsResult> FetchResultAsync() {
+        var httpContext = _httpContextAccessor.HttpContext;
+        var query = httpContext?.Request.Query;
+        var pendingId = EntityId.TryParse(query?[PlatformsConstants.PersonalLinks.AuthorizationParameter]);
+        var named = _recordTypes.Select(x => (RecordType: x, Id: EntityId.TryParse(query?[x.Parameter])))
+                                .Where(x => x.Id != null)
+                                .ToList();
+
+        if (pendingId != null && _personalLinkAuthorizations.Get(pendingId).HasValue()) {
+            return PersonalLinkRecordsResult.ForUnavailable();
+        }
+
+        if (!named.Any()) {
+            return PersonalLinkRecordsResult.ForNone();
+        }
+
+        using (var timeLimit = CancellationTokenSource.CreateLinkedTokenSource(httpContext.RequestAborted)) {
+            timeLimit.CancelAfter(PlatformsConstants.PersonalLinks.TimeLimit);
+
+            try {
+                var models = await FetchModelsAsync(named, _personalLinkCookie.GetValue(), timeLimit.Token) ??
+                             await FetchModelsAsync(named, await RenewBearerAsync(named, timeLimit.Token), timeLimit.Token);
+
+                return models != null ? PersonalLinkRecordsResult.ForModels(models) : PersonalLinkRecordsResult.ForNone();
+            } catch (Exception) when (httpContext.RequestAborted.IsCancellationRequested) {
+                return PersonalLinkRecordsResult.ForUnavailable();
+            } catch (Exception ex) {
+                _logger.LogError(ex, "Could not load the records a personal link names: {Error}", ex.Message);
+
+                return PersonalLinkRecordsResult.ForUnavailable();
+            }
+        }
+    }
+
+    private Task<PersonalLinkRecordsResult> GetResultAsync() {
+        _result ??= FetchResultAsync();
+
+        return _result;
     }
 
     private bool IsRefused(CloudApiException exception) {

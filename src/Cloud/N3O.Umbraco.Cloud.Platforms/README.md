@@ -50,25 +50,33 @@ left out, and the state is JSON encoded as base64url.
 
 A personal link carries the person who receives it to a page personalised to them. It is any page
 address on the site with an account authorization as its `a` parameter. The site exchanges the
-authorization with N3O Cloud, keeps the bearer it gets back in the `UserCookie` for as long as the
-bearer lasts, and redirects to the same address without `a`. Each record the authorization names is
-added to that address by ID, as `sponsorship=<id>`, so a refresh or a second tab still shows it. Every
-other query parameter is kept. An authorization that has expired or isn't valid sets no cookie and
-names no record.
+authorization with N3O Cloud, keeps the bearer it gets back in the `PersonalLinkCookie` for as long as
+the bearer lasts, and redirects to the same address without `a`. Each record the authorization names
+is added to that address by ID, as `sponsorship=<id>`, so a refresh or a second tab still shows it.
+Every other query parameter is kept. An authorization that has expired or isn't valid sets no cookie
+and names no record.
+
+Only personal links read that bearer. It doesn't sign the visitor in to the rest of the site, and never
+replaces a sign-in they already have.
 
 The authorization itself is kept for the record it names, in an `HttpOnly` cookie that ends with the
 browser session; the ten kept last stay, so they never outgrow a request's headers. When the
-visitor's bearer has expired, or is another account's, the page exchanges
-the kept authorization again, so it goes on showing the record until the link expires.
-`IPersonalLinkAuthorizations` gives it to code that sends the visitor on to another page that accepts
-one. Redirect to that page from the server: a link written into the page puts the authorization
-within reach of the page's analytics.
+visitor's bearer has expired, or is another account's, the page exchanges the kept authorization
+again, so it goes on showing the record until the link expires. `IPersonalLinkAuthorizations` gives it
+to code that sends the visitor on to another page that accepts one. Redirect to that page from the
+server: a link written into the page puts the authorization within reach of the page's analytics.
 
 `IPersonalLinkRecords` gives a view the records the address names, as models: `account`,
 `sponsorship` and `beneficiary`. They are fetched with the visitor's own bearer, so an ID that
-belongs to another account gives no models, as does a missing or expired bearer. An
-`IPersonalLinkRecordType` adds another type of record: its query parameter, the reference type that
-stands for it in an authorization, and the models it fetches.
+belongs to another account gives no models. An `IPersonalLinkRecordType` adds another type of record:
+its query parameter, the reference type that stands for it in an authorization, and the models it
+fetches.
+
+A page waits up to five seconds for N3O Cloud. When it can't be reached, `IsUnavailableAsync` is true,
+so the page can ask the visitor to try again, which a missing record is not. A link opened at such a
+time is kept, and the page tries it again on each refresh.
+
+Record values are treated as text wherever a page prints them, from a view or from a placeholder.
 
 These pages are sent with `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`. A CDN
 rule that caches pages whatever their headers say must leave them out. The authorization is taken off
