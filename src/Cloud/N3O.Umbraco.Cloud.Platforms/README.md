@@ -45,3 +45,24 @@ An element link written into a page, which platforms.js opens on click, has the 
 `ElementLinkCategories` and `ElementLinkActions` value, the parameters (`ElementLinkParameters`
 names them) and an optional `DonationLinkState`. A parameter with no value is
 left out, and the state is JSON encoded as base64url.
+
+## Personal links
+
+A personal link carries the person who receives it to a page personalised to them. It is any page
+address on the site with an account authorization as its `a` parameter. The site exchanges the
+authorization with N3O Cloud, keeps the bearer it gets back in the `UserCookie` for as long as the
+bearer lasts, and redirects to the same address without `a`. Each record the authorization names is
+added to that address by ID, as `sponsorship=<id>`, so a refresh or a second tab still shows it. Every
+other query parameter is kept. An authorization that has expired or isn't valid sets no cookie and
+names no record.
+
+`IPersonalLinkRecords` gives a view the records the address names, as models: `account`,
+`sponsorship` and `beneficiary`. They are fetched with the visitor's own bearer, so an ID that
+belongs to another account gives no models, as does a missing or expired bearer. An
+`IPersonalLinkRecordType` adds another type of record: its query parameter, the reference type that
+stands for it in an authorization, and the models it fetches.
+
+These pages are sent with `Referrer-Policy: no-referrer` and `Cache-Control: private, no-store`. A CDN
+rule that caches pages whatever their headers say must leave them out. The authorization is taken off
+the request before the rest of the site handles it. ASP.NET's own request log, which a site keeps
+off by default, and a proxy in front of the site still see it.

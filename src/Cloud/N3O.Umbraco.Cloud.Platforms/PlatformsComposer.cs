@@ -22,6 +22,8 @@ public class PlatformsComposer : Composer {
         builder.Services.AddSingleton<IElementLinkFormatter, ElementLinkFormatter>();
         builder.Services.AddSingleton<IElementLinkRedirectAccessor, ElementLinkRedirectAccessor>();
         builder.Services.AddSingleton<INisab, Nisab>();
+        builder.Services.AddSingleton<IPersonalLinkExchange, PersonalLinkExchange>();
+        builder.Services.AddScoped<IPersonalLinkRecords, PersonalLinkRecords>();
         builder.Services.AddTransient<IPlatformsContentTypeSeeder, PlatformsContentTypeSeeder>();
         builder.Services.AddTransient<IPlatformsDataTypeSeeder, PlatformsDataTypeSeeder>();
         builder.Services.AddSingleton<IPlatformsLanguageResolver, PlatformsLanguageResolver>();
@@ -31,6 +33,7 @@ public class PlatformsComposer : Composer {
         builder.Services.AddSingleton<ITagHelperComponent, PlatformsTagHelperComponent>();
         builder.Services.AddSingleton<ITagValuesAccessor, TagValuesAccessor>();
         
+        builder.Services.AddScoped<PersonalLinkMiddleware>();
         builder.Services.AddScoped<PlatformsCdnFailureMiddleware>();
         builder.Services.AddScoped<PlatformsJsMiddleware>();
         builder.Services.AddScoped<PlatformsTemplatesMiddleware>();
@@ -38,12 +41,23 @@ public class PlatformsComposer : Composer {
         RegisterAll(t => t.ImplementsInterface<ICampaignIdProvider>(),
                     t => builder.Services.AddTransient(typeof(ICampaignIdProvider), t));
         
+        RegisterAll(t => t.ImplementsInterface<IPersonalLinkRecordType>(),
+                    t => builder.Services.AddTransient(typeof(IPersonalLinkRecordType), t));
+
         RegisterAll(t => t.ImplementsInterface<IPlatformsPageContentPublisher>(),
                     t => builder.Services.AddTransient(typeof(IPlatformsPageContentPublisher), t));
 
         RegisterAll(t => t.ImplementsInterface<IPlatformsPagesChangedHandler>(),
                     t => builder.Services.AddTransient(typeof(IPlatformsPagesChangedHandler), t));
         
+        builder.Services.Configure<UmbracoPipelineOptions>(opt => {
+            var filter = new UmbracoPipelineFilter(nameof(PersonalLinkMiddleware));
+
+            filter.PrePipeline = app => app.UseMiddlewareWhenRunning<PersonalLinkMiddleware>();
+
+            opt.AddFilter(filter);
+        });
+
         builder.Services.Configure<UmbracoPipelineOptions>(opt => {
             var filter = new UmbracoPipelineFilter(nameof(PlatformsCdnFailureMiddleware));
 

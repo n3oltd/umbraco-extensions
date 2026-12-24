@@ -121,6 +121,16 @@ public static class PlatformsConstants {
         public const string Sponsorship = "platformsSponsorshipOffering";
     }
 
+    public static class PersonalLinks {
+        public const string AuthorizationParameter = "a";
+
+        public static class Models {
+            public const string Account = "account";
+            public const string Beneficiary = "beneficiary";
+            public const string Sponsorship = "sponsorship";
+        }
+    }
+
     public static class Platforms {
         public const string Alias = "platforms";
     }
