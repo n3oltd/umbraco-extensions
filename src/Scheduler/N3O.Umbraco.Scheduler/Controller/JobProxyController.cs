@@ -7,6 +7,7 @@ using N3O.Umbraco.Mediator;
 using N3O.Umbraco.Parameters;
 using N3O.Umbraco.Scheduler.Models;
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace N3O.Umbraco.Scheduler.Controllers;
@@ -24,7 +25,7 @@ public class JobProxyController : ApiController {
     }
 
     [HttpPost("executeProxied")]
-    public async Task<ActionResult> ExecuteProxiedAsync(ProxyReq req) { 
+    public async Task<ActionResult> ExecuteProxiedAsync(ProxyReq req, CancellationToken cancellationToken) {
         if (!IsAuthorized()) {
             return Unauthorized();
         }
@@ -36,7 +37,7 @@ public class JobProxyController : ApiController {
                 _fluentParameters.Add(name, value);
             }
 
-            await _mediator.SendAsync(req.CommandType, typeof(None), model);
+            await _mediator.SendAsync(req.CommandType, typeof(None), model, cancellationToken);
 
             return Ok();
         } catch (Exception ex) {

@@ -89,6 +89,8 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
 
         var processedRecords = 0;
         for (var pageIndex = 0; true; pageIndex++) {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var query = publishedOnly
                             ? _coreScopeProvider.CreateQuery<IContent>().Where(x => x.ContentTypeId == contentType.Id &
                                                                                     x.Published == true)
@@ -107,7 +109,7 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
                     tableBuilder.AddValue(columnRange, converter.GetValue(content));
                 }
 
-                var contentProperties = _contentHelper.GetContentProperties(content);
+                var contentProperties = GetContentProperties(content, propertyInfos);
 
                 var columnOrder = 1000;
                 foreach (var propertyInfo in propertyInfos) {
@@ -166,6 +168,18 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
         }
 
         return None.Empty;
+    }
+
+    private ContentProperties GetContentProperties(IContent content, IEnumerable<UmbracoPropertyInfo> propertyInfos) {
+        var properties = content.Properties
+                                .Where(x => propertyInfos.Any(p => p.Type.Alias.EqualsInvariant(x.Alias)))
+                                .Select(x => (x.PropertyType, x.GetValue()));
+
+        return _contentHelper.GetContentProperties(content.Key,
+                                                   content.ParentId,
+                                                   content.Level,
+                                                   content.ContentType.Alias,
+                                                   properties);
     }
 
     private IReadOnlyDictionary<IColumnRange, IContentMetadataConverter> GetMetadataConverters(IEnumerable<ContentMetadata> contentMetadatas) {

@@ -76,30 +76,48 @@ public class ContentHelper : IContentHelper {
                                                   int level,
                                                   string contentTypeAlias,
                                                   IEnumerable<(IPropertyType Type, object Value)> properties) {
+        var contentTypes = new List<IContentType>();
+        var contentType = GetContentType(contentTypes, contentTypeAlias);
+
+        return GetContentProperties(contentTypes,
+                                    contentId,
+                                    parentId,
+                                    level,
+                                    contentTypeAlias,
+                                    contentType,
+                                    properties);
+    }
+
+    private ContentProperties GetContentProperties(List<IContentType> contentTypes,
+                                                   Guid contentId,
+                                                   int? parentId,
+                                                   int level,
+                                                   string contentTypeAlias,
+                                                   IContentType contentType,
+                                                   IEnumerable<(IPropertyType Type, object Value)> properties) {
         var contentProperties = new List<ContentProperty>();
         var elementsProperties = new List<ElementsProperty>();
-        var contentType = _contentTypeService.Value.Get(contentTypeAlias);
         var compositionAliases = contentType.OrEmpty(x => x.CompositionAliases());
 
         foreach (var property in properties) {
             if (property.Type.IsBlockList() || property.Type.IsBlockGrid()) {
                 var (blockListOrGrid, json) = GetJsonPropertyValue(property.Value);
                     
-                var elements = GetContentPropertiesForBlockListOrGrid((JObject) blockListOrGrid);
+                var elements = GetContentPropertiesForBlockListOrGrid(contentTypes, (JObject) blockListOrGrid);
                 var elementsProperty = new ElementsProperty(contentType, property.Type, elements, json);
                 
                 elementsProperties.Add(elementsProperty);
             } else if (property.Type.IsNestedContent()) {
                 var (nestedContents, json) = GetJsonPropertyValue(property.Value);
                     
-                var elements = GetContentPropertiesForNestedContent(nestedContents);
+                var elements = GetContentPropertiesForNestedContent(contentTypes, nestedContents);
                 var elementsProperty = new ElementsProperty(contentType, property.Type, elements, json);
                 
                 elementsProperties.Add(elementsProperty);
             } else if (property.Type.IsPerplexBlocks()) {
                 var (blockContent, json) = GetJsonPropertyValue(property.Value);
 
-                var elements = GetContentPropertiesForBlockContent(blockContent);
+                var elements = GetContentPropertiesForBlockContent(contentTypes, blockContent);
                 var elementsProperty = new ElementsProperty(contentType, property.Type, elements, json);
                 
                 elementsProperties.Add(elementsProperty);
@@ -185,7 +203,8 @@ public class ContentHelper : IContentHelper {
         return descendants;
     }
 
-    private IReadOnlyList<ContentProperties> GetContentPropertiesForBlockContent(JToken blockContent) {
+    private IReadOnlyList<ContentProperties> GetContentPropertiesForBlockContent(List<IContentType> contentTypes,
+                                                                                 JToken blockContent) {
         var contentProperties = new List<ContentProperties>();
         
         if (blockContent == null) {
@@ -196,23 +215,24 @@ public class ContentHelper : IContentHelper {
             var content = block["content"];
 
             if (content is JArray jArray) {
-                contentProperties.AddRange(GetContentPropertiesForNestedContent(jArray.Single()));
+                contentProperties.AddRange(GetContentPropertiesForNestedContent(contentTypes, jArray.Single()));
             } else {
-                contentProperties.AddRange(GetContentPropertiesForNestedContent(content));
+                contentProperties.AddRange(GetContentPropertiesForNestedContent(contentTypes, content));
             }
         }
 
         return contentProperties;
     }
     
-    private IReadOnlyList<ContentProperties> GetContentPropertiesForBlockListOrGrid(JObject blockListOrGrid) {
+    private IReadOnlyList<ContentProperties> GetContentPropertiesForBlockListOrGrid(List<IContentType> contentTypes,
+                                                                                    JObject blockListOrGrid) {
         var contentProperties = new List<ContentProperties>();
         
         if (blockListOrGrid?.TryGetValue("contentData", StringComparison.InvariantCultureIgnoreCase, out var contentData) == true) {
             foreach (var block in contentData.OrEmpty()) {
                 if (block is JArray jArray) {
                     foreach (JObject jObject in jArray) {
-                        contentProperties.Add(GetContentPropertiesForBlockListOrGridElement(jObject));
+                        contentProperties.Add(GetContentPropertiesForBlockListOrGridElement(contentTypes, jObject));
                     }
                 }
             }
@@ -221,10 +241,11 @@ public class ContentHelper : IContentHelper {
         return contentProperties;
     }
     
-    private ContentProperties GetContentPropertiesForBlockListOrGridElement(JObject element) {
+    private ContentProperties GetContentPropertiesForBlockListOrGridElement(List<IContentType> contentTypes,
+                                                                            JObject element) {
         var id = UdiParser.Parse((string) element["udi"]).ToId().GetValueOrThrow();
         var contentTypeKey = Guid.Parse((string) element["contentTypeKey"]);
-        var contentType = _contentTypeService.Value.Get(contentTypeKey);
+        var contentType = GetContentType(contentTypes, contentTypeKey);
 
         var properties = new List<(IPropertyType, object)>();
             
@@ -236,33 +257,35 @@ public class ContentHelper : IContentHelper {
             }
         }
             
-        return GetContentProperties(id, null, -1, contentType.Alias, properties);
+        return GetContentProperties(contentTypes, id, null, -1, contentType.Alias, contentType, properties);
     }
 
-    private IReadOnlyList<ContentProperties> GetContentPropertiesForNestedContent(JToken nestedContent) {
+    private IReadOnlyList<ContentProperties> GetContentPropertiesForNestedContent(List<IContentType> contentTypes,
+                                                                                  JToken nestedContent) {
         var contentProperties = new List<ContentProperties>();
 
         if (nestedContent == null) {
             return contentProperties;
         } else if (nestedContent is JValue jValue) {
             if (jValue.Value is string json && json.HasValue()) {
-                return GetContentPropertiesForNestedContent((JToken) JsonConvert.DeserializeObject(json));
+                return GetContentPropertiesForNestedContent(contentTypes, (JToken) JsonConvert.DeserializeObject(json));
             }
         } else if (nestedContent is JArray jArray) {
             foreach (var element in jArray.OrEmpty()) {
-                contentProperties.Add(GetContentPropertiesForNestedContentElement((JObject) element));
+                contentProperties.Add(GetContentPropertiesForNestedContentElement(contentTypes, (JObject) element));
             }
         } else {
-            contentProperties.Add(GetContentPropertiesForNestedContentElement((JObject) nestedContent));
+            contentProperties.Add(GetContentPropertiesForNestedContentElement(contentTypes, (JObject) nestedContent));
         }
 
         return contentProperties;
     }
 
-    private ContentProperties GetContentPropertiesForNestedContentElement(JObject element) {
+    private ContentProperties GetContentPropertiesForNestedContentElement(List<IContentType> contentTypes,
+                                                                          JObject element) {
         var id = Guid.Parse((string) element["key"]);
         var contentTypeAlias = (string) element["ncContentTypeAlias"];
-        var contentType = _contentTypeService.Value.Get(contentTypeAlias);
+        var contentType = GetContentType(contentTypes, contentTypeAlias);
 
         var properties = new List<(IPropertyType, object)>();
             
@@ -272,7 +295,33 @@ public class ContentHelper : IContentHelper {
             properties.Add((propertyType, propertyValue?.ConvertToObject()));
         }
             
-        return GetContentProperties(id, null, -1, contentTypeAlias, properties);
+        return GetContentProperties(contentTypes, id, null, -1, contentTypeAlias, contentType, properties);
+    }
+
+    private IContentType GetContentType(List<IContentType> contentTypes, string alias) {
+        return GetContentType(contentTypes,
+                              x => x.Alias.EqualsInvariant(alias),
+                              () => _contentTypeService.Value.Get(alias));
+    }
+
+    private IContentType GetContentType(List<IContentType> contentTypes, Guid key) {
+        return GetContentType(contentTypes, x => x.Key == key, () => _contentTypeService.Value.Get(key));
+    }
+
+    private IContentType GetContentType(List<IContentType> contentTypes,
+                                        Func<IContentType, bool> isMatch,
+                                        Func<IContentType> getContentType) {
+        var contentType = contentTypes.FirstOrDefault(isMatch);
+
+        if (contentType == null) {
+            contentType = getContentType();
+
+            if (contentType != null) {
+                contentTypes.Add(contentType);
+            }
+        }
+
+        return contentType;
     }
     
     private (JToken, string) GetJsonPropertyValue(object propertyValue) {
