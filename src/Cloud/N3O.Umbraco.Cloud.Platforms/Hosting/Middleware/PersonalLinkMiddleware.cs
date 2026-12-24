@@ -18,15 +18,18 @@ public class PersonalLinkMiddleware : IMiddleware {
     private static readonly Regex AuthorizationPattern = new("^[A-Za-z0-9_-]{51,2048}$", RegexOptions.CultureInvariant);
 
     private readonly ILogger<PersonalLinkMiddleware> _logger;
+    private readonly IPersonalLinkAuthorizations _personalLinkAuthorizations;
     private readonly IPersonalLinkExchange _personalLinkExchange;
     private readonly IReadOnlyList<IPersonalLinkRecordType> _recordTypes;
     private readonly UserCookie _userCookie;
 
     public PersonalLinkMiddleware(ILogger<PersonalLinkMiddleware> logger,
+                                  IPersonalLinkAuthorizations personalLinkAuthorizations,
                                   IPersonalLinkExchange personalLinkExchange,
                                   IEnumerable<IPersonalLinkRecordType> recordTypes,
                                   UserCookie userCookie) {
         _logger = logger;
+        _personalLinkAuthorizations = personalLinkAuthorizations;
         _personalLinkExchange = personalLinkExchange;
         _recordTypes = recordTypes.ToList();
         _userCookie = userCookie;
@@ -48,7 +51,7 @@ public class PersonalLinkMiddleware : IMiddleware {
             if (session != null) {
                 _userCookie.SetValue(context.Response.Cookies, session.BearerToken, session.Lifetime);
 
-                NameRecords(request, session.References);
+                NameRecords(request, session.References, accountAuthorization);
             }
 
             context.Response.Redirect(GetAddress(request));
@@ -90,13 +93,17 @@ public class PersonalLinkMiddleware : IMiddleware {
         response.Headers["Referrer-Policy"] = "no-referrer";
     }
 
-    private void NameRecords(HttpRequest request, IReadOnlyList<PersonalLinkReference> references) {
+    private void NameRecords(HttpRequest request,
+                             IReadOnlyList<PersonalLinkReference> references,
+                             string accountAuthorization) {
         foreach (var recordType in _recordTypes) {
             var reference = references.FirstOrDefault(x => x.Type.EqualsInvariant(recordType.ReferenceType));
 
             if (reference != null) {
                 request.QueryString = Without(request.Query, recordType.Parameter).Add(recordType.Parameter,
                                                                                        reference.Id.ToString());
+
+                _personalLinkAuthorizations.Keep(reference.Id, accountAuthorization);
             }
         }
     }

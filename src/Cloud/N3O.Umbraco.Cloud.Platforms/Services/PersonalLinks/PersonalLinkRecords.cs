@@ -23,6 +23,8 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
     private readonly Lazy<ClientFactory<PlatformsConnectClient>> _clientFactory;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<PersonalLinkRecords> _logger;
+    private readonly IPersonalLinkAuthorizations _personalLinkAuthorizations;
+    private readonly IPersonalLinkExchange _personalLinkExchange;
     private readonly IReadOnlyList<IPersonalLinkRecordType> _recordTypes;
     private readonly UserCookie _userCookie;
     private Task<IReadOnlyDictionary<string, object>> _models;
@@ -30,11 +32,15 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
     public PersonalLinkRecords(Lazy<ClientFactory<PlatformsConnectClient>> clientFactory,
                                IHttpContextAccessor httpContextAccessor,
                                ILogger<PersonalLinkRecords> logger,
+                               IPersonalLinkAuthorizations personalLinkAuthorizations,
+                               IPersonalLinkExchange personalLinkExchange,
                                IEnumerable<IPersonalLinkRecordType> recordTypes,
                                UserCookie userCookie) {
         _clientFactory = clientFactory;
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
+        _personalLinkAuthorizations = personalLinkAuthorizations;
+        _personalLinkExchange = personalLinkExchange;
         _recordTypes = recordTypes.ToList();
         _userCookie = userCookie;
     }
@@ -63,10 +69,31 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
         var named = _recordTypes.Select(x => (RecordType: x, Id: EntityId.TryParse(query?[x.Parameter])))
                                 .Where(x => x.Id != null)
                                 .ToList();
-        var bearerToken = named.Any() ? _userCookie.GetValue() : null;
 
-        if (!bearerToken.HasValue()) {
+        if (!named.Any()) {
             return None;
+        }
+
+        try {
+            return await FetchModelsAsync(named, _userCookie.GetValue(), cancellationToken) ??
+                   await FetchModelsAsync(named, await RenewBearerAsync(named, cancellationToken), cancellationToken) ??
+                   None;
+        } catch (OperationCanceledException ex) {
+            _logger.LogWarning(ex, "Timed out loading the records a personal link names");
+
+            return None;
+        } catch (Exception ex) {
+            _logger.LogError(ex, "Could not load the records a personal link names: {Error}", ex.Message);
+
+            return None;
+        }
+    }
+
+    private async Task<IReadOnlyDictionary<string, object>> FetchModelsAsync(IReadOnlyList<(IPersonalLinkRecordType RecordType, EntityId Id)> named,
+                                                                             string bearerToken,
+                                                                             CancellationToken cancellationToken) {
+        if (!bearerToken.HasValue()) {
+            return null;
         }
 
         try {
@@ -86,15 +113,7 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
 
             return models;
         } catch (CloudApiException ex) when (IsRefused(ex)) {
-            return None;
-        } catch (OperationCanceledException ex) {
-            _logger.LogWarning(ex, "Timed out loading the records a personal link names");
-
-            return None;
-        } catch (Exception ex) {
-            _logger.LogError(ex, "Could not load the records a personal link names: {Error}", ex.Message);
-
-            return None;
+            return null;
         }
     }
 
@@ -102,5 +121,19 @@ public class PersonalLinkRecords : IPersonalLinkRecords {
         var status = (HttpStatusCode) exception.GetProblemDetails(null).Status;
 
         return status.IsAnyOf(HttpStatusCode.Unauthorized, HttpStatusCode.Forbidden, HttpStatusCode.NotFound);
+    }
+
+    private async Task<string> RenewBearerAsync(IReadOnlyList<(IPersonalLinkRecordType RecordType, EntityId Id)> named,
+                                                CancellationToken cancellationToken) {
+        var accountAuthorization = named.Select(x => _personalLinkAuthorizations.Get(x.Id))
+                                        .FirstOrDefault(x => x.HasValue());
+
+        if (!accountAuthorization.HasValue()) {
+            return null;
+        }
+
+        var session = await _personalLinkExchange.ExchangeAsync(accountAuthorization, cancellationToken);
+
+        return session?.BearerToken;
     }
 }

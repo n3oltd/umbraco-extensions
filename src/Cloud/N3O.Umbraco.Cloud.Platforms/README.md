@@ -56,6 +56,13 @@ added to that address by ID, as `sponsorship=<id>`, so a refresh or a second tab
 other query parameter is kept. An authorization that has expired or isn't valid sets no cookie and
 names no record.
 
+The authorization itself is kept for the record it names, in an `HttpOnly` cookie that ends with the
+browser session. When the visitor's bearer has expired, or is another account's, the page exchanges
+the kept authorization again, so it goes on showing the record until the link expires.
+`IPersonalLinkAuthorizations` gives it to code that sends the visitor on to another page that accepts
+one. Redirect to that page from the server: a link written into the page puts the authorization
+within reach of the page's analytics.
+
 `IPersonalLinkRecords` gives a view the records the address names, as models: `account`,
 `sponsorship` and `beneficiary`. They are fetched with the visitor's own bearer, so an ID that
 belongs to another account gives no models, as does a missing or expired bearer. An
