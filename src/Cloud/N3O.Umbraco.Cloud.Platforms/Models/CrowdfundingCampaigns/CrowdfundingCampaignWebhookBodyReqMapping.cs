@@ -12,6 +12,7 @@ using Umbraco.Extensions;
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
 public class CrowdfundingCampaignWebhookBodyReqMapping : IMapDefinition {
+    public const string AllowedOfferingsContext = nameof(AllowedOfferingsContext);
     public const string CampaignKeyContext = nameof(CampaignKeyContext);
     public const string CrowdfunderPageContentContext = nameof(CrowdfunderPageContentContext);
     public const string CrowdfundingCampaignPageContentContext = nameof(CrowdfundingCampaignPageContentContext);
@@ -33,7 +34,10 @@ public class CrowdfundingCampaignWebhookBodyReqMapping : IMapDefinition {
     }
 
     private CrowdfundingCampaignReq GetCrowdfundingCampaignReq(CrowdfundingCampaignContent src, MapperContext ctx) {
+        var allowedOfferings = (IEnumerable<OfferingContent>) ctx.Items[AllowedOfferingsContext];
+
         var req = new CrowdfundingCampaignReq();
+        req.AllowedOfferingIds = allowedOfferings.Select(x => x.Key.ToString()).ToList();
         req.Enable = true;
 
         var items = new List<StoredContentReq>();

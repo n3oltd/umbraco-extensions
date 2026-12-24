@@ -27,10 +27,6 @@ public class FeedbackCrossSellValidator : CrossSellValidator {
         return GetFeedbackScheme(content).HasAnyLockedPrice();
     }
 
-    protected override bool HasLockedPrice(ContentProperties content) {
-        return GetFeedbackScheme(content).HasLockedPrice();
-    }
-
     private FeedbackScheme GetFeedbackScheme(ContentProperties content) {
         return content.GetPropertyByAlias(AliasHelper<FeedbackDonationFormStateContent>.PropertyAlias(x => x.Scheme))
                       .IfNotNull(x => ContentHelper.GetLookupValue<FeedbackScheme>(_lookups, x));
