@@ -57,7 +57,8 @@ other query parameter is kept. An authorization that has expired or isn't valid 
 names no record.
 
 The authorization itself is kept for the record it names, in an `HttpOnly` cookie that ends with the
-browser session. When the visitor's bearer has expired, or is another account's, the page exchanges
+browser session; the ten kept last stay, so they never outgrow a request's headers. When the
+visitor's bearer has expired, or is another account's, the page exchanges
 the kept authorization again, so it goes on showing the record until the link expires.
 `IPersonalLinkAuthorizations` gives it to code that sends the visitor on to another page that accepts
 one. Redirect to that page from the server: a link written into the page puts the authorization
