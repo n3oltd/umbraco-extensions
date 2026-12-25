@@ -36,11 +36,9 @@ public class WebhooksController : ApiController {
     }
 
     private bool IsAuthorized(string hookId) {
-        var secretKey = WebhookReceivers.GetSecretKey(hookId);
-        var secret = secretKey.HasValue() ? _configuration[secretKey] : null;
+        var settingKey = hookId.HasValue() ? WebhookReceivers.GetSettingKey(hookId) : null;
 
-        Request.Headers.TryGetValue(WebhooksConstants.HttpHeaders.WebhookSecret, out var suppliedSecret);
-
-        return secret.HasValue() && suppliedSecret.ToString().EqualsSecret(secret);
+        return settingKey.HasValue() &&
+               Request.HasKey(WebhooksConstants.HttpHeaders.WebhookSecret, _configuration[settingKey]);
     }
 }
