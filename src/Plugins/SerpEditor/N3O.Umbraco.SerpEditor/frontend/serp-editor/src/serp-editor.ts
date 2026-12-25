@@ -132,6 +132,7 @@ export class N3oSerpEditorElement extends UmbAuthFetchMixin(UmbElementMixin(HTML
                 authFetch: this.authFetch,
                 onChange: (value: SerpValue) => {
                     this.#value = value;
+                    this.#render();
                     this.dispatchEvent(new UmbChangeEvent());
                 },
             }),
