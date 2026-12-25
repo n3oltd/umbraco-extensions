@@ -18,21 +18,18 @@ using static N3O.Umbraco.Data.DataConstants.Webhooks;
 
 namespace N3O.Umbraco.Data.Webhooks;
 
-[WebhookReceiver(HookIds.ExternalRecords)]
+[WebhookReceiver(HookIds.ExternalRecords, SecretKeys.ExternalRecords)]
 public class ExternalRecordsReceiver : WebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
-    private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
-                                   IRepository<ExternalRecord> repository,
-                                   ExternalRecordsSettings settings) {
+                                   IRepository<ExternalRecord> repository) {
         _jsonProvider = jsonProvider;
         _locker = locker;
         _repository = repository;
-        _settings = settings;
     }
 
     protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
@@ -56,10 +53,6 @@ public class ExternalRecordsReceiver : WebhookReceiver {
                 await PublishAsync(externalRecord, source, key, data);
             }
         }
-    }
-
-    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        return Task.FromResult(payload.HasSecret(_settings.SharedSecret));
     }
 
     private bool IsPublished(string eventType) {

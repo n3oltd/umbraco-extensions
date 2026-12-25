@@ -7,6 +7,7 @@ using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Validators;
@@ -18,6 +19,7 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
     private static readonly string LockedGiftTypeAlias = AliasHelper<OfferingContent>.PropertyAlias(x => x.LockedGiftType);
     private static readonly string OneTimeSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.OneTimeSuggestedAmounts);
     private static readonly string RecurringSuggestedAmountsAlias = AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.RecurringSuggestedAmounts);
+    private static readonly string SuggestedAmountAlias = AliasHelper<DonationFormStateSuggestedAmountElement>.PropertyAlias(x => x.Amount);
 
     private readonly ILookups _lookups;
 
@@ -47,6 +49,13 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
     private DonationItem GetDonationItem(ContentProperties content) {
         return content.GetPropertyByAlias(AliasHelper<FundDonationFormStateContent>.PropertyAlias(x => x.DonationItem))
                       .IfNotNull(x => ContentHelper.GetLookupValue<DonationItem>(_lookups, x));
+    }
+
+    private decimal? GetRepeatedAmount(IEnumerable<DonationFormStateSuggestedAmountElement> suggestedAmounts) {
+        return suggestedAmounts.Where(x => x.Content().GetProperty(SuggestedAmountAlias)?.HasValue() == true)
+                               .GroupBy(x => x.Amount)
+                               .FirstOrDefault(x => x.Count() > 1)
+                               ?.Key;
     }
 
     private bool IsInGivingCampaign(ContentProperties content) {
@@ -122,6 +131,12 @@ public class FundDonationFormStateValidator : DonationFormStateValidator<FundDon
 
             if (!donationItem.AllowedGivingTypes.OrEmpty().Contains(givingType)) {
                 ErrorResult(property, $"{donationItem.Name} does not allow {givingType.Name.Quote()} so these price handles are not permitted");
+            }
+
+            var repeatedAmount = GetRepeatedAmount(suggestedAmounts);
+
+            if (repeatedAmount != null) {
+                ErrorResult(property, $"has the amount {repeatedAmount:0.##} listed more than once");
             }
         }
     }

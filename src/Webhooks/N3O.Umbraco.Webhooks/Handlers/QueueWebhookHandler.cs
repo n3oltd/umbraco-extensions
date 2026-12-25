@@ -72,7 +72,9 @@ public class QueueWebhookHandler : IRequestHandler<QueueWebhookCommand, None, No
 
         var headerData = new Dictionary<string, string>();
         foreach (var header in httpRequest.Headers) {
-            headerData.Add(header.Key, GetHeaderValue(header.Key, header.Value.First()));
+            if (!header.Key.EqualsInvariant(WebhooksConstants.HttpHeaders.WebhookSecret)) {
+                headerData.Add(header.Key, header.Value.First());
+            }
         }
 
         var queryData = new Dictionary<string, string>();
@@ -95,9 +97,5 @@ public class QueueWebhookHandler : IRequestHandler<QueueWebhookCommand, None, No
         }
 
         return new WebhookPayload(hookId, timestamp, remoteIp, headerData, postData, queryData, routeSegments, body);
-    }
-
-    private string GetHeaderValue(string name, string value) {
-        return name.EqualsInvariant(WebhooksConstants.HttpHeaders.WebhookSecret) ? value.Sha256() : value;
     }
 }
