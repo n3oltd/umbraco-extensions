@@ -18,8 +18,8 @@ using static N3O.Umbraco.Data.DataConstants.Webhooks;
 
 namespace N3O.Umbraco.Data.Webhooks;
 
-[WebhookReceiver(HookIds.ExternalRecords, SecretKeys.ExternalRecords)]
-public class ExternalRecordsReceiver : WebhookReceiver {
+[WebhookReceiver(HookIds.ExternalRecords, DataConstants.Configuration.ExternalRecordsSecret)]
+public class ExternalRecordsReceiver : IWebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
@@ -32,7 +32,7 @@ public class ExternalRecordsReceiver : WebhookReceiver {
         _repository = repository;
     }
 
-    protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+    public async Task HandleAsync(WebhookPayload payload, CancellationToken cancellationToken) {
         var eventType = payload.GetEventType();
         var webhookExternalRecord = payload.GetBody<WebhookExternalRecord>(_jsonProvider);
 

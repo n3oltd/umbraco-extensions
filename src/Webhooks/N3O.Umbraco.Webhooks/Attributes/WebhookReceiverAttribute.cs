@@ -4,11 +4,11 @@ namespace N3O.Umbraco.Webhooks.Attributes;
 
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = true)]
 public class WebhookReceiverAttribute : Attribute {
-    public WebhookReceiverAttribute(string hookId, string secretKey) {
+    public WebhookReceiverAttribute(string hookId, string settingKey) {
         HookId = hookId;
-        SecretKey = secretKey;
+        SettingKey = settingKey;
     }
 
     public string HookId { get; }
-    public string SecretKey { get; }
+    public string SettingKey { get; }
 }

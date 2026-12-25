@@ -11,6 +11,10 @@ public static class DataConstants {
         public const string Imports = "Imports";
     }
 
+    public static class Configuration {
+        public const string ExternalRecordsSecret = "N3O:ExternalRecords:SharedSecret";
+    }
+
     public static class ContentTypes {
         public static readonly string Csv = "text/csv";
         public static readonly string Excel = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -92,10 +96,6 @@ public static class DataConstants {
 
         public static class HookIds {
             public const string ExternalRecords = nameof(ExternalRecords);
-        }
-
-        public static class SecretKeys {
-            public const string ExternalRecords = "N3O:ExternalRecords:SharedSecret";
         }
     }
 }
