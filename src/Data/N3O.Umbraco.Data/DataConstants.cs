@@ -76,16 +76,4 @@ public static class DataConstants {
             public const string PrimaryKey = "PK_N3O_Imports";
         }
     }
-
-    public static class Webhooks {
-        public static class HookIds {
-            public const string Import = nameof(Import);
-        }
-        
-        public static class Headers {
-            public static readonly string ContentId = "N3O-Import-Content-Id";
-            public static readonly string Name = "N3O-Import-Name";
-            public static readonly string Replaces = "N3O-Import-Replaces";
-        }
-    }
 }
