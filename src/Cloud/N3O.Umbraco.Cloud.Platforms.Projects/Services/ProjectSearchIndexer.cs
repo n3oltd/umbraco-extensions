@@ -14,7 +14,7 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
-public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocument>, ISearchIndexer {
+public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocument> {
     private const string ClassificationAlias = "classification";
     private const string EndAlias = "end";
     private const string PeopleHelpedAlias = "peopleHelped";
@@ -24,7 +24,6 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     private readonly IExternalValues _externalValues;
     private readonly IMediaUrl _mediaUrl;
     private readonly IProjectRecords _projectRecords;
-    private ProjectRecord _projectRecord;
 
     public ProjectSearchIndexer(ITypesenseClient typesenseClient,
                                 ISearchDocumentBuilder<ProjectDocument> searchDocumentBuilder,
@@ -38,57 +37,52 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
         _projectRecords = projectRecords;
     }
 
-    bool ISearchIndexer.CanIndex(IPublishedContent content) {
+    public override bool CanIndex(IPublishedContent content) {
         return CanIndex(content.ContentType.Alias);
-    }
-
-    async Task ISearchIndexer.IndexAsync(IPublishedContent content, string culture) {
-        var variationContext = culture.HasValue() ? new VariationContext(culture) : null;
-
-        _projectRecord = await _projectRecords.GetAsync(content.As<ProjectContent>(variationContext));
-
-        if (_projectRecord?.IsPublished == true) {
-            await base.IndexAsync(content, culture);
-        } else if (!culture.HasValue()) {
-            await DeleteAsync(content.Key);
-        }
     }
 
     protected override async Task ProcessContentAsync(ISearchDocumentBuilder<ProjectDocument> builder,
                                                       IPublishedContent content) {
         var project = content.As<ProjectContent>();
+        var projectRecord = await _projectRecords.GetAsync(project);
+        var beneficiaryGroups = project.BeneficiaryGroups.OrEmpty().Select(x => x.Name).ToList();
         var classification = await GetExternalValueAsync<string>(content, ClassificationAlias);
         var collectionIds = project.Collection.Select(x => x.Key.ToString()).ToList();
         var end = await GetExternalValueAsync<LocalDate?>(content, EndAlias);
-        var fundDimensions = _projectRecord.FundDimensions;
         var peopleHelped = await GetExternalValueAsync<decimal?>(content, PeopleHelpedAlias);
         var province = await GetExternalValueAsync<string>(content, ProvinceAlias);
         var start = await GetExternalValueAsync<LocalDate?>(content, StartAlias);
         var thumbnailUrl = project.Image.IfNotNull(x => _mediaUrl.GetMediaUrl(x));
 
-        builder.Set(projectDocument => projectDocument.Classification = classification.TrimOrNull());
+        builder.Set(projectDocument => projectDocument.BeneficiaryGroups = beneficiaryGroups);
         builder.Set(projectDocument => projectDocument.Code = project.Code);
         builder.Set(projectDocument => projectDocument.CollectionIds = collectionIds);
+        builder.Set(projectDocument => projectDocument.Country = projectRecord.Location.TrimOrNull());
         builder.Set(projectDocument => projectDocument.CreatedAt = content.CreateDate.ToInstant());
         builder.Set(projectDocument => projectDocument.DeliveryWeeks = GetDeliveryWeeks(start, end));
-        builder.Set(projectDocument => projectDocument.Dimension1 = fundDimensions.Dimension1);
-        builder.Set(projectDocument => projectDocument.Dimension2 = fundDimensions.Dimension2);
-        builder.Set(projectDocument => projectDocument.Dimension3 = fundDimensions.Dimension3);
-        builder.Set(projectDocument => projectDocument.Dimension4 = fundDimensions.Dimension4);
         builder.Set(projectDocument => projectDocument.End = end);
-        builder.Set(projectDocument => projectDocument.Name = _projectRecord.Name);
+        builder.Set(projectDocument => projectDocument.Name = projectRecord.Name);
         builder.Set(projectDocument => projectDocument.PageUrl = content.AbsoluteUrl());
         builder.Set(projectDocument => projectDocument.PeopleHelped = (int?) peopleHelped);
-        builder.Set(projectDocument => projectDocument.Province = province.TrimOrNull());
+        builder.Set(projectDocument => projectDocument.ProjectType = classification.TrimOrNull());
+        builder.Set(projectDocument => projectDocument.Region = province.TrimOrNull());
         builder.Set(projectDocument => projectDocument.SortOrder = content.SortOrder);
         builder.Set(projectDocument => projectDocument.Start = start);
+        builder.Set(projectDocument => projectDocument.Stipulations = projectRecord.Stipulations);
         builder.Set(projectDocument => projectDocument.Summary = project.Summary.TrimOrNull());
+        builder.Set(projectDocument => projectDocument.Theme = projectRecord.Theme.TrimOrNull());
         builder.Set(projectDocument => projectDocument.ThumbnailUrl = thumbnailUrl);
         builder.Set(projectDocument => projectDocument.Title = project.Title.TrimOrNull());
     }
 
+    protected override async Task<bool> ShouldIndexAsync(IPublishedContent content) {
+        var projectRecord = await _projectRecords.GetAsync(content.As<ProjectContent>());
+
+        return projectRecord?.IsPublished == true;
+    }
+
     private int? GetDeliveryWeeks(LocalDate? start, LocalDate? end) {
-        if (start == null || end == null || end < start) {
+        if (start == null || end == null || end <= start) {
             return null;
         }
 

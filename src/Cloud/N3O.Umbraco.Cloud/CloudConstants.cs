@@ -14,6 +14,7 @@ public static class CloudConstants {
 
     public static class Configuration {
         public const string CdnCacheSection = "CdnCache";
+        public const string WebhookSecret = "N3O:Engage:WebhookSecret";
     }
 
     public static class Environment {

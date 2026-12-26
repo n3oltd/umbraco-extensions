@@ -11,6 +11,7 @@ using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.Services;
 using Umbraco.Community.Contentment.DataEditors;
 using SettingsAliases = N3O.Umbraco.Content.AliasHelper<N3O.Umbraco.Search.Typesense.Content.CollectionSearchContent>;
+using TagsAliases = N3O.Umbraco.Content.AliasHelper<N3O.Umbraco.Search.Typesense.Content.SearchTagsContent>;
 
 namespace N3O.Umbraco.Search.Typesense;
 
@@ -25,6 +26,7 @@ public class CollectionSearchSchema : IAsyncComponent {
     private const string PlaceholderDataType = "Collection Search Placeholder";
     private const string RangesDataType = "Collection Search Facet Ranges";
     private const string SortOptionsDataType = "Collection Search Sort Options";
+    private const string TagsDataType = "Searchable Tags";
     private const string TextSearchDataType = "Collection Search Text Search";
 
     private readonly IContentTypeEditor _contentTypes;
@@ -47,6 +49,7 @@ public class CollectionSearchSchema : IAsyncComponent {
         EnsurePicker<SearchFacetFieldDataSource>(FieldDataType);
         EnsurePicker<SearchIndexDataSource>(IndexDataType, allowClear: true);
         EnsureSortOptions();
+        EnsureTags();
         EnsureTextSearch();
         EnsureTextBox(FacetLabelDataType, 30);
         EnsureTextBox(PlaceholderDataType, 60);
@@ -57,6 +60,8 @@ public class CollectionSearchSchema : IAsyncComponent {
         EnsureFacet();
         EnsureBlockList<FacetItemElement>(FacetsDataType, 6);
         EnsureComposition();
+        EnsureTagFilter();
+        EnsureTagsComposition();
 
         return Task.CompletedTask;
     }
@@ -189,6 +194,61 @@ public class CollectionSearchSchema : IAsyncComponent {
             designer.InFolder(Folder);
             designer.Save();
         }
+    }
+
+    private void EnsureTagFilter() {
+        var alias = SettingsAliases.ContentTypeAlias();
+        var filterTagsAlias = SettingsAliases.PropertyAlias(x => x.FilterTags);
+        var existing = _contentTypes.Find(alias);
+
+        if (existing.PropertyTypeExists(filterTagsAlias)) {
+            return;
+        }
+
+        var designer = _contentTypes.ForExisting(alias);
+
+        designer.WithId(existing.Key);
+
+        var tags = designer.Tab("Search").Group("Tags");
+
+        tags.ContentmentListItems(filterTagsAlias).DataType(TagsDataType)
+            .Description("Lists everything with these tags instead of the items picked for this collection. " +
+                         "Leave a value empty to match the tag whatever its value.");
+        tags.Toggle(SettingsAliases.PropertyAlias(x => x.MatchAllFilterTags))
+            .Description("List only items with all of these tags. Otherwise any one of them is enough.");
+
+        designer.Save();
+    }
+
+    private void EnsureTags() {
+        if (_dataTypes.Find(TagsDataType) == null) {
+            var designer = _dataTypes.NewContentmentListItems(TagsDataType);
+
+            designer.WithDeterministicId(TagsDataType);
+            designer.InFolder(Folder);
+            designer.Save();
+        }
+    }
+
+    private void EnsureTagsComposition() {
+        var alias = TagsAliases.ContentTypeAlias();
+
+        if (_contentTypes.Find(alias) != null) {
+            return;
+        }
+
+        var designer = _contentTypes.NewElement("Search Tags", alias);
+
+        designer.WithDeterministicId();
+        designer.InFolder(Folder);
+
+        designer.Tab("Search")
+                .ContentmentListItems(TagsAliases.PropertyAlias(x => x.SearchableTags)).DataType(TagsDataType)
+                .Name("Tags")
+                .Description("The name is the tag and the value is optional. A name can be used more than once. " +
+                             "Tags aren't private: a visitor's browser can read them.");
+
+        designer.Save();
     }
 
     private void EnsureTextBox(string name, int maxChars) {

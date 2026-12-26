@@ -11,12 +11,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class PlatformsProjectsComposer : Composer {
     public override void Compose(IUmbracoBuilder builder) {
-        var section = builder.Config.GetSection(PlatformsProjectsConstants.Configuration.ProjectsSection);
-
-        builder.Services.Configure<ProjectsOptions>(section);
+        builder.Services.Configure<ProjectsOptions>(builder.Config.GetSection(ProjectsOptions.SectionName));
 
         builder.Services.AddTransient<IProjectRecords, ProjectRecords>();
-        builder.Services.AddTransient<IProjectsFinder, ProjectsFinder>();
 
         TypesenseHelper.RegisterCollectionFor<ProjectDocument>(AliasHelper<ProjectContent>.ContentTypeAlias());
     }

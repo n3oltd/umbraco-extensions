@@ -13,20 +13,16 @@ public class ParameterizedTypesenseText : Value {
     private const string OrOperator = "||";
 
     private readonly List<TypesenseParameters> _parameters;
-    private readonly Dictionary<string, int> _mergeSuffixes;
 
-    private ParameterizedTypesenseText(string text,
-                                       IEnumerable<TypesenseParameters> parameters,
-                                       IReadOnlyDictionary<string, int> mergeSuffixes) {
+    private ParameterizedTypesenseText(string text, IEnumerable<TypesenseParameters> parameters) {
         Text = text;
         _parameters = parameters.OrEmpty().ToList();
-        _mergeSuffixes = mergeSuffixes.OrEmpty().ToDictionary(x => x.Key, x => x.Value);
     }
 
     public bool IsEmpty => !Text.HasValue();
 
     public static ParameterizedTypesenseText Create(string text) {
-        return new ParameterizedTypesenseText(text, null, null);
+        return new ParameterizedTypesenseText(text, null);
     }
 
     public static ParameterizedTypesenseText Create<T>(Expression<Func<T, object>> pathExpression, string text) {
@@ -68,11 +64,11 @@ public class ParameterizedTypesenseText : Value {
     }
 
     public static ParameterizedTypesenseText Empty() {
-        return new ParameterizedTypesenseText(null, null, null);
+        return new ParameterizedTypesenseText(null, null);
     }
 
     public static ParameterizedTypesenseText MatchesNothing() {
-        return new ParameterizedTypesenseText($"id:={NoDocumentId}", null, null);
+        return new ParameterizedTypesenseText($"id:={NoDocumentId}", null);
     }
 
     private static ParameterizedTypesenseText Create(string[] paths, string text) {
@@ -164,11 +160,7 @@ public class ParameterizedTypesenseText : Value {
         } else {
             foreach (var parameter in _parameters) {
                 if (clone.Parameters.Any(x => x.Name == parameter.Name)) {
-                    var mergeSuffix = _mergeSuffixes.GetOrAddOrUpdate(parameter.Name,
-                                                                      () => GetSuffix(clone, parameter.Name),
-                                                                      suffix => suffix + 1);
-
-                    clone.RenameParameter(parameter.Name, mergeSuffix);
+                    clone.RenameParameter(parameter.Name, GetSuffix(clone, parameter.Name));
                 }
             }
 
@@ -183,7 +175,7 @@ public class ParameterizedTypesenseText : Value {
     private ParameterizedTypesenseText Clone() {
         var newParameters = _parameters.Select(x => new TypesenseParameters(x.Name, x.Value));
 
-        return new ParameterizedTypesenseText(Text, newParameters, _mergeSuffixes);
+        return new ParameterizedTypesenseText(Text, newParameters);
     }
 
     private void RenameParameter(string name, int suffix) {
@@ -217,10 +209,6 @@ public class ParameterizedTypesenseText : Value {
 
         foreach (var parameter in _parameters.OrEmpty()) {
             yield return parameter;
-        }
-
-        foreach (var mergeSuffix in _mergeSuffixes.OrEmpty()) {
-            yield return mergeSuffix;
         }
     }
 
