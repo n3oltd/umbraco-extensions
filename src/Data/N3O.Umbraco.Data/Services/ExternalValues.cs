@@ -9,6 +9,7 @@ using NodaTime;
 using System;
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Extensions;
@@ -160,7 +161,9 @@ public class ExternalValues : IExternalValues {
                 return token.Value<decimal>();
 
             case DataConstants.ExternalValueFormats.Text:
-                return token.Value<string>();
+                return token is JArray
+                           ? token.Values<string>().Where(x => x.HasValue()).ToCsv(true)
+                           : token.Value<string>();
 
             default:
                 throw UnrecognisedFormat(format);
