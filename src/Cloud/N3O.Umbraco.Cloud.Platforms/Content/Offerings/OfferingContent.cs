@@ -49,14 +49,6 @@ public class OfferingContent :
     public decimal LockedAmount => GetValue(x => x.LockedAmount);
     public GiftType LockedGiftType => GetValue(x => x.LockedGiftType);
 
-    public void PopulateContributionInfo(ICdnClient cdnClient, PlatformsContributionInfoReq platformsContribution) {
-        Campaign.PopulateContributionInfo(cdnClient, platformsContribution);
-
-        platformsContribution.Offering = new OfferingInfoReq();
-        platformsContribution.Offering.Id = Key.ToString();
-        platformsContribution.Offering.Name = Name;
-    }
-
     public void PopulateOptions(DonationFormOptionsReq options) {
         if (Campaign.Type == CampaignTypes.Qurbani) {
             options.Qurbani = new DonationFormQurbaniOptionsReq();

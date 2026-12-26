@@ -40,7 +40,6 @@ public class DataComposer : Composer {
         
         builder.Services.AddTransient<ISummaryFieldsBuilder, SummaryFieldsBuilder>();
         builder.Services.AddScoped<IExternalValues, ExternalValues>();
-        RegisterExternalRecordsSettings(builder);
         RegisterExternalValuePresentation(builder);
 
         RegisterApis(builder);
@@ -63,13 +62,6 @@ public class DataComposer : Composer {
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.DataTypes);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Exports);
         builder.Services.AddOpenApiDocument(DataConstants.ApiNames.Imports);
-    }
-
-    private void RegisterExternalRecordsSettings(IUmbracoBuilder builder) {
-        var settings = builder.Config.GetSection(ExternalRecordsSettings.SectionName).Get<ExternalRecordsSettings>() ??
-                       new ExternalRecordsSettings();
-
-        builder.Services.AddSingleton(settings);
     }
 
     private void RegisterExternalValuePresentation(IUmbracoBuilder builder) {
