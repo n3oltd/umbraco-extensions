@@ -83,6 +83,8 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
         await _typesenseClient.UpsertDocument(collectionInfo.Name.Resolve(), document);
     }
 
+    protected abstract Task ProcessContentAsync(ISearchDocumentBuilder<TDocument> builder, TContent content);
+
     private IReadOnlyList<(string Name, string Value)> GetFacetTags(TDocument searchDocument) {
         var tags = new List<(string Name, string Value)>();
 
@@ -106,6 +108,4 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
             return (value as IEnumerable<string>).OrEmpty();
         }
     }
-
-    protected abstract Task ProcessContentAsync(ISearchDocumentBuilder<TDocument> builder, TContent content);
 }
