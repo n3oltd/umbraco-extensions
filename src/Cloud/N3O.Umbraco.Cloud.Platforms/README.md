@@ -28,6 +28,12 @@ them outside this site and a site-relative path would not resolve there. Left un
 to the production base URL held in Umbraco settings content, and a site with neither raises an error
 when it first has to build a media URL.
 
+## Docked donation form
+
+A page can carry a donation form docked to the bottom of the screen, and the pages below it show the
+same form until one of them sets its own. The site adds the setting to its page type and writes the
+form from its layout; the package finds the page that sets it and renders the element.
+
 ## Element links
 
 A shareable element link on the site's own domain, `/e/<element>/<action>?<parameters>`, opens the

@@ -56,6 +56,13 @@ public static class PlatformsConstants {
         }
     }
 
+    public static class DockedDonationForm {
+        public static class Properties {
+            public const string DockedDonationForm = "dockedDonationForm";
+            public const string DockedTitle = "dockedTitle";
+        }
+    }
+
     public static class DonationFormContent {
         public const string CompositionAlias = "platformsDonationFormContent";
     }
@@ -63,10 +70,13 @@ public static class PlatformsConstants {
     public static class DonationFormItems {
         public const string CompositionAlias = "platformsDonationFormItem";
         public const string Campaign = "platformsCampaignDonationFormItem";
+        public const string Dynamic = "platformsDynamicDonationFormItem";
+        public const string Element = "platformsElementDonationFormItem";
         public const string Offering = "platformsOfferingDonationFormItem";
 
         public static class Properties {
             public const string Campaign = "campaign";
+            public const string Element = "element";
             public const string Offering = "offering";
         }
     }

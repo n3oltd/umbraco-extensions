@@ -1,16 +1,57 @@
 ﻿using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using N3O.Umbraco.Blocks.Extensions;
 using N3O.Umbraco.Cloud.Extensions;
 using N3O.Umbraco.Cloud.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Exceptions;
 using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Lookups;
+using System.Linq;
 using System.Threading.Tasks;
+using Umbraco.Cms.Core.Models.Blocks;
+using Umbraco.Cms.Core.Models.PublishedContent;
+using Umbraco.Extensions;
 
 namespace N3O.Umbraco.Cloud.Platforms.Extensions;
 
 public static class HtmlHelperExtensions {
+    public static HtmlString EmbedDockedDonationForm(this IHtmlHelper helper,
+                                                     ILookups lookups,
+                                                     IPublishedContent content) {
+        var page = content.AncestorsOrSelf().FirstOrDefault(x => GetDockedDonationForm(x).HasValue());
+
+        if (page == null) {
+            return HtmlString.Empty;
+        }
+
+        var donationFormItem = GetDockedDonationForm(page).As<IPublishedElement>();
+        var element = donationFormItem.GetDonationFormElement(lookups);
+
+        if (element == null) {
+            return HtmlString.Empty;
+        }
+
+        var label = page.Value<string>(PlatformsConstants.DockedDonationForm.Properties.DockedTitle);
+
+        var dockedDonationForm = new TagBuilder("n3o-docked-donation-form");
+
+        dockedDonationForm.MergeAttribute("element-kind", element.ElementKind.ToEnumString());
+
+        if (element.ElementKind != ElementKind.DonationForm) {
+            var (_, elementId) = ElementId.Parse(element.Id);
+
+            dockedDonationForm.MergeAttribute("element-id", elementId.ToString());
+        }
+
+        if (label.HasValue()) {
+            dockedDonationForm.MergeAttribute("label", label);
+        }
+
+        return new HtmlString(dockedDonationForm.ToHtmlString());
+    }
+
     public static async Task<HtmlString> EmbedElementAsync(this IHtmlHelper helper,
                                                            IPlatformsPageAccessor platformsPageAccessor,
                                                            Element element) {
@@ -68,5 +109,9 @@ public static class HtmlHelperExtensions {
         }
         
         return embedCode.ToHtmlString();
+    }
+
+    private static BlockListModel GetDockedDonationForm(IPublishedContent content) {
+        return content.Value<BlockListModel>(PlatformsConstants.DockedDonationForm.Properties.DockedDonationForm);
     }
 }
