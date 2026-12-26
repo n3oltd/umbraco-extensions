@@ -29,8 +29,8 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
         _variationContextAccessor = variationContextAccessor;
     }
     
-    public virtual bool CanIndex(IPublishedContent content) {
-        return content is TContent;
+    public bool CanIndex(IPublishedContent content) {
+        return content is TContent && CanIndex(content.ContentType.Alias);
     }
 
     public bool CanIndex(string contentTypeAlias) {

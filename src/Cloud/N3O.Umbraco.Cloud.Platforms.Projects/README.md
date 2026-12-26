@@ -14,13 +14,19 @@ What the other system says is an external record, kept by `N3O.Umbraco.Data` and
 project's `code`. `IProjectRecords` reads it from a project's page, so a site can show or offer the
 project without knowing how the record is stored.
 
-The package owns the shape of that record, so any system can send one. Its data holds the project's
-`name`, `location` and `theme`; `stipulations`, a list; `fundDimensions`, with `dimension1` to
-`dimension4` each a list of the names of the values a gift may use; and `schemes`, each with the
-feedback scheme's `id` and a `capacity`, which is null when there is no limit. Whatever else a system
-sends is kept, for a site to show.
+The package owns the shape of that record, so any system can send one. Its data holds the
+project's `name`, `location` and `theme`; `stipulations`, a list; `fundDimensions`, with
+`dimension1` to `dimension4` each a list of the names of the values a gift may use; and `schemes`,
+each with the feedback scheme's `id` and a `capacity`, which is null when there is no limit.
+Whatever else a system sends is kept, for a site to show.
 
 Published projects are also kept in a search index of their own, so a site can list them and let
-visitors narrow them down by country, region, theme, type, stipulation, who they help, how many people
-they help and how long they take. Each keeps the title, summary, image and collections its page gives
-it, where the page has them. A project whose record is not published is left out.
+visitors narrow them down. Country, theme and stipulations come from the record. The rest come
+from the project's page, where it has them: `beneficiaryGroups`, a picker of who the project
+helps, and the External Value properties `province`, `classification`, `peopleHelped`, `start` and
+`end`, which give the region, the type, how many people it helps and how long it takes. The title,
+summary, image and collections are the page's own.
+
+Only a project whose record is published is indexed. A change to a record, being unpublished
+included, reaches the index through the External Value properties that show it, so the `project`
+type needs at least one, keyed on `code`.

@@ -23,17 +23,29 @@ public class ProjectRecords : IProjectRecords {
     }
 
     public async Task<ProjectRecord> GetAsync(ProjectContent project, CancellationToken cancellationToken = default) {
+        var externalRecord = await GetExternalRecordAsync(project, cancellationToken);
+
+        return externalRecord.IfNotNull(ToProjectRecord);
+    }
+
+    public async Task<bool> IsPublishedAsync(ProjectContent project, CancellationToken cancellationToken = default) {
+        var externalRecord = await GetExternalRecordAsync(project, cancellationToken);
+
+        return externalRecord?.IsPublished == true;
+    }
+
+    private async Task<ExternalRecord> GetExternalRecordAsync(ProjectContent project,
+                                                              CancellationToken cancellationToken) {
         if (!_options.Source.HasValue()) {
             throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.Source)} is not configured");
         }
 
         var id = ExternalRecord.GetId(_options.Source, project.Code);
-        var externalRecord = await _repository.GetAsync(id, cancellationToken);
 
-        if (externalRecord == null) {
-            return null;
-        }
+        return await _repository.GetAsync(id, cancellationToken);
+    }
 
+    private ProjectRecord ToProjectRecord(ExternalRecord externalRecord) {
         var data = externalRecord.Data;
         var name = data.Value<string>("name");
         var location = data.Value<string>("location");

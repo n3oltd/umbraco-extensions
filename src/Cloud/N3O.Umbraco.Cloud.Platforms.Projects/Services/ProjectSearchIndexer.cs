@@ -37,10 +37,6 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
         _projectRecords = projectRecords;
     }
 
-    public override bool CanIndex(IPublishedContent content) {
-        return CanIndex(content.ContentType.Alias);
-    }
-
     protected override async Task ProcessContentAsync(ISearchDocumentBuilder<ProjectDocument> builder,
                                                       IPublishedContent content) {
         var project = content.As<ProjectContent>();
@@ -76,19 +72,17 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     }
 
     protected override async Task<bool> ShouldIndexAsync(IPublishedContent content) {
-        var projectRecord = await _projectRecords.GetAsync(content.As<ProjectContent>());
-
-        return projectRecord?.IsPublished == true;
+        return await _projectRecords.IsPublishedAsync(content.As<ProjectContent>());
     }
 
     private int? GetDeliveryWeeks(LocalDate? start, LocalDate? end) {
         if (start == null || end == null || end <= start) {
             return null;
+        } else {
+            var days = Period.Between(start.Value, end.Value, PeriodUnits.Days).Days;
+
+            return (int) Math.Ceiling(days / 7m);
         }
-
-        var days = Period.Between(start.Value, end.Value, PeriodUnits.Days).Days;
-
-        return (int) Math.Ceiling(days / 7m);
     }
 
     private async Task<T> GetExternalValueAsync<T>(IPublishedContent content, string alias) {

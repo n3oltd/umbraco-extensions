@@ -51,7 +51,7 @@ public class ProjectDocument : SearchDocument {
     [Field("start", FieldType.Int64, false, true, sort: true)]
     public LocalDate? Start { get; set; }
 
-    [Field("stipulation", FieldType.StringArray, false, true, facet: true)]
+    [Field("stipulations", FieldType.StringArray, false, true, facet: true)]
     public IEnumerable<string> Stipulations { get; set; }
 
     [Field("summary", FieldType.String, false, true)]
