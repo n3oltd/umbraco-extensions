@@ -14,7 +14,7 @@ What the other system says is an external record, kept by `N3O.Umbraco.Data` and
 project's `code`. `IProjectRecords` reads it from a project's page, so a site can show or offer the
 project without knowing how the record is stored.
 
-The package owns the shape of that record, so any system can send one. Its data holds the project's
-`name`; `fundDimensions`, with `dimension1` to `dimension4` each a list of the names of the values a
-gift may use; and `schemes`, each with the feedback scheme's `id` and a `capacity`, which is null when
-there is no limit. Whatever else a system sends is kept, for a site to show.
+The package owns the shape of that record, so any system can send one. Its data holds the
+project's `name`; `fundDimensions`, with `dimension1` to `dimension4` each a list of the names of
+the values a gift may use; and `schemes`, each with the feedback scheme's `id` and a `capacity`,
+which is null when there is no limit. Whatever else a system sends is kept, for a site to show.
