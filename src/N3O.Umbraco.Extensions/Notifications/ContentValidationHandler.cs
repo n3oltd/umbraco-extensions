@@ -47,6 +47,10 @@ public class ContentValidationHandler : INotificationAsyncHandler<ContentSavingN
     }
 
     private IReadOnlyList<string> GetCulturesToValidate(ContentSavingNotification notification, IContent content) {
+        if (!content.IsDirty()) {
+            return content.EditedCultures.OrEmpty().ToList();
+        }
+
         var cultures = content.AvailableCultures.OrEmpty();
 
         if (content.Properties.Any(IsInvariantEdit)) {
