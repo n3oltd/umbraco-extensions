@@ -18,9 +18,6 @@ using System.Threading.Tasks;
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public class ElementLinkRedirectAccessor : IElementLinkRedirectAccessor {
-    private const string CampaignParameter = "campaign";
-    private const string OfferingParameter = "offering";
-
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IContentCache _contentCache;
     private readonly ICultureAccessor _cultureAccessor;
@@ -66,8 +63,8 @@ public class ElementLinkRedirectAccessor : IElementLinkRedirectAccessor {
             return GetPageResult.ForRedirect(GetDonatePath(), true);
         }
 
-        var campaignId = elementLink.GetParameter(CampaignParameter);
-        var offeringId = elementLink.GetParameter(OfferingParameter);
+        var campaignId = elementLink.GetParameter(PlatformsConstants.ElementLinkParameters.Campaign);
+        var offeringId = elementLink.GetParameter(PlatformsConstants.ElementLinkParameters.Offering);
         string url = null;
 
         if (campaignId.HasValue() || offeringId.HasValue()) {

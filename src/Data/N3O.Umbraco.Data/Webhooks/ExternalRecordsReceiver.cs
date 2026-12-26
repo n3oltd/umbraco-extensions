@@ -6,7 +6,6 @@ using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
 using N3O.Umbraco.Utilities;
-using N3O.Umbraco.Webhooks;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -19,24 +18,21 @@ using static N3O.Umbraco.Data.DataConstants.Webhooks;
 
 namespace N3O.Umbraco.Data.Webhooks;
 
-[WebhookReceiver(HookIds.ExternalRecords)]
-public class ExternalRecordsReceiver : WebhookReceiver {
+[WebhookReceiver(HookIds.ExternalRecords, DataConstants.Configuration.ExternalRecordsSecret)]
+public class ExternalRecordsReceiver : IWebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
     private readonly IRepository<ExternalRecord> _repository;
-    private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
-                                   IRepository<ExternalRecord> repository,
-                                   ExternalRecordsSettings settings) {
+                                   IRepository<ExternalRecord> repository) {
         _jsonProvider = jsonProvider;
         _locker = locker;
         _repository = repository;
-        _settings = settings;
     }
 
-    protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+    public async Task HandleAsync(WebhookPayload payload, CancellationToken cancellationToken) {
         var eventType = payload.GetEventType();
         var webhookExternalRecord = payload.GetBody<WebhookExternalRecord>(_jsonProvider);
 
@@ -57,13 +53,6 @@ public class ExternalRecordsReceiver : WebhookReceiver {
                 await PublishAsync(externalRecord, source, key, data);
             }
         }
-    }
-
-    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        var suppliedSecret = payload.GetHeader(WebhooksConstants.HttpHeaders.WebhookSecret);
-        var isAuthorised = _settings.SharedSecret.HasValue() && suppliedSecret.EqualsSecret(_settings.SharedSecret);
-
-        return Task.FromResult(isAuthorised);
     }
 
     private bool IsPublished(string eventType) {
