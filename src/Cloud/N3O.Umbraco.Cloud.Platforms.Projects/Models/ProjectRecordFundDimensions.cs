@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Models;
 
-public class ProjectRecordFundDimensions {
+public class ProjectRecordFundDimensions : Value {
     public ProjectRecordFundDimensions(IEnumerable<string> dimension1,
                                        IEnumerable<string> dimension2,
                                        IEnumerable<string> dimension3,

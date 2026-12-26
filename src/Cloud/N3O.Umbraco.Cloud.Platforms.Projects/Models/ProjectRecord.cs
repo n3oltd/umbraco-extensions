@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Models;
 
-public class ProjectRecord {
+public class ProjectRecord : Value {
     public ProjectRecord(string name,
                          bool isPublished,
                          ProjectRecordFundDimensions fundDimensions,
