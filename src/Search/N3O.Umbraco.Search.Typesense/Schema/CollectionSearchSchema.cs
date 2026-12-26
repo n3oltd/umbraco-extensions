@@ -245,7 +245,8 @@ public class CollectionSearchSchema : IAsyncComponent {
         designer.Tab("Search")
                 .ContentmentListItems(TagsAliases.PropertyAlias(x => x.SearchableTags)).DataType(TagsDataType)
                 .Name("Tags")
-                .Description("The name is the tag and the value is optional. A name can be used more than once.");
+                .Description("The name is the tag and the value is optional. A name can be used more than once. " +
+                             "Tags aren't private: a visitor's browser can read them.");
 
         designer.Save();
     }

@@ -7,7 +7,6 @@ public static class TypesenseConstants {
         public const string CollectionIds = "collection_ids";
         public const string SearchableTagKeys = "searchable_tag_keys";
         public const string SearchableTags = "searchable_tags";
-        public const string Tags = "tags";
     }
 
     public static class Configuration {

@@ -41,8 +41,10 @@ HTTPS.
 ## Tags
 
 A site can let editors tag any type of content in the back office, and can add tags of its own when
-it indexes, so one index can be filtered by themes that cut across document types. Tags match
-whatever their capitals, and are also kept as typed so they can be shown to a visitor as choices.
+it indexes, so one index can be filtered by themes that cut across document types. An item's text
+facets are tags too, under the facet's field name, so a collection chosen by tag finds an item whose
+country is only a facet. Tags match whatever their capitals. They decide what a collection lists;
+what a visitor filters by is a facet.
 
 ## Collection Search
 
@@ -59,4 +61,6 @@ bound. The listing layout chooses its view and browser results template.
 
 An editor's settings can also be run as one search, so a listing's first page and the searches a
 visitor makes from it agree. A collection lists either the items picked for it or everything with
-any, or all, of the tags chosen for it. A site can narrow a listing further, but not widen it.
+any, or all, of the tags chosen for it, in the visitor's language. A site can narrow a listing
+further, but not widen it. A search that fails says so, so a page can tell an outage from a
+collection nothing matches.

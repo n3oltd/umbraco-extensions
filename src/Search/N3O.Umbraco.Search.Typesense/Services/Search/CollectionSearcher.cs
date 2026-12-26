@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Search.Typesense.Content;
 using N3O.Umbraco.Search.Typesense.Extensions;
@@ -13,6 +14,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Typesense;
+using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Search.Typesense;
 
@@ -21,10 +23,17 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
 
     private static readonly TimeSpan SearchTimeout = TimeSpan.FromSeconds(3);
 
+    private readonly ICultureAccessor _cultureAccessor;
+    private readonly ILanguageService _languageService;
     private readonly ILogger<CollectionSearcher<TDocument>> _logger;
     private readonly ISearcher<TDocument> _searcher;
 
-    public CollectionSearcher(ILogger<CollectionSearcher<TDocument>> logger, ISearcher<TDocument> searcher) {
+    public CollectionSearcher(ICultureAccessor cultureAccessor,
+                              ILanguageService languageService,
+                              ILogger<CollectionSearcher<TDocument>> logger,
+                              ISearcher<TDocument> searcher) {
+        _cultureAccessor = cultureAccessor;
+        _languageService = languageService;
         _logger = logger;
         _searcher = searcher;
     }
@@ -47,11 +56,25 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
 
         var searchResult = await GetSearchResultAsync(collectionName, searchParameters, cancellationToken);
 
-        return new CollectionSearchResult<TDocument>(collectionName, searchParameters, searchResult);
+        return new CollectionSearchResult<TDocument>(collectionName,
+                                                     searchParameters,
+                                                     searchResult ?? new SearchResult<TDocument>([], 0, 0, 1, 0, 0, []),
+                                                     searchResult == null);
     }
 
     private bool CanFacet(FacetItemElement facet, CollectionInfo collectionInfo) {
         return facet.Field?.Index == collectionInfo.Name.Base && (facet.Field.SupportsRanges || facet.Ranges.None());
+    }
+
+    private ParameterizedTypesenseText GetCultureFilter() {
+        var currentCulture = _cultureAccessor.GetCulture();
+        var otherCultures = _languageService.GetAllCultureCodes().ExceptWhere(x => x.EqualsInvariant(currentCulture));
+
+        var clauseBuilder = new TypesenseClauseBuilder<TDocument>();
+
+        clauseBuilder.NotIn(x => x.Culture, otherCultures);
+
+        return clauseBuilder.Build();
     }
 
     private string GetFacetBy(CollectionSearchContent collectionSearch, CollectionInfo collectionInfo) {
@@ -75,6 +98,7 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
         var filterBy = ParameterizedTypesenseText.Empty();
 
         filterBy.And(GetListingFilter(collectionSearch));
+        filterBy.And(GetCultureFilter());
 
         if (filter != null) {
             filterBy.And(filter);
@@ -106,7 +130,7 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
                                           !cancellationToken.IsCancellationRequested)) {
                 _logger.LogWarning(ex, "Could not search Typesense collection {Collection}", collectionName);
 
-                return new SearchResult<TDocument>([], 0, 0, 1, 0, 0, []);
+                return null;
             }
         }
     }

@@ -1,8 +1,11 @@
 ﻿using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Search.Typesense.Attributes;
 using N3O.Umbraco.Search.Typesense.Content;
 using N3O.Umbraco.Search.Typesense.Models;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Typesense;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -57,12 +60,13 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
 
         await ProcessContentAsync(_searchDocumentBuilder, (TContent) content);
 
-        var contentTags = content.As<SearchTagsContent>().SearchableTags.ToList();
-        var searchableTagKeys = contentTags.Select(x => SearchDocument.GetSearchableTagKey(x.Name));
-        var searchableTags = contentTags.Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value));
-        var tags = contentTags.Select(x => SearchDocument.GetTag(x.Name, x.Value));
+        var contentTags = content.As<SearchTagsContent>().SearchableTags.Select(x => (x.Name, x.Value)).ToList();
 
         _searchDocumentBuilder.Set(searchDocument => {
+            var tags = contentTags.Concat(GetFacetTags(searchDocument)).ToList();
+            var searchableTagKeys = tags.Select(x => SearchDocument.GetSearchableTagKey(x.Name));
+            var searchableTags = tags.Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value));
+
             searchDocument.ContentKey = content.Key;
             searchDocument.Culture = culture;
             searchDocument.Id = SearchDocument.GetId(content.Key, culture);
@@ -71,13 +75,36 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
                                                              .Union(searchableTagKeys)
                                                              .ToList();
             searchDocument.SearchableTags = searchDocument.SearchableTags.OrEmpty().Union(searchableTags).ToList();
-            searchDocument.Tags = searchDocument.Tags.OrEmpty().Union(tags).ToList();
         });
 
         var document = _searchDocumentBuilder.Build();
         var collectionInfo = TypesenseHelper.GetCollection<TDocument>();
         
         await _typesenseClient.UpsertDocument(collectionInfo.Name.Resolve(), document);
+    }
+
+    private IReadOnlyList<(string Name, string Value)> GetFacetTags(TDocument searchDocument) {
+        var tags = new List<(string Name, string Value)>();
+
+        foreach (var property in typeof(TDocument).GetProperties()) {
+            var attribute = property.GetCustomAttribute<FieldAttribute>();
+
+            if (attribute?.Facet == true && property.DeclaringType != typeof(SearchDocument)) {
+                var values = GetTextValues(property.GetValue(searchDocument));
+
+                tags.AddRange(values.Where(x => x.HasValue()).Select(x => (attribute.Name, x)));
+            }
+        }
+
+        return tags;
+    }
+
+    private IEnumerable<string> GetTextValues(object value) {
+        if (value is string text) {
+            return [text];
+        } else {
+            return (value as IEnumerable<string>).OrEmpty();
+        }
     }
 
     protected abstract Task ProcessContentAsync(ISearchDocumentBuilder<TDocument> builder, TContent content);
