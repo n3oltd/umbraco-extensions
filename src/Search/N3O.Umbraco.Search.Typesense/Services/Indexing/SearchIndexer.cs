@@ -30,7 +30,7 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
     }
     
     public bool CanIndex(IPublishedContent content) {
-        return content is TContent;
+        return content is TContent && CanIndex(content.ContentType.Alias);
     }
 
     public bool CanIndex(string contentTypeAlias) {
@@ -56,6 +56,14 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
 
         if (culture.HasValue()) {
             _variationContextAccessor.VariationContext = new VariationContext(culture);
+        }
+
+        if (!await ShouldIndexAsync((TContent) content)) {
+            if (!culture.HasValue()) {
+                await DeleteAsync(content.Key);
+            }
+
+            return;
         }
 
         await ProcessContentAsync(_searchDocumentBuilder, (TContent) content);
@@ -84,6 +92,10 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
     }
 
     protected abstract Task ProcessContentAsync(ISearchDocumentBuilder<TDocument> builder, TContent content);
+
+    protected virtual Task<bool> ShouldIndexAsync(TContent content) {
+        return Task.FromResult(true);
+    }
 
     private IReadOnlyList<(string Name, string Value)> GetFacetTags(TDocument searchDocument) {
         var tags = new List<(string Name, string Value)>();
