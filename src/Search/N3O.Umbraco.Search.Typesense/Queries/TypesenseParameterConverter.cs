@@ -23,10 +23,10 @@ public static class TypesenseParameterConverter {
     }
 
     private static string Backtick(string value) {
-        if (value == null || (value != "" && value.Trim('`', '\\') == "")) {
+        if (value == null || (value != "" && value.Trim('`', '\\', '*') == "")) {
             return null;
         } else {
-            return $"`{value.Replace('`', '~').TrimEnd('\\')}`";
+            return $"`{value.Replace('`', '~').TrimEnd('\\', '*')}`";
         }
     }
 
