@@ -72,7 +72,9 @@ public class QueueWebhookHandler : IRequestHandler<QueueWebhookCommand, None, No
 
         var headerData = new Dictionary<string, string>();
         foreach (var header in httpRequest.Headers) {
-            headerData.Add(header.Key, header.Value.First());
+            if (!header.Key.EqualsInvariant(WebhooksConstants.HttpHeaders.WebhookSecret)) {
+                headerData.Add(header.Key, header.Value.First());
+            }
         }
 
         var queryData = new Dictionary<string, string>();
