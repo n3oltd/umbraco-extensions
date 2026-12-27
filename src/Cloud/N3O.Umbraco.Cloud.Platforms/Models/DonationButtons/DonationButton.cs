@@ -3,9 +3,16 @@ using System;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
 
-public class DonationButton {
-    public AllocationIntentWithOptionalValueReq Allocation { get; set; }
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string Text { get; set; }
+public class DonationButton : Value {
+    public DonationButton(Guid id, string name, string text, AllocationIntentWithOptionalValueReq allocation) {
+        Id = id;
+        Name = name;
+        Text = text;
+        Allocation = allocation;
+    }
+
+    public Guid Id { get; }
+    public string Name { get; }
+    public string Text { get; }
+    public AllocationIntentWithOptionalValueReq Allocation { get; }
 }
