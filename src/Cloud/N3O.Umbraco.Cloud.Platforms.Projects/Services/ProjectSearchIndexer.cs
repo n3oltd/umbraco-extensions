@@ -72,7 +72,9 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     }
 
     protected override async Task<bool> ShouldIndexAsync(IPublishedContent content) {
-        return await _projectRecords.IsPublishedAsync(content.As<ProjectContent>());
+        var project = content.As<ProjectContent>();
+
+        return !project.HidePage && await _projectRecords.IsPublishedAsync(project);
     }
 
     private int? GetDeliveryWeeks(LocalDate? start, LocalDate? end) {
