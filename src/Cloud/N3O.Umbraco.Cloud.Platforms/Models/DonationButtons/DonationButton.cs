@@ -7,6 +7,5 @@ public class DonationButton {
     public AllocationIntentWithOptionalValueReq Allocation { get; set; }
     public Guid Id { get; set; }
     public string Name { get; set; }
-    public decimal? Price { get; set; }
     public string Text { get; set; }
 }
