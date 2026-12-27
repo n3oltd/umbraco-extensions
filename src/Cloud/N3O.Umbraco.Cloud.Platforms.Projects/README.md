@@ -27,6 +27,6 @@ helps, and the External Value properties `province`, `classification`, `peopleHe
 `end`, which give the region, the type, how many people it helps and how long it takes. The title,
 summary, image and collections are the page's own.
 
-Only a project whose record is published, and whose page the site doesn't hide from search engines,
-is indexed. A change to a record, being unpublished included, reaches the index through the
-External Value properties that show it, so the `project` type needs at least one, keyed on `code`.
+Only a project whose record is published is indexed, and one whose page has `hidePage` ticked is
+left out. A change to a record, being unpublished included, reaches the index through the External
+Value properties that show it, so the `project` type needs at least one, keyed on `code`.
