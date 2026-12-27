@@ -21,8 +21,9 @@ through a webhook. The External Value property editor shows a record's value on 
 text, and `IExternalValues` gives a site the value to use: the editor's override when there is one,
 otherwise the record's. Link a node to its record by a key that editors can't change. When the
 system gives something a new key, it sends the previous ones too, and the record keeps the key it
-was first stored under. A record the system unpublishes keeps its values, and `IExternalValues`
-tells a site whether a node's record is published, so the site can stop offering what it describes.
+was first stored under, so the node still finds it. A record the system unpublishes keeps its
+values, and `IExternalValues` tells a site whether a node's record is published, so the site can
+stop offering what it describes.
 
 It also carries the table and workbook builders the rest of the estate uses to produce spreadsheets,
 where attributes on a row class declare the column title, order, formatting and alignment.
