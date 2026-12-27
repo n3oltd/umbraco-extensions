@@ -1,5 +1,6 @@
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
+using N3O.Umbraco.Content;
 using N3O.Umbraco.Data;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Media;
@@ -21,6 +22,7 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     private const string ProvinceAlias = "province";
     private const string StartAlias = "start";
 
+    private readonly IContentVisibility _contentVisibility;
     private readonly IExternalValues _externalValues;
     private readonly IMediaUrl _mediaUrl;
     private readonly IProjectRecords _projectRecords;
@@ -28,10 +30,12 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     public ProjectSearchIndexer(ITypesenseClient typesenseClient,
                                 ISearchDocumentBuilder<ProjectDocument> searchDocumentBuilder,
                                 IVariationContextAccessor variationContextAccessor,
+                                IContentVisibility contentVisibility,
                                 IExternalValues externalValues,
                                 IMediaUrl mediaUrl,
                                 IProjectRecords projectRecords)
         : base(typesenseClient, searchDocumentBuilder, variationContextAccessor) {
+        _contentVisibility = contentVisibility;
         _externalValues = externalValues;
         _mediaUrl = mediaUrl;
         _projectRecords = projectRecords;
@@ -72,7 +76,8 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
     }
 
     protected override async Task<bool> ShouldIndexAsync(IPublishedContent content) {
-        return await _projectRecords.IsPublishedAsync(content.As<ProjectContent>());
+        return _contentVisibility.IsVisible(content) &&
+               await _projectRecords.IsPublishedAsync(content.As<ProjectContent>());
     }
 
     private int? GetDeliveryWeeks(LocalDate? start, LocalDate? end) {
