@@ -12,6 +12,8 @@ using N3O.Umbraco.Webhooks.Models;
 using N3O.Umbraco.Webhooks.Receivers;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using static N3O.Umbraco.Data.DataConstants.Webhooks;
@@ -40,12 +42,12 @@ public class ExternalRecordsReceiver : IWebhookReceiver {
 
         var source = webhookExternalRecord.Source;
         var key = webhookExternalRecord.Key;
+        var previousKeys = webhookExternalRecord.PreviousKeys;
         var data = webhookExternalRecord.Data;
-        var id = ExternalRecord.GetId(source, key);
-        var lockKey = LockKey.Generate<ExternalRecordsReceiver>(id);
+        var lockKey = LockKey.Generate<ExternalRecordsReceiver>(source);
 
         using (await _locker.LockAsync(lockKey, cancellationToken)) {
-            var externalRecord = await _repository.GetAsync(id, cancellationToken);
+            var externalRecord = await GetExternalRecordAsync(source, key, previousKeys, cancellationToken);
 
             if (IsUnpublished(eventType)) {
                 await UnpublishAsync(externalRecord);
@@ -53,6 +55,22 @@ public class ExternalRecordsReceiver : IWebhookReceiver {
                 await PublishAsync(externalRecord, source, key, data);
             }
         }
+    }
+
+    private async Task<ExternalRecord> GetExternalRecordAsync(string source,
+                                                              string key,
+                                                              IEnumerable<string> previousKeys,
+                                                              CancellationToken cancellationToken) {
+        foreach (var recordKey in previousKeys.OrEmpty().Prepend(key)) {
+            var id = ExternalRecord.GetId(source, recordKey);
+            var externalRecord = await _repository.GetAsync(id, cancellationToken);
+
+            if (externalRecord != null) {
+                return externalRecord;
+            }
+        }
+
+        return null;
     }
 
     private bool IsPublished(string eventType) {
@@ -102,6 +120,10 @@ public class ExternalRecordsReceiver : IWebhookReceiver {
 
         if (!IsValidIdPart(webhookExternalRecord.Key)) {
             throw new Exception("Invalid key specified");
+        }
+
+        if (!webhookExternalRecord.PreviousKeys.OrEmpty().All(IsValidIdPart)) {
+            throw new Exception("Invalid previous key specified");
         }
 
         if (IsPublished(eventType) && webhookExternalRecord.Data == null) {
