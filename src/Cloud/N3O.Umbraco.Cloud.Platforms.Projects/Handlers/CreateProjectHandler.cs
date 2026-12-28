@@ -85,7 +85,7 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
 
     private bool HasPage(ExternalRecord externalRecord) {
         return _contentHelper.GetAllOfType(ProjectAlias)
-                             .Any(x => x.Key == externalRecord.Id ||
+                             .Any(x => x.Key == (Guid) externalRecord.Id ||
                                        x.GetValue<string>(CodeAlias) == externalRecord.Key);
     }
 
