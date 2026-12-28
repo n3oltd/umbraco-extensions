@@ -7,4 +7,5 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public interface IProjectRecords {
     Task<ProjectRecord> GetAsync(ProjectContent project, CancellationToken cancellationToken = default);
+    Task<bool> IsPublishedAsync(ProjectContent project, CancellationToken cancellationToken = default);
 }

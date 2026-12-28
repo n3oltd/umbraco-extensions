@@ -19,19 +19,22 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
     private readonly IContentTypeService _contentTypeService;
     private readonly IContentHelper _contentHelper;
     private readonly ILookups _lookups;
+    private readonly ILanguageService _languageService;
 
     public GivingMigrationPlanner(ILegacyGivingTreeReader reader,
                                   IGivingMigrationStore store,
                                   IContentService contentService,
                                   IContentTypeService contentTypeService,
                                   IContentHelper contentHelper,
-                                  ILookups lookups) {
+                                  ILookups lookups,
+                                  ILanguageService languageService) {
         _reader = reader;
         _store = store;
         _contentService = contentService;
         _contentTypeService = contentTypeService;
         _contentHelper = contentHelper;
         _lookups = lookups;
+        _languageService = languageService;
     }
 
     public GivingMigrationPlanRes BuildPlan() {
@@ -193,10 +196,12 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         return crossSells;
     }
 
-    private static void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms,
-                                                List<GivingMigrationIssueRes> dataLoss) {
+    private void RecordDroppedProperties(IReadOnlyList<LegacyForm> forms, List<GivingMigrationIssueRes> dataLoss) {
+        var alias = GivingMigrationConstants.Properties.HideQuantity;
         var affected = forms.SelectMany(x => x.Options)
-                            .Count(x => x.GetValue<bool>(GivingMigrationConstants.Properties.HideQuantity));
+                            .Count(x => GivingMigrationContent.IsLegacyFlagSetInAnyLanguage(_languageService,
+                                                                                            x,
+                                                                                            alias));
 
         if (affected == 0) {
             return;
@@ -212,7 +217,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                      List<GivingMigrationIssueRes> blockers,
                                      List<GivingMigrationIssueRes> dataLoss) {
         var options = forms.SelectMany(x => x.Options)
-                           .Where(x => LegacyGiftTypeLock.GetHideAliases(x) != null)
+                           .Where(x => LegacyGiftTypeLock.GetHideAliases(_languageService, x) != null)
                            .ToList();
 
         var fundOffering = _contentTypeService.Get(PlatformsConstants.Offerings.Fund);
@@ -227,7 +232,14 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
         }
 
         foreach (var option in options) {
-            LegacyGiftTypeLock.Resolve(_contentHelper, _lookups, option, out var problem);
+            var donationItem = GivingMigrationContent.GetDonationItem(_contentHelper,
+                                                                      _lookups,
+                                                                      _languageService,
+                                                                      option,
+                                                                      [],
+                                                                      out var error);
+
+            LegacyGiftTypeLock.Resolve(_languageService, option, donationItem, error, [], out var problem);
 
             if (problem != null) {
                 dataLoss.Add(Issue(GivingMigrationConstants.IssueKinds.DroppedProperty,
@@ -235,7 +247,7 @@ public class GivingMigrationPlanner : IGivingMigrationPlanner {
                                    option.Key,
                                    option.Name,
                                    _reader.BuildPath(option),
-                                   LegacyGiftTypeLock.GetHideAliases(option),
+                                   LegacyGiftTypeLock.GetHideAliases(_languageService, option),
                                    problem));
             }
         }

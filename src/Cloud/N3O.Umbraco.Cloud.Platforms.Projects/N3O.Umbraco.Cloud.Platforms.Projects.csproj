@@ -16,7 +16,7 @@
         <ContentTargetFolders>.</ContentTargetFolders>
         <Authors>N3O Ltd</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Description>Gives projects their own pages and reads the external records that describe them.</Description>
+        <Description>Gives projects their own pages, reads the external records that describe them and keeps them in a search index.</Description>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageProjectUrl>https://n3o.ltd</PackageProjectUrl>
         <RepositoryUrl>https://github.com/n3oltd/umbraco-extensions</RepositoryUrl>
@@ -38,6 +38,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\Data\N3O.Umbraco.Data\N3O.Umbraco.Data.csproj" />
+        <ProjectReference Include="..\..\Search\N3O.Umbraco.Search.Typesense\N3O.Umbraco.Search.Typesense.csproj" />
         <ProjectReference Include="..\N3O.Umbraco.Cloud.Platforms\N3O.Umbraco.Cloud.Platforms.csproj" />
     </ItemGroup>
     <ItemGroup>

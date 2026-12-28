@@ -89,6 +89,8 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
 
         var processedRecords = 0;
         for (var pageIndex = 0; true; pageIndex++) {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var query = publishedOnly
                             ? _coreScopeProvider.CreateQuery<IContent>().Where(x => x.ContentTypeId == contentType.Id &
                                                                                     x.Published == true)
@@ -107,7 +109,7 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
                     tableBuilder.AddValue(columnRange, converter.GetValue(content));
                 }
 
-                var contentProperties = _contentHelper.GetContentProperties(content);
+                var contentProperties = GetContentProperties(content, propertyInfos);
 
                 var columnOrder = 1000;
                 foreach (var propertyInfo in propertyInfos) {
@@ -136,6 +138,8 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
             }
         }
 
+        cancellationToken.ThrowIfCancellationRequested();
+
         export.Formatting();
 
         await _repository.UpdateAsync(export);
@@ -147,13 +151,15 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
 
             if (req.Model.Format == WorkbookFormats.Csv) {
                 workbookFormat = WorkbookFormats.Csv;
-                await WriteCsvAsync(table, stream);
+                await WriteCsvAsync(table, stream, cancellationToken);
             } else if (req.Model.Format == WorkbookFormats.Excel) {
                 workbookFormat = WorkbookFormats.Excel;
-                await WriteExcelAsync(table, stream);
+                await WriteExcelAsync(table, stream, cancellationToken);
             } else {
                 throw UnrecognisedValueException.For(req.Model.Format);
             }
+
+            cancellationToken.ThrowIfCancellationRequested();
 
             stream.Rewind();
 
@@ -168,6 +174,18 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
         return None.Empty;
     }
 
+    private ContentProperties GetContentProperties(IContent content, IEnumerable<UmbracoPropertyInfo> propertyInfos) {
+        var properties = content.Properties
+                                .Where(x => propertyInfos.Any(p => p.Type.Alias.EqualsInvariant(x.Alias)))
+                                .Select(x => (x.PropertyType, x.GetValue()));
+
+        return _contentHelper.GetContentProperties(content.Key,
+                                                   content.ParentId,
+                                                   content.Level,
+                                                   content.ContentType.Alias,
+                                                   properties);
+    }
+
     private IReadOnlyDictionary<IColumnRange, IContentMetadataConverter> GetMetadataConverters(IEnumerable<ContentMetadata> contentMetadatas) {
         var dict = new Dictionary<IColumnRange, IContentMetadataConverter>();
 
@@ -180,18 +198,18 @@ public class ProcessExportHandler : IRequestHandler<ProcessExportCommand, Export
         return dict;
     }
 
-    private async Task WriteCsvAsync(ITable table, Stream stream) {
+    private async Task WriteCsvAsync(ITable table, Stream stream, CancellationToken cancellationToken) {
         var workbook = _workspace.CreateCsvWorkbook();
         workbook.Headers(true);
         workbook.AddTable(table);
 
-        await workbook.SaveAsync(stream);
+        await workbook.SaveAsync(stream, cancellationToken);
     }
 
-    private async Task WriteExcelAsync(ITable table, Stream stream) {
+    private async Task WriteExcelAsync(ITable table, Stream stream, CancellationToken cancellationToken) {
         var workbook = _workspace.CreateExcelWorkbook();
         workbook.AddWorksheet("Data").InsertTable(_excelTableBuilder.Value.ForTable(table).Build());
         
-        await workbook.SaveAsync(stream);
+        await workbook.SaveAsync(stream, cancellationToken);
     }
 }

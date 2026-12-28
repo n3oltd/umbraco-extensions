@@ -1060,6 +1060,12 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("selections", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<string> Selections { get; set; }
 
+        /// <summary>
+        /// The paths of the selected options, each the option's alias after its parent's
+        /// </summary>
+        [Newtonsoft.Json.JsonProperty("paths", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<string> Paths { get; set; }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1443,21 +1449,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
     }
 
-    /// <summary>
-    /// The value of an options source property
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class OptionsSourceValueReq
-    {
-
-        /// <summary>
-        /// The value of the selected option
-        /// </summary>
-        [Newtonsoft.Json.JsonProperty("value", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Value { get; set; }
-
-    }
-
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class OrganizationModel
     {
@@ -1473,6 +1464,21 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [Newtonsoft.Json.JsonProperty("contact", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public NameModel Contact { get; set; }
+
+    }
+
+    /// <summary>
+    /// The value of a picker source property
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PickerSourceValueReq
+    {
+
+        /// <summary>
+        /// The selected value
+        /// </summary>
+        [Newtonsoft.Json.JsonProperty("value", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string Value { get; set; }
 
     }
 
@@ -1776,7 +1782,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// One of 'allow_crowdfunding', 'campaign_id', 'fund_dimensions_1', 'fund_dimensions_2', 'fund_dimensions_3', 'fund_dimensions_4', 'id', 'name', 'order', 'published', 'slug'
+    /// One of 'allow_crowdfunding', 'campaign_id', 'fund_dimensions_1', 'fund_dimensions_2', 'fund_dimensions_3', 'fund_dimensions_4', 'gift_types', 'id', 'name', 'order', 'published', 'slug'
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum PlatformsOfferingDocumentField
@@ -1800,20 +1806,23 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [System.Runtime.Serialization.EnumMember(Value = @"fund_dimensions_4")]
         FundDimensions4 = 5,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"gift_types")]
+        GiftTypes = 6,
+
         [System.Runtime.Serialization.EnumMember(Value = @"id")]
-        Id = 6,
+        Id = 7,
 
         [System.Runtime.Serialization.EnumMember(Value = @"name")]
-        Name = 7,
+        Name = 8,
 
         [System.Runtime.Serialization.EnumMember(Value = @"order")]
-        Order = 8,
+        Order = 9,
 
         [System.Runtime.Serialization.EnumMember(Value = @"published")]
-        Published = 9,
+        Published = 10,
 
         [System.Runtime.Serialization.EnumMember(Value = @"slug")]
-        Slug = 10,
+        Slug = 11,
 
     }
 
@@ -1838,6 +1847,18 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [System.Runtime.Serialization.EnumMember(Value = @"themes/{themeAlias}/style.css")]
         ThemeStylesheet = 4,
+
+    }
+
+    /// <summary>
+    /// One of 'default'
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum PlatformsSuggestedAmountSet
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"default")]
+        Default = 0,
 
     }
 
@@ -1890,7 +1911,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// One of 'boolean', 'choice', 'date', 'dateTime', 'decimal', 'editorJs', 'file', 'html', 'image', 'integer', 'markdown', 'money', 'nestedRecord', 'optionsSource', 'svg', 'text', 'video'
+    /// One of 'boolean', 'choice', 'date', 'dateTime', 'decimal', 'editorJs', 'file', 'html', 'image', 'integer', 'markdown', 'money', 'nestedRecord', 'pickerSource', 'svg', 'text', 'video'
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum PropertyType
@@ -1935,8 +1956,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [System.Runtime.Serialization.EnumMember(Value = @"nestedRecord")]
         NestedRecord = 12,
 
-        [System.Runtime.Serialization.EnumMember(Value = @"optionsSource")]
-        OptionsSource = 13,
+        [System.Runtime.Serialization.EnumMember(Value = @"pickerSource")]
+        PickerSource = 13,
 
         [System.Runtime.Serialization.EnumMember(Value = @"svg")]
         Svg = 14,
@@ -2008,8 +2029,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("nestedRecord", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public NestedRecordValueReq NestedRecord { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("optionsSource", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public OptionsSourceValueReq OptionsSource { get; set; }
+        [Newtonsoft.Json.JsonProperty("pickerSource", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public PickerSourceValueReq PickerSource { get; set; }
 
         [Newtonsoft.Json.JsonProperty("svg", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public SvgValueReq Svg { get; set; }
@@ -2041,6 +2062,9 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [Newtonsoft.Json.JsonProperty("selections", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.ICollection<string> Selections { get; set; }
+
+        [Newtonsoft.Json.JsonProperty("paths", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public System.Collections.Generic.ICollection<string> Paths { get; set; }
 
         [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
@@ -2129,7 +2153,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("name", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Name { get; set; }
@@ -2240,7 +2264,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PublishedOptionsSourceItem
+    public partial class PublishedPickerSourceItem
     {
 
         [Newtonsoft.Json.JsonProperty("value", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
@@ -2252,11 +2276,11 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PublishedOptionsSourceValue
+    public partial class PublishedPickerSourceValue
     {
 
         [Newtonsoft.Json.JsonProperty("values", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Collections.Generic.ICollection<PublishedOptionsSourceItem> Values { get; set; }
+        public System.Collections.Generic.ICollection<PublishedPickerSourceItem> Values { get; set; }
 
         [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
@@ -2311,8 +2335,8 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         [Newtonsoft.Json.JsonProperty("nestedRecord", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedNestedRecordValue NestedRecord { get; set; }
 
-        [Newtonsoft.Json.JsonProperty("optionsSource", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public PublishedOptionsSourceValue OptionsSource { get; set; }
+        [Newtonsoft.Json.JsonProperty("pickerSource", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        public PublishedPickerSourceValue PickerSource { get; set; }
 
         [Newtonsoft.Json.JsonProperty("svg", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public PublishedSvgValue Svg { get; set; }
@@ -2345,7 +2369,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public string Markup { get; set; }
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
@@ -2371,10 +2395,10 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     {
 
         [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Url { get; set; }
+        public string Url { get; set; }
 
         [Newtonsoft.Json.JsonProperty("poster", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Poster { get; set; }
+        public string Poster { get; set; }
 
         [Newtonsoft.Json.JsonProperty("duration", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public string Duration { get; set; }
@@ -2383,7 +2407,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
         public PublishedSize Size { get; set; }
 
         [Newtonsoft.Json.JsonProperty("stream", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Uri Stream { get; set; }
+        public string Stream { get; set; }
 
         [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]

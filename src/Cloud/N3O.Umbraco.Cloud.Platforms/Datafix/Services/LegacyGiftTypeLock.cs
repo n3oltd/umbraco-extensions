@@ -1,35 +1,40 @@
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
-using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
-using N3O.Umbraco.Lookups;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.Services;
 
 namespace N3O.Umbraco.Cloud.Platforms;
 
 public static class LegacyGiftTypeLock {
-    public static string GetHideAliases(IContent option) {
+    public static string GetHideAliases(ILanguageService languageService, IContent option) {
         var aliases = new[] {
             GivingMigrationConstants.Properties.HideDonation,
             GivingMigrationConstants.Properties.HideRegularGiving
         };
 
-        var set = aliases.Where(x => option.GetValue<bool>(x)).ToList();
+        var set = aliases.Where(x => IsSet(languageService, option, x, [])).ToList();
 
         return set.Count == 0 ? null : string.Join(", ", set);
     }
 
-    public static GiftType Resolve(IContentHelper contentHelper,
-                                   ILookups lookups,
+    public static GiftType Resolve(ILanguageService languageService,
                                    IContent option,
+                                   DonationItem donationItem,
+                                   Exception donationItemError,
+                                   ICollection<string> problems,
                                    out string problem) {
         problem = null;
 
-        var hideDonation = option.GetValue<bool>(GivingMigrationConstants.Properties.HideDonation);
-        var hideRegularGiving = option.GetValue<bool>(GivingMigrationConstants.Properties.HideRegularGiving);
+        var hideDonation = IsSet(languageService, option, GivingMigrationConstants.Properties.HideDonation, problems);
+        var hideRegularGiving = IsSet(languageService,
+                                      option,
+                                      GivingMigrationConstants.Properties.HideRegularGiving,
+                                      problems);
 
         if (!hideDonation && !hideRegularGiving) {
             return null;
@@ -56,11 +61,9 @@ public static class LegacyGiftTypeLock {
         var givingType = hideRegularGiving ? GivingTypes.Donation : GivingTypes.RegularGiving;
         var giftType = givingType.ToGiftType();
 
-        var donationItem = GetDonationItem(contentHelper, lookups, option, out var error);
-
-        if (error != null) {
+        if (donationItemError != null) {
             problem = hiddenAlias + " is set, but its donation item could not be read so the gift type cannot be " +
-                      "checked: " + error;
+                      "checked: " + donationItemError.Message;
 
             return null;
         }
@@ -82,26 +85,14 @@ public static class LegacyGiftTypeLock {
         return giftType;
     }
 
-    private static DonationItem GetDonationItem(IContentHelper contentHelper,
-                                                ILookups lookups,
-                                                IContent option,
-                                                out string error) {
-        error = null;
-
-        var alias = GivingMigrationConstants.Properties.DonationItem;
-
-        if (!option.HasProperty(alias) || !option.GetValue<string>(alias).HasValue()) {
-            return null;
-        }
-
-        try {
-            return contentHelper.GetLookupValue<DonationItem>(lookups,
-                                                              option.ContentType.Alias,
-                                                              option.Properties[alias]);
-        } catch (Exception ex) {
-            error = ex.Message;
-
-            return null;
-        }
+    private static bool IsSet(ILanguageService languageService,
+                              IContent option,
+                              string alias,
+                              ICollection<string> problems) {
+        return GivingMigrationContent.IsLegacyFlagSet(languageService,
+                                                      option,
+                                                      alias,
+                                                      GivingMigrationConstants.Properties.LockedGiftType,
+                                                      problems);
     }
 }

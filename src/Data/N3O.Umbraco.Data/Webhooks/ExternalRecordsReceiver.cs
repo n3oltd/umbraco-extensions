@@ -6,7 +6,6 @@ using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Json;
 using N3O.Umbraco.Utilities;
-using N3O.Umbraco.Webhooks;
 using N3O.Umbraco.Webhooks.Attributes;
 using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
@@ -21,27 +20,21 @@ using static N3O.Umbraco.Data.DataConstants.Webhooks;
 
 namespace N3O.Umbraco.Data.Webhooks;
 
-[WebhookReceiver(HookIds.ExternalRecords)]
-public class ExternalRecordsReceiver : WebhookReceiver {
+[WebhookReceiver(HookIds.ExternalRecords, DataConstants.Configuration.ExternalRecordsSecret)]
+public class ExternalRecordsReceiver : IWebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
-    private readonly IReadOnlyList<IExternalRecordReceivedHandler> _receivedHandlers;
     private readonly IRepository<ExternalRecord> _repository;
-    private readonly ExternalRecordsSettings _settings;
 
     public ExternalRecordsReceiver(IJsonProvider jsonProvider,
                                    AsyncKeyedLocker<string> locker,
-                                   IEnumerable<IExternalRecordReceivedHandler> receivedHandlers,
-                                   IRepository<ExternalRecord> repository,
-                                   ExternalRecordsSettings settings) {
+                                   IRepository<ExternalRecord> repository) {
         _jsonProvider = jsonProvider;
         _locker = locker;
-        _receivedHandlers = receivedHandlers.ToList();
         _repository = repository;
-        _settings = settings;
     }
 
-    protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+    public async Task HandleAsync(WebhookPayload payload, CancellationToken cancellationToken) {
         var eventType = payload.GetEventType();
         var webhookExternalRecord = payload.GetBody<WebhookExternalRecord>(_jsonProvider);
 
@@ -49,32 +42,35 @@ public class ExternalRecordsReceiver : WebhookReceiver {
 
         var source = webhookExternalRecord.Source;
         var key = webhookExternalRecord.Key;
+        var previousKeys = webhookExternalRecord.PreviousKeys;
         var data = webhookExternalRecord.Data;
-        var id = ExternalRecord.GetId(source, key);
-        var lockKey = LockKey.Generate<ExternalRecordsReceiver>(id);
+        var lockKey = LockKey.Generate<ExternalRecordsReceiver>(source);
 
         using (await _locker.LockAsync(lockKey, cancellationToken)) {
-            var externalRecord = await _repository.GetAsync(id, cancellationToken);
+            var externalRecord = await GetExternalRecordAsync(source, key, previousKeys, cancellationToken);
 
             if (IsUnpublished(eventType)) {
                 await UnpublishAsync(externalRecord);
             } else {
-                externalRecord = await PublishAsync(externalRecord, source, key, data);
-            }
-
-            if (externalRecord != null) {
-                foreach (var receivedHandler in _receivedHandlers) {
-                    await receivedHandler.HandleAsync(externalRecord, cancellationToken);
-                }
+                await PublishAsync(externalRecord, source, key, data);
             }
         }
     }
 
-    protected override Task<bool> AuthoriseAsync(WebhookPayload payload) {
-        var suppliedSecret = payload.GetHeader(WebhooksConstants.HttpHeaders.WebhookSecret);
-        var isAuthorised = _settings.SharedSecret.HasValue() && suppliedSecret.EqualsSecret(_settings.SharedSecret);
+    private async Task<ExternalRecord> GetExternalRecordAsync(string source,
+                                                              string key,
+                                                              IEnumerable<string> previousKeys,
+                                                              CancellationToken cancellationToken) {
+        foreach (var recordKey in previousKeys.OrEmpty().Prepend(key)) {
+            var id = ExternalRecord.GetId(source, recordKey);
+            var externalRecord = await _repository.GetAsync(id, cancellationToken);
 
-        return Task.FromResult(isAuthorised);
+            if (externalRecord != null) {
+                return externalRecord;
+            }
+        }
+
+        return null;
     }
 
     private bool IsPublished(string eventType) {
@@ -91,21 +87,14 @@ public class ExternalRecordsReceiver : WebhookReceiver {
         return value.HasValue() && !value.Contains(StringSeparators.Data);
     }
 
-    private async Task<ExternalRecord> PublishAsync(ExternalRecord externalRecord,
-                                                    string source,
-                                                    string key,
-                                                    JObject data) {
+    private async Task PublishAsync(ExternalRecord externalRecord, string source, string key, JObject data) {
         if (externalRecord == null) {
-            externalRecord = ExternalRecord.Create(source, key, data);
-
-            await _repository.InsertAsync(externalRecord);
+            await _repository.InsertAsync(ExternalRecord.Create(source, key, data));
         } else {
             externalRecord.Publish(data);
 
             await _repository.UpdateAsync(externalRecord);
         }
-
-        return externalRecord;
     }
 
     private async Task UnpublishAsync(ExternalRecord externalRecord) {
@@ -131,6 +120,10 @@ public class ExternalRecordsReceiver : WebhookReceiver {
 
         if (!IsValidIdPart(webhookExternalRecord.Key)) {
             throw new Exception("Invalid key specified");
+        }
+
+        if (!webhookExternalRecord.PreviousKeys.OrEmpty().All(IsValidIdPart)) {
+            throw new Exception("Invalid previous key specified");
         }
 
         if (IsPublished(eventType) && webhookExternalRecord.Data == null) {

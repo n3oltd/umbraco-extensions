@@ -14,9 +14,9 @@ using static N3O.Umbraco.Cloud.Platforms.PlatformsConstants.Webhooks;
 
 namespace N3O.Umbraco.Cloud.Platforms.Webhooks;
 
-[WebhookReceiver(HookIds.PlatformsPages)]
-[WebhookReceiver(HookIds.Crowdfunder)]
-public class PlatformsPagesReceiver : WebhookReceiver {
+[WebhookReceiver(HookIds.PlatformsPages, CloudConstants.Configuration.WebhookSecret)]
+[WebhookReceiver(HookIds.Crowdfunder, CloudConstants.Configuration.WebhookSecret)]
+public class PlatformsPagesReceiver : IWebhookReceiver {
     private readonly ICdnClient _cdnClient;
     private readonly IReadOnlyList<IPlatformsPagesChangedHandler> _changedHandlers;
     private readonly IJsonProvider _jsonProvider;
@@ -32,7 +32,7 @@ public class PlatformsPagesReceiver : WebhookReceiver {
         _logger = logger;
     }
 
-    protected override async Task ProcessAsync(WebhookPayload payload, CancellationToken cancellationToken) {
+    public async Task HandleAsync(WebhookPayload payload, CancellationToken cancellationToken) {
         var eventType = payload.GetEventType();
 
         if (!EventTypes.PlatformsPages.Contains(eventType, true)) {

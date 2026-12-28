@@ -1,6 +1,4 @@
 ﻿using N3O.Umbraco.Attributes;
-using N3O.Umbraco.Cloud.Lookups;
-using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Lookups;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Exceptions;
@@ -10,7 +8,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Models.PublishedContent;
 using Umbraco.Extensions;
-using CampaignType = N3O.Umbraco.Cloud.Platforms.Lookups.CampaignType;
 
 namespace N3O.Umbraco.Cloud.Platforms.Content;
 
@@ -44,21 +41,6 @@ public class CampaignContent : UmbracoContent<CampaignContent> {
         }
     }
     
-    public void PopulateContributionInfo(ICdnClient cdnClient, PlatformsContributionInfoReq platformsContribution) {
-        var publishedCampaign = cdnClient.DownloadPublishedContentAsync<PublishedCampaign>(PublishedFileKinds.Campaign,
-                                                                                           $"{Key}.json",
-                                                                                           JsonSerializers.Simple)
-                                         .GetAwaiter().GetResult().Content;
-
-        if (publishedCampaign == null) {
-            throw new ResourceNotFoundException(nameof(PublishedCampaign), Key.ToString());
-        }
-
-        platformsContribution.Campaign = new CampaignInfoReq();
-        platformsContribution.Campaign.Id = publishedCampaign.Id;
-        platformsContribution.Campaign.Reference = publishedCampaign.Reference;
-    }
-
     public override void SetVariationContext(VariationContext variationContext) {
         base.SetVariationContext(variationContext);
 

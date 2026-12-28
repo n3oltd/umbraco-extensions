@@ -1,6 +1,6 @@
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Models;
 
-public class ProjectRecordScheme {
+public class ProjectRecordScheme : Value {
     public ProjectRecordScheme(string id, int? capacity) {
         Id = id;
         Capacity = capacity;
