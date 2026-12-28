@@ -11,6 +11,9 @@ page is created for editors to complete and publish.
 That site also gives each published project its own donation button, built from its page and its
 record, so editors have nothing to set up. Gifts count towards the campaign picked for projects.
 
+The `project` type needs a `code` that is the same in every language, and an External Value property
+keyed on it, which is how a changed record reaches the page.
+
 Projects can be kept in a search index. A site registers `ProjectDocument` for its project type, or
 derives it, and `ProjectSearchIndexer<TDocument>`, to add fields of its own.
 
