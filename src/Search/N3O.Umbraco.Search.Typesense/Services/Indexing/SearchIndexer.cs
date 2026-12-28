@@ -36,7 +36,7 @@ public abstract class SearchIndexer<TContent, TDocument> : ISearchIndexer
     public bool CanIndex(string contentTypeAlias) {
         var collectionInfo = TypesenseHelper.GetCollection<TDocument>();
 
-        return collectionInfo.ContentTypeAliases.OrEmpty().InvariantContains(contentTypeAlias);
+        return collectionInfo?.ContentTypeAliases.OrEmpty().InvariantContains(contentTypeAlias) == true;
     }
 
     public async Task DeleteAsync(Guid contentKey) {
