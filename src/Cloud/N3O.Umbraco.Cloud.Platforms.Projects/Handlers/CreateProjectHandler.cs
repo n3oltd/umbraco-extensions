@@ -20,6 +20,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects.Handlers;
 
 public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, None> {
     private static readonly string CodeAlias = AliasHelper<ProjectContent>.PropertyAlias(x => x.Code);
+    private static readonly string ProjectAlias = AliasHelper<ProjectContent>.ContentTypeAlias();
     private static readonly string ProjectsAlias = AliasHelper<ProjectsContent>.ContentTypeAlias();
 
     private readonly IContentHelper _contentHelper;
@@ -82,9 +83,15 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
         return containers.Single();
     }
 
+    private bool HasPage(ExternalRecord externalRecord) {
+        return _contentHelper.GetAllOfType(ProjectAlias)
+                             .Any(x => x.Key == externalRecord.Id ||
+                                       x.GetValue<string>(CodeAlias) == externalRecord.Key);
+    }
+
     private bool ShouldCreate(ExternalRecord externalRecord) {
         return externalRecord.IsPublished &&
                _webHostEnvironment.IsStaging() &&
-               _contentService.GetById(externalRecord.Id) == null;
+               !HasPage(externalRecord);
     }
 }
