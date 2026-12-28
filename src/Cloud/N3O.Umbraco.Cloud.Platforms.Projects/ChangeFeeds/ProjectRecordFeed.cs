@@ -1,9 +1,9 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using N3O.Umbraco.Cloud.Platforms.Projects.Commands;
-using N3O.Umbraco.Cloud.Platforms.Projects.NamedParameters;
 using N3O.Umbraco.Cloud.Platforms.Projects.Options;
 using N3O.Umbraco.Data.Entities;
+using N3O.Umbraco.Data.NamedParameters;
 using N3O.Umbraco.Entities;
 using N3O.Umbraco.Scheduler;
 using N3O.Umbraco.Scheduler.Extensions;
