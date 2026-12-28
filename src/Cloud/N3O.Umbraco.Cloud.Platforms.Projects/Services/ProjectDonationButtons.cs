@@ -11,6 +11,7 @@ using N3O.Umbraco.Content;
 using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
+using N3O.Umbraco.Giving.Allocations.Extensions;
 using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
@@ -95,20 +96,28 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             return Unavailable(project, "its record names more than one feedback scheme");
         }
 
-        var schemeId = projectRecord.Schemes.Single().Id;
-        var scheme = _lookups.FindById<FeedbackScheme>(schemeId) ??
-                     throw new Exception($"Project {project.Code.Quote()} names feedback scheme {schemeId.Quote()}, which was not found");
+        var projectScheme = projectRecord.Schemes.Single();
 
-        if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(_options.CodeFieldAlias))) {
-            return Unavailable(project, $"feedback scheme {scheme.Name.Quote()} has no {_options.CodeFieldAlias.Quote()} field");
+        if (projectScheme.Capacity == 0) {
+            return Unavailable(project, "it has no capacity left");
         }
 
-        var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions);
-        var price = _priceCalculator.InBaseCurrency(scheme.Pricing, fundDimensions);
-        var amount = price?.Amount ?? project.Price;
+        var scheme = _lookups.FindById<FeedbackScheme>(projectScheme.Id) ??
+                     throw new Exception($"Project {project.Code.Quote()} names feedback scheme " +
+                                         $"{projectScheme.Id.Quote()}, which was not found");
 
-        if (amount <= 0) {
-            return Unavailable(project, $"neither feedback scheme {scheme.Name.Quote()} nor its page has a price for it");
+        if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(_options.CodeFieldAlias))) {
+            return Unavailable(project,
+                               $"feedback scheme {scheme.Name.Quote()} has no {_options.CodeFieldAlias.Quote()} field");
+        }
+
+        var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions, scheme);
+        var canHaveLockedPrice = scheme.CanHaveLockedPrice(fundDimensions);
+        var amount = _priceCalculator.InBaseCurrency(scheme.Pricing, fundDimensions)?.Amount ?? project.Price;
+
+        if (!canHaveLockedPrice && amount <= 0) {
+            return Unavailable(project,
+                               $"neither feedback scheme {scheme.Name.Quote()} nor its page has a price for it");
         }
 
         var projectCode = new NewFeedbackIntentCustomFieldReq();
@@ -130,29 +139,39 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         allocation.Feedback.New.CustomFields = new NewFeedbackIntentCustomFieldsReq();
         allocation.Feedback.New.CustomFields.Entries = [projectCode];
 
-        if (price?.Locked != true) {
+        if (!canHaveLockedPrice) {
             allocation.SetValueInBaseCurrency(_baseCurrencyAccessor, amount);
         }
 
         return allocation;
     }
 
-    private T GetFixed<T>(IReadOnlyList<string> names) where T : FundDimensionValue<T> {
+    private T GetFixed<T>(IReadOnlyList<string> names, IEnumerable<T> options, FeedbackScheme scheme)
+        where T : FundDimensionValue<T> {
         if (names.IsSingle()) {
             var name = names.Single();
+            var value = _lookups.FindByName<T>(name).SingleOrDefault() ??
+                        throw new Exception($"{typeof(T).Name} {name.Quote()} was not found");
 
-            return _lookups.FindByName<T>(name).SingleOrDefault() ??
-                   throw new Exception($"{typeof(T).Name} {name.Quote()} was not found");
+            if (options?.Contains(value) == false) {
+                throw new Exception($"Feedback scheme {scheme.Name.Quote()} does not offer {typeof(T).Name} " +
+                                    $"{name.Quote()}");
+            }
+
+            return value;
         } else {
             return null;
         }
     }
 
-    private FundDimensionValues GetFixedFundDimensions(ProjectRecordFundDimensions fundDimensions) {
-        return new FundDimensionValues(GetFixed<FundDimension1Value>(fundDimensions.Dimension1),
-                                       GetFixed<FundDimension2Value>(fundDimensions.Dimension2),
-                                       GetFixed<FundDimension3Value>(fundDimensions.Dimension3),
-                                       GetFixed<FundDimension4Value>(fundDimensions.Dimension4));
+    private FundDimensionValues GetFixedFundDimensions(ProjectRecordFundDimensions fundDimensions,
+                                                       FeedbackScheme scheme) {
+        var options = scheme.FundDimensionOptions;
+
+        return new FundDimensionValues(GetFixed(fundDimensions.Dimension1, options?.Dimension1, scheme),
+                                       GetFixed(fundDimensions.Dimension2, options?.Dimension2, scheme),
+                                       GetFixed(fundDimensions.Dimension3, options?.Dimension3, scheme),
+                                       GetFixed(fundDimensions.Dimension4, options?.Dimension4, scheme));
     }
 
     private AllocationIntentWithOptionalValueReq Unavailable(ProjectContent project, string reason) {

@@ -27,9 +27,9 @@ public class SendProjectButtonHandler : IRequestHandler<SendProjectButtonCommand
                                  : await _projectDonationButtons.GetAsync(project, cancellationToken);
 
         if (donationButton == null) {
-            _donationButtonSender.Deactivate(req.ContentId.Value);
+            await _donationButtonSender.DeactivateAsync(req.ContentId.Value, cancellationToken);
         } else {
-            _donationButtonSender.Send(donationButton);
+            await _donationButtonSender.SendAsync(donationButton, cancellationToken);
         }
 
         return None.Empty;
