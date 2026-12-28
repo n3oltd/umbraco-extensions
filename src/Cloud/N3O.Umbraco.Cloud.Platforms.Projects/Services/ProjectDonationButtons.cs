@@ -1,0 +1,191 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using N3O.Umbraco.Cloud.Platforms.Clients;
+using N3O.Umbraco.Cloud.Platforms.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Models;
+using N3O.Umbraco.Cloud.Platforms.Projects.Content;
+using N3O.Umbraco.Cloud.Platforms.Projects.Extensions;
+using N3O.Umbraco.Cloud.Platforms.Projects.Models;
+using N3O.Umbraco.Cloud.Platforms.Projects.Options;
+using N3O.Umbraco.Content;
+using N3O.Umbraco.Context;
+using N3O.Umbraco.Extensions;
+using N3O.Umbraco.Giving.Allocations;
+using N3O.Umbraco.Giving.Allocations.Extensions;
+using N3O.Umbraco.Giving.Allocations.Lookups;
+using N3O.Umbraco.Giving.Allocations.Models;
+using N3O.Umbraco.Lookups;
+using N3O.Umbraco.Media;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using AllocationType = N3O.Umbraco.Cloud.Platforms.Clients.AllocationType;
+using FeedbackScheme = N3O.Umbraco.Giving.Allocations.Lookups.FeedbackScheme;
+using FundDimensionValues = N3O.Umbraco.Giving.Allocations.Models.FundDimensionValues;
+
+namespace N3O.Umbraco.Cloud.Platforms.Projects;
+
+public class ProjectDonationButtons : IProjectDonationButtons {
+    private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
+    private readonly IContentLocator _contentLocator;
+    private readonly ILogger<ProjectDonationButtons> _logger;
+    private readonly ILookups _lookups;
+    private readonly IMediaUrl _mediaUrl;
+    private readonly IPlatformsMediaUrlBuilder _mediaUrlBuilder;
+    private readonly ProjectsOptions _options;
+    private readonly IPriceCalculator _priceCalculator;
+    private readonly IProjectRecords _projectRecords;
+
+    public ProjectDonationButtons(IBaseCurrencyAccessor baseCurrencyAccessor,
+                                  IContentLocator contentLocator,
+                                  ILogger<ProjectDonationButtons> logger,
+                                  ILookups lookups,
+                                  IMediaUrl mediaUrl,
+                                  IPlatformsMediaUrlBuilder mediaUrlBuilder,
+                                  IOptions<ProjectsOptions> options,
+                                  IPriceCalculator priceCalculator,
+                                  IProjectRecords projectRecords) {
+        _baseCurrencyAccessor = baseCurrencyAccessor;
+        _contentLocator = contentLocator;
+        _logger = logger;
+        _lookups = lookups;
+        _mediaUrl = mediaUrl;
+        _mediaUrlBuilder = mediaUrlBuilder;
+        _options = options.Value;
+        _priceCalculator = priceCalculator;
+        _projectRecords = projectRecords;
+    }
+
+    public async Task<DonationButton> GetAsync(ProjectContent project, CancellationToken cancellationToken = default) {
+        var projectRecord = await _projectRecords.GetAsync(project, cancellationToken);
+
+        if (projectRecord?.IsPublished != true || projectRecord.Schemes.None()) {
+            return null;
+        }
+
+        EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
+        EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
+
+        var allocation = GetAllocation(project, projectRecord);
+
+        if (allocation == null) {
+            return null;
+        }
+
+        var campaign = _contentLocator.Single<ProjectsContent>()?.Campaign ??
+                       throw new Exception("The projects container has no campaign, or its campaign was not found");
+
+        return new DonationButton(project.Content().Key,
+                                  project.Title,
+                                  _options.ButtonText,
+                                  allocation,
+                                  project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder),
+                                  campaign);
+    }
+
+    private void EnsureConfigured(string name, string value) {
+        if (!value.HasValue()) {
+            throw new Exception($"{ProjectsOptions.SectionName}:{name} is not configured");
+        }
+    }
+
+    private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project, ProjectRecord projectRecord) {
+        if (!projectRecord.Schemes.IsSingle()) {
+            return Unavailable(project, "its record names more than one feedback scheme");
+        }
+
+        var projectScheme = projectRecord.Schemes.Single();
+
+        if (projectScheme.Capacity <= 0) {
+            return Unavailable(project, "it has no capacity left");
+        }
+
+        var scheme = _lookups.FindById<FeedbackScheme>(projectScheme.Id) ??
+                     throw new Exception($"Project {project.Code.Quote()} names feedback scheme " +
+                                         $"{projectScheme.Id.Quote()}, which was not found");
+
+        var codeField = scheme.GetFeedbackCustomFieldDefinition(_options.CodeFieldAlias);
+
+        if (codeField?.Type != FeedbackCustomFieldTypes.Text) {
+            return Unavailable(project,
+                               $"feedback scheme {scheme.Name.Quote()} has no text field " +
+                               $"{_options.CodeFieldAlias.Quote()}");
+        }
+
+        if (codeField.TextMaxLength > 0 && project.Code.Length > codeField.TextMaxLength) {
+            return Unavailable(project,
+                               $"its code is longer than the {codeField.Name.Quote()} field of feedback scheme " +
+                               $"{scheme.Name.Quote()} allows");
+        }
+
+        var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions, scheme);
+        var canHaveLockedPrice = scheme.CanHaveLockedPrice(fundDimensions);
+        var amount = _priceCalculator.InBaseCurrency(scheme.Pricing, fundDimensions)?.Amount ?? project.Price;
+
+        if (!canHaveLockedPrice && amount <= 0) {
+            return Unavailable(project,
+                               $"neither feedback scheme {scheme.Name.Quote()} nor its page has a price for it");
+        }
+
+        var projectCode = new NewFeedbackIntentCustomFieldReq();
+        projectCode.Alias = _options.CodeFieldAlias;
+        projectCode.Text = project.Code;
+
+        var allocation = new AllocationIntentWithOptionalValueReq();
+        allocation.Type = AllocationType.Feedback;
+
+        allocation.FundDimensions = new OptionalFundDimensionValuesReq();
+        allocation.FundDimensions.Dimension1 = fundDimensions.Dimension1?.Name;
+        allocation.FundDimensions.Dimension2 = fundDimensions.Dimension2?.Name;
+        allocation.FundDimensions.Dimension3 = fundDimensions.Dimension3?.Name;
+        allocation.FundDimensions.Dimension4 = fundDimensions.Dimension4?.Name;
+
+        allocation.Feedback = new FeedbackIntentReq();
+        allocation.Feedback.New = new NewFeedbackIntentReq();
+        allocation.Feedback.New.Scheme = scheme.Id;
+        allocation.Feedback.New.CustomFields = new NewFeedbackIntentCustomFieldsReq();
+        allocation.Feedback.New.CustomFields.Entries = [projectCode];
+
+        if (!canHaveLockedPrice) {
+            allocation.SetValueInBaseCurrency(_baseCurrencyAccessor, amount);
+        }
+
+        return allocation;
+    }
+
+    private T GetFixed<T>(IReadOnlyList<string> names, IEnumerable<T> options, FeedbackScheme scheme)
+        where T : FundDimensionValue<T> {
+        if (names.IsSingle()) {
+            var name = names.Single();
+            var value = _lookups.FindByName<T>(name).SingleOrDefault() ??
+                        throw new Exception($"{typeof(T).Name} {name.Quote()} was not found");
+
+            if (options.HasAny() && !options.Contains(value)) {
+                throw new Exception($"Feedback scheme {scheme.Name.Quote()} does not offer {typeof(T).Name} " +
+                                    $"{name.Quote()}");
+            }
+
+            return value;
+        } else {
+            return null;
+        }
+    }
+
+    private FundDimensionValues GetFixedFundDimensions(ProjectRecordFundDimensions fundDimensions,
+                                                       FeedbackScheme scheme) {
+        var options = scheme.FundDimensionOptions;
+
+        return new FundDimensionValues(GetFixed(fundDimensions.Dimension1, options?.Dimension1, scheme),
+                                       GetFixed(fundDimensions.Dimension2, options?.Dimension2, scheme),
+                                       GetFixed(fundDimensions.Dimension3, options?.Dimension3, scheme),
+                                       GetFixed(fundDimensions.Dimension4, options?.Dimension4, scheme));
+    }
+
+    private AllocationIntentWithOptionalValueReq Unavailable(ProjectContent project, string reason) {
+        _logger.LogWarning("Project {ProjectCode} has no donation button because {Reason}", project.Code, reason);
+
+        return null;
+    }
+}
