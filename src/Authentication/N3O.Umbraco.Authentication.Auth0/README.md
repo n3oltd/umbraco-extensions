@@ -1,8 +1,7 @@
 # N3O.Umbraco.Authentication.Auth0
 
-Signs Umbraco members and back office users in against Auth0, implementing the sign-in seam that
-`N3O.Umbraco.Authentication` defines. Members and back office users are configured separately, each
-with its own Auth0 application, so the two can point at different tenants or connections.
+Signs Umbraco members and back office users in with Auth0. Each has a section of its own with the
+same settings, so the two can use different tenants or connections.
 
 ```json
 {
@@ -30,30 +29,10 @@ with its own Auth0 application, so the two can point at different tenants or con
 }
 ```
 
-`Login` is the interactive flow, `Management` reaches the Auth0 Management API to read and write the
-user directory, and `M2M` obtains a token for calling our own APIs; each is a distinct Auth0
-application and they are not interchangeable. `AutoCreateDirectoryUser` creates the Auth0 user on
-save when one does not already exist, which is how someone added directly in Umbraco becomes able to
-sign in; it is read from whichever of the two sections the account belongs to. With `Passwordless`
-set, the user is created without a password, so sign-in has to go through a passwordless connection.
+`Login` signs people in, `Management` reads and writes the user directory, and `M2M` gets tokens for
+calling our own APIs. Each is a separate Auth0 application. With `AutoCreateDirectoryUser`, someone
+added in Umbraco gets an Auth0 user when they are saved, and with `Passwordless` that user has no
+password and signs in through a passwordless connection.
 
-## Back office auto redirect
-
-`Authentication:BackOffice:AutoRedirect` defaults to `true`, which sends the back office login straight
-to Auth0 instead of showing the provider picker. It replaces v13's
-`AutoRedirectLoginToExternalProvider`, which no longer exists in v17, so a site whose composer set
-`AutoRedirectLoginToExternalProvider = !IsDevelopment()` must now set `AutoRedirect` to `false` in
-`appsettings.Development.json` to keep the login screen locally:
-
-```json
-{
-  "Authentication": {
-    "BackOffice": { "AutoRedirect": false }
-  }
-}
-```
-
-The v17 back office applies `autoRedirect` only in the `loggingIn` state; after a logout or a session
-timeout it shows the provider picker regardless
-([`app-auth.controller.ts`](https://github.com/umbraco/Umbraco-CMS/blob/release-17.3.5/src/Umbraco.Web.UI.Client/src/apps/app/app-auth.controller.ts),
-`makeAuthorizationRequest`).
+`AutoRedirect` sends the back office login straight to Auth0 and is on by default. Set it to `false`
+in development to keep the login screen.

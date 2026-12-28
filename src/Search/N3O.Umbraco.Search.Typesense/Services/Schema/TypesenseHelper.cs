@@ -23,15 +23,19 @@ public static class TypesenseHelper {
     }
     
     public static void RegisterCollectionFor<TDocument>(params string[] contentTypeAliases) {
-        var attribute = typeof(TDocument).GetCustomAttribute<CollectionAttribute>();
+        var attribute = typeof(TDocument).GetCustomAttribute<CollectionAttribute>(false);
 
         if (attribute == null) {
             throw new Exception($"Type {typeof(TDocument).GetFriendlyName()} is missing a required {nameof(CollectionAttribute)}");
         }
 
+        if (CollectionsMap.Any(x => x.Key != typeof(TDocument) && x.Value.Name.Base == attribute.Name)) {
+            throw new Exception($"Another document type is already registered for collection {attribute.Name.Quote()}");
+        }
+
         var fields = GetFields<TDocument>();
         var collectionInfo = new CollectionInfo(new CollectionName(attribute.Name),
-                                                attribute.Version,
+                                                GetVersion<TDocument>(),
                                                 contentTypeAliases,
                                                 fields);
 
@@ -94,6 +98,16 @@ public static class TypesenseHelper {
         } else {
             return null;
         }
+    }
+
+    private static int GetVersion<TDocument>() {
+        var version = 0;
+
+        for (var type = typeof(TDocument); type != null; type = type.BaseType) {
+            version += type.GetCustomAttribute<CollectionAttribute>(false)?.Version ?? 0;
+        }
+
+        return version;
     }
 
     private static void ValidateDeclaredFieldType<TDocument>(PropertyInfo property,
