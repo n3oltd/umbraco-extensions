@@ -3,7 +3,6 @@ using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Media;
 using N3O.Umbraco.Search.Typesense;
-using NodaTime;
 using NodaTime.Extensions;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,21 +11,22 @@ using Umbraco.Cms.Core.Models.PublishedContent;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
-public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocument> {
+public abstract class ProjectSearchIndexer<TDocument> : SearchIndexer<IPublishedContent, TDocument>
+    where TDocument : ProjectDocument, new() {
     private readonly IMediaUrl _mediaUrl;
     private readonly IProjectRecords _projectRecords;
 
-    public ProjectSearchIndexer(ITypesenseClient typesenseClient,
-                                ISearchDocumentBuilder<ProjectDocument> searchDocumentBuilder,
-                                IVariationContextAccessor variationContextAccessor,
-                                IMediaUrl mediaUrl,
-                                IProjectRecords projectRecords)
+    protected ProjectSearchIndexer(ITypesenseClient typesenseClient,
+                                   ISearchDocumentBuilder<TDocument> searchDocumentBuilder,
+                                   IVariationContextAccessor variationContextAccessor,
+                                   IMediaUrl mediaUrl,
+                                   IProjectRecords projectRecords)
         : base(typesenseClient, searchDocumentBuilder, variationContextAccessor) {
         _mediaUrl = mediaUrl;
         _projectRecords = projectRecords;
     }
 
-    protected override async Task ProcessContentAsync(ISearchDocumentBuilder<ProjectDocument> builder,
+    protected override async Task ProcessContentAsync(ISearchDocumentBuilder<TDocument> builder,
                                                       IPublishedContent content) {
         var project = content.As<ProjectContent>();
         var projectRecord = await _projectRecords.GetAsync(project);
@@ -53,4 +53,13 @@ public class ProjectSearchIndexer : SearchIndexer<IPublishedContent, ProjectDocu
 
         return !project.HidePage && await _projectRecords.IsPublishedAsync(project);
     }
+}
+
+public class ProjectSearchIndexer : ProjectSearchIndexer<ProjectDocument> {
+    public ProjectSearchIndexer(ITypesenseClient typesenseClient,
+                                ISearchDocumentBuilder<ProjectDocument> searchDocumentBuilder,
+                                IVariationContextAccessor variationContextAccessor,
+                                IMediaUrl mediaUrl,
+                                IProjectRecords projectRecords)
+        : base(typesenseClient, searchDocumentBuilder, variationContextAccessor, mediaUrl, projectRecords) { }
 }

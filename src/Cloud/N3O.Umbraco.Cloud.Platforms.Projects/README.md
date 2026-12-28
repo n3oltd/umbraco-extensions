@@ -27,10 +27,25 @@ changes the page afterwards. It makes no page for a project that already has one
 sent. The setting is off unless a site turns it on, so when several sites receive the same records,
 one of them looks after the projects and the others only show them.
 
-Published projects are also kept in a search index of their own, so a site can list them and let
-visitors narrow them down. The index holds the record's name and fund dimension values, and the
-page's title, summary, image, collections and searchable tags. A site that narrows projects down by
-anything else of its own does it with those tags.
+Published projects can also be kept in a search index of their own, so a site can list them and let
+visitors narrow them down. `ProjectDocument` holds what every site has: the record's name and fund
+dimension values, and the page's title, summary, image, address and collections. A site turns the
+index on by registering it for the `project` type:
+
+```csharp
+TypesenseHelper.RegisterCollectionFor<ProjectDocument>("project");
+```
+
+A site that knows more about its projects adds its own fields. It derives a document from
+`ProjectDocument` and an indexer from `ProjectSearchIndexer<TDocument>`, which fills the fields above
+and leaves the site to fill its own, and registers its document instead:
+
+```csharp
+public class OurProjectDocument : ProjectDocument {
+    [Field("status", FieldType.String, false, true, facet: true)]
+    public string Status { get; set; }
+}
+```
 
 Only a project whose record is published is indexed, and one whose page has `hidePage` ticked is
 left out. A change to a record, being unpublished included, reaches the index through the External

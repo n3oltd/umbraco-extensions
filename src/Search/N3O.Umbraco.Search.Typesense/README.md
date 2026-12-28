@@ -9,6 +9,13 @@ sortable and so on, and `[Index]` adds further indexed fields derived from one p
 is therefore a consequence of the type, and changing a field means changing the type rather than
 editing anything in Typesense.
 
+A package can bring a document type and an indexer of its own, and a site can add to them. It
+derives its own document type and indexer, and registers that document instead of the package's. The
+derived type inherits the declared fields and the collection's name, so the site's own fields are
+indexed, filtered and sorted beside the package's. When those fields change, the derived type
+declares `[Collection]` itself, with the same name and a new version. An indexer whose document
+isn't registered does nothing.
+
 Collection names are not used as written. The name on the server is composed from the declared
 name, the site id and the environment (`<name>_<siteId>_<environment>`, read from `N3O_SiteId` and
 `N3O_Environment`), so several sites share one Typesense cluster and a site's staging and
