@@ -64,7 +64,9 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
         var result = _contentService.Save(project);
 
         if (!result.Success) {
-            throw new Exception($"Saving project {externalRecord.Key.Quote()} did not succeed: {result.Result}");
+            var messages = result.EventMessages.GetAll().Select(x => x.Message).ToCsv(true);
+
+            throw new Exception($"Saving project {externalRecord.Key.Quote()} did not succeed: {result.Result} {messages}");
         }
     }
 
@@ -79,8 +81,7 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
     }
 
     private bool HasPage(ExternalRecord externalRecord) {
-        return _contentHelper.GetAllOfType(ProjectAlias)
-                             .Any(x => x.Key == (Guid) externalRecord.Id ||
-                                       x.GetValue<string>(CodeAlias) == externalRecord.Key);
+        return _contentService.GetById((Guid) externalRecord.Id) != null ||
+               _contentHelper.GetAllOfType(ProjectAlias).Any(x => x.GetValue<string>(CodeAlias) == externalRecord.Key);
     }
 }

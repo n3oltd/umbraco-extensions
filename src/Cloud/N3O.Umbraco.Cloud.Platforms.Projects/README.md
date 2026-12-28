@@ -8,6 +8,9 @@ A project is addressed under the page projects are listed on rather than under i
 keeps one address wherever it is linked from. On the site that manages projects, a new project's
 page is created for editors to complete and publish.
 
+The `project` type needs a `code` that is the same in every language, and an External Value property
+keyed on it, which is how a changed record reaches the page.
+
 Projects can be kept in a search index. A site registers `ProjectDocument` for its project type, or
 derives it, and `ProjectSearchIndexer<TDocument>`, to add fields of its own.
 
