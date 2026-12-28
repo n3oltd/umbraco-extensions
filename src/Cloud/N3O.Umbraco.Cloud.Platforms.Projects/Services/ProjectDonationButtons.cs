@@ -56,10 +56,6 @@ public class ProjectDonationButtons : IProjectDonationButtons {
     }
 
     public async Task<DonationButton> GetAsync(ProjectContent project, CancellationToken cancellationToken = default) {
-        if (!_options.ButtonText.HasValue()) {
-            throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.ButtonText)} is not configured");
-        }
-
         var projectRecord = await _projectRecords.GetAsync(project, cancellationToken);
 
         if (projectRecord?.IsPublished != true || projectRecord.Schemes.None()) {
@@ -72,6 +68,10 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             return null;
         }
 
+        if (!_options.ButtonText.HasValue()) {
+            throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.ButtonText)} is not configured");
+        }
+
         return new DonationButton(project.Content().Key,
                                   project.Title,
                                   _options.ButtonText,
@@ -80,22 +80,19 @@ public class ProjectDonationButtons : IProjectDonationButtons {
     }
 
     private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project, ProjectRecord projectRecord) {
-        var scheme = projectRecord.Schemes.IsSingle()
-                         ? _lookups.FindById<FeedbackScheme>(projectRecord.Schemes.Single().Id)
-                         : null;
-
-        if (scheme == null) {
-            return Unavailable(project, "its record does not name a single feedback scheme that is published");
+        if (!projectRecord.Schemes.IsSingle()) {
+            return Unavailable(project, "its record names more than one feedback scheme");
         }
+
+        var schemeId = projectRecord.Schemes.Single().Id;
+        var scheme = _lookups.FindById<FeedbackScheme>(schemeId) ??
+                     throw new Exception($"Project {project.Code.Quote()} names feedback scheme {schemeId.Quote()}, which was not found");
 
         if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(ProjectCodeAlias))) {
             return Unavailable(project, $"feedback scheme {scheme.Name.Quote()} has no {ProjectCodeAlias.Quote()} field");
         }
 
-        if (!TryGetFixedFundDimensions(projectRecord.FundDimensions, out var fundDimensions)) {
-            return Unavailable(project, "its record names a fund dimension value that does not exist");
-        }
-
+        var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions);
         var price = _priceCalculator.InBaseCurrency(scheme.Pricing, fundDimensions);
         var amount = price?.Amount ?? project.Price;
 
@@ -129,21 +126,22 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         return allocation;
     }
 
-    private bool TryGetFixed<T>(IReadOnlyList<string> names, out T value) where T : FundDimensionValue<T> {
-        value = names.IsSingle() ? _lookups.FindByName<T>(names.Single()).SingleOrDefault() : null;
+    private T GetFixed<T>(IReadOnlyList<string> names) where T : FundDimensionValue<T> {
+        if (names.IsSingle()) {
+            var name = names.Single();
 
-        return value != null || !names.IsSingle();
+            return _lookups.FindByName<T>(name).SingleOrDefault() ??
+                   throw new Exception($"{typeof(T).Name} {name.Quote()} was not found");
+        } else {
+            return null;
+        }
     }
 
-    private bool TryGetFixedFundDimensions(ProjectRecordFundDimensions names, out FundDimensionValues fundDimensions) {
-        var areKnown = TryGetFixed<FundDimension1Value>(names.Dimension1, out var dimension1) &
-                       TryGetFixed<FundDimension2Value>(names.Dimension2, out var dimension2) &
-                       TryGetFixed<FundDimension3Value>(names.Dimension3, out var dimension3) &
-                       TryGetFixed<FundDimension4Value>(names.Dimension4, out var dimension4);
-
-        fundDimensions = new FundDimensionValues(dimension1, dimension2, dimension3, dimension4);
-
-        return areKnown;
+    private FundDimensionValues GetFixedFundDimensions(ProjectRecordFundDimensions fundDimensions) {
+        return new FundDimensionValues(GetFixed<FundDimension1Value>(fundDimensions.Dimension1),
+                                       GetFixed<FundDimension2Value>(fundDimensions.Dimension2),
+                                       GetFixed<FundDimension3Value>(fundDimensions.Dimension3),
+                                       GetFixed<FundDimension4Value>(fundDimensions.Dimension4));
     }
 
     private AllocationIntentWithOptionalValueReq Unavailable(ProjectContent project, string reason) {

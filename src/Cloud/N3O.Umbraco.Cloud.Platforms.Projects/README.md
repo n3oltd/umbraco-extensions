@@ -24,10 +24,16 @@ On a staging site the package also gives each published project its own donation
 the page's. Editors never set the button up. Its scheme and fund dimensions come from the record, and
 its price from the scheme, or from the page's `price` where the scheme has none. It carries its own
 offering, never saved, whose name, picture and text are the page's `title`, `image` and `summary`. A
-fund dimension the record gives one value is fixed, and one it gives several is the donor's to choose.
-The project's `code` goes with the gift in the scheme's `projectCode` field. The button is sent again
-when the page is published or its record changes, and is turned off when either is unpublished or the
-project can't be funded, which the log explains. `N3O:Projects:ButtonText` is the button's text.
+fund dimension the record gives one value is fixed, and one it gives several is the donor's to
+choose, so a scheme's price must not depend on it. The project's `code` goes with the gift in the
+scheme's `projectCode` field.
+
+The button is sent again when the page is published, and when its record changes, which reaches it as
+it does the search index: through an External Value property keyed on `code`. It is turned off when
+the page or the record is unpublished, or when the project can't be funded, which the log explains.
+The platform checks a button after accepting it and doesn't tell the site when it refuses one, so the
+`project` type must keep to its limits: a `title` of 100 characters, a `summary` of 200, and both
+filled in with an `image`. `N3O:Projects:ButtonText` is the button's text and is required.
 
 Published projects are also kept in a search index of their own, so a site can list them and let
 visitors narrow them down. Country, theme and stipulations come from the record. The rest come
