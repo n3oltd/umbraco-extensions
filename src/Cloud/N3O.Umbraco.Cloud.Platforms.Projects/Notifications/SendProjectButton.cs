@@ -6,6 +6,7 @@ using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Parameters;
 using N3O.Umbraco.Scheduler;
 using N3O.Umbraco.Scheduler.Extensions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -21,11 +22,14 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
                                  INotificationAsyncHandler<ContentUnpublishedNotification>,
                                  INotificationAsyncHandler<ContentMovedToRecycleBinNotification> {
     private static readonly string ProjectAlias = AliasHelper<ProjectContent>.ContentTypeAlias();
+    private static readonly string ProjectsAlias = AliasHelper<ProjectsContent>.ContentTypeAlias();
 
     private readonly IBackgroundJob _backgroundJob;
+    private readonly IContentLocator _contentLocator;
 
-    public SendProjectButton(IBackgroundJob backgroundJob) {
+    public SendProjectButton(IBackgroundJob backgroundJob, IContentLocator contentLocator) {
         _backgroundJob = backgroundJob;
+        _contentLocator = contentLocator;
     }
 
     public Task HandleAsync(ContentPublishedNotification notification, CancellationToken cancellationToken) {
@@ -41,11 +45,21 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
     }
 
     private Task EnqueueAsync(IEnumerable<IContent> contents) {
-        foreach (var content in contents.Where(x => x.ContentType.Alias.EqualsInvariant(ProjectAlias))) {
-            _backgroundJob.EnqueueCommand<SendProjectButtonCommand>(m => m.Add<ContentId>(content.Key.ToString()),
-                                                                    content.Key);
+        foreach (var projectKey in contents.SelectMany(GetProjectKeys).Distinct()) {
+            _backgroundJob.EnqueueCommand<SendProjectButtonCommand>(m => m.Add<ContentId>(projectKey.ToString()),
+                                                                    projectKey);
         }
 
         return Task.CompletedTask;
+    }
+
+    private IEnumerable<Guid> GetProjectKeys(IContent content) {
+        if (content.ContentType.Alias.EqualsInvariant(ProjectAlias)) {
+            return [content.Key];
+        } else if (content.ContentType.Alias.EqualsInvariant(ProjectsAlias)) {
+            return _contentLocator.All(ProjectAlias).Select(x => x.Key);
+        } else {
+            return [];
+        }
     }
 }

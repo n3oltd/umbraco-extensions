@@ -21,15 +21,17 @@ each with the feedback scheme's `id` and a `capacity`, which is null when there 
 Whatever else a system sends is kept, for a site to show.
 
 On a staging site the package also gives each published project its own donation button, whose ID is
-the page's. Editors never set the button up. Its scheme and fund dimensions come from the record, and
+the page's. Editors never set the button up: they pick one `campaign` on the `projects` container,
+and every project's gifts count towards it. Its scheme and fund dimensions come from the record, and
 its price from the scheme, or from the page's `price` where the scheme has none. It carries its own
 offering, never saved, whose name, picture and text are the page's `title`, `image` and `summary`. A
 fund dimension the record gives one value is fixed, and one it gives several is the donor's to
 choose, so a scheme's price must not depend on it. The project's `code` goes with the gift in the
 scheme's `projectCode` field.
 
-The button is sent again when the page is published, and when its record changes, which reaches it as
-it does the search index: through an External Value property keyed on `code`. It is turned off when
+The button is sent again when the page is published, when the container is, and when its record
+changes, which reaches it as it does the search index: through an External Value property keyed on
+`code`. It is turned off when
 the page or the record is unpublished, or when the project can't be funded, which the log explains.
 The platform checks a button after accepting it and doesn't tell the site when it refuses one, so the
 `project` type must keep to its limits: a `title` of 100 characters, a `summary` of 200, and both

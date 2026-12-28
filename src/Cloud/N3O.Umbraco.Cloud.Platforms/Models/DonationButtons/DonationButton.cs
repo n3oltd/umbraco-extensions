@@ -1,4 +1,5 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
+using N3O.Umbraco.Cloud.Platforms.Lookups;
 using System;
 
 namespace N3O.Umbraco.Cloud.Platforms.Models;
@@ -8,12 +9,14 @@ public class DonationButton : Value {
                           string name,
                           string text,
                           AllocationIntentWithOptionalValueReq allocation,
-                          DonationFormContentReq formContent) {
+                          DonationFormContentReq formContent,
+                          Campaign campaign) {
         Id = id;
         Name = name;
         Text = text;
         Allocation = allocation;
         FormContent = formContent;
+        Campaign = campaign;
     }
 
     public Guid Id { get; }
@@ -21,4 +24,5 @@ public class DonationButton : Value {
     public string Text { get; }
     public AllocationIntentWithOptionalValueReq Allocation { get; }
     public DonationFormContentReq FormContent { get; }
+    public Campaign Campaign { get; }
 }

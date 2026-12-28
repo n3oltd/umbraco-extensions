@@ -7,6 +7,7 @@ using N3O.Umbraco.Cloud.Platforms.Projects.Content;
 using N3O.Umbraco.Cloud.Platforms.Projects.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Cloud.Platforms.Projects.Options;
+using N3O.Umbraco.Content;
 using N3O.Umbraco.Context;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
@@ -29,6 +30,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
     private const string ProjectCodeAlias = "projectCode";
 
     private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
+    private readonly IContentLocator _contentLocator;
     private readonly ILogger<ProjectDonationButtons> _logger;
     private readonly ILookups _lookups;
     private readonly IMediaUrl _mediaUrl;
@@ -38,6 +40,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
     private readonly IProjectRecords _projectRecords;
 
     public ProjectDonationButtons(IBaseCurrencyAccessor baseCurrencyAccessor,
+                                  IContentLocator contentLocator,
                                   ILogger<ProjectDonationButtons> logger,
                                   ILookups lookups,
                                   IMediaUrl mediaUrl,
@@ -46,6 +49,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                   IPriceCalculator priceCalculator,
                                   IProjectRecords projectRecords) {
         _baseCurrencyAccessor = baseCurrencyAccessor;
+        _contentLocator = contentLocator;
         _logger = logger;
         _lookups = lookups;
         _mediaUrl = mediaUrl;
@@ -72,11 +76,15 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.ButtonText)} is not configured");
         }
 
+        var campaign = _contentLocator.Single<ProjectsContent>()?.Campaign ??
+                       throw new Exception("The projects container has no campaign, or its campaign was not found");
+
         return new DonationButton(project.Content().Key,
                                   project.Title,
                                   _options.ButtonText,
                                   allocation,
-                                  project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder));
+                                  project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder),
+                                  campaign);
     }
 
     private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project, ProjectRecord projectRecord) {
