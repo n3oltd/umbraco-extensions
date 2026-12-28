@@ -25,11 +25,11 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
     private static readonly string ProjectsAlias = AliasHelper<ProjectsContent>.ContentTypeAlias();
 
     private readonly IBackgroundJob _backgroundJob;
-    private readonly IContentLocator _contentLocator;
+    private readonly IContentHelper _contentHelper;
 
-    public SendProjectButton(IBackgroundJob backgroundJob, IContentLocator contentLocator) {
+    public SendProjectButton(IBackgroundJob backgroundJob, IContentHelper contentHelper) {
         _backgroundJob = backgroundJob;
-        _contentLocator = contentLocator;
+        _contentHelper = contentHelper;
     }
 
     public Task HandleAsync(ContentPublishedNotification notification, CancellationToken cancellationToken) {
@@ -57,7 +57,7 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
         if (content.ContentType.Alias.EqualsInvariant(ProjectAlias)) {
             return [content.Key];
         } else if (content.ContentType.Alias.EqualsInvariant(ProjectsAlias)) {
-            return _contentLocator.All(ProjectAlias).Select(x => x.Key);
+            return _contentHelper.GetAllOfType(ProjectAlias).Where(x => x.Published).Select(x => x.Key);
         } else {
             return [];
         }
