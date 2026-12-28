@@ -2,8 +2,8 @@
 
 Runs work in the background on Hangfire. A job is a request handled through the mediator, so the
 same command runs the same way inline or queued. `IBackgroundJob` queues one now or schedules it for
-later, `[RecurringJob]` gives one a name and a cron expression, and `[RunsWhereQueued]` keeps one on
-the instance that queued it.
+later, and `[RecurringJob]` gives one a name and a cron expression. `[RunsWhereQueued]` gives the
+instance that queued a job about ten minutes to run it before any other can.
 
 Jobs are stored in the Umbraco database, so it needs the Umbraco connection string. Slow jobs belong
 on the long jobs queue, which has workers of its own. The Hangfire dashboard is in the back office,
