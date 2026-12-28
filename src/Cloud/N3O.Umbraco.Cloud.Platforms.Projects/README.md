@@ -22,7 +22,8 @@ Whatever else a system sends is kept, for a site to show.
 
 On a staging site, a project's first published record creates its page, unpublished, for editors to
 complete and publish. The package writes the page's `code` and never changes the page afterwards. A
-page made by hand does not stop the package making its own, even with the same `code`.
+page made by hand does not stop the package making its own, even with the same `code`. A page in the
+recycle bin is not made again, but one deleted for good is, when its record is next sent.
 
 Published projects are also kept in a search index of their own, so a site can list them and let
 visitors narrow them down. Country, theme and stipulations come from the record. The rest come
