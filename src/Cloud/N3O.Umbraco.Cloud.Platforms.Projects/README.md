@@ -20,6 +20,15 @@ project's `name`, `location` and `theme`; `stipulations`, a list; `fundDimension
 each with the feedback scheme's `id` and a `capacity`, which is null when there is no limit.
 Whatever else a system sends is kept, for a site to show.
 
+On a staging site the package also gives each published project its own donation button, whose ID is
+the page's. Editors never set the button up. Its scheme and fund dimensions come from the record, and
+its price from the scheme, or from the page's `price` where the scheme has none. It carries its own
+offering, never saved, whose name, picture and text are the page's `title`, `image` and `summary`. A
+fund dimension the record gives one value is fixed, and one it gives several is the donor's to choose.
+The project's `code` goes with the gift in the scheme's `projectCode` field. The button is sent again
+when the page is published or its record changes, and is turned off when either is unpublished or the
+project can't be funded, which the log explains. `N3O:Projects:ButtonText` is the button's text.
+
 Published projects are also kept in a search index of their own, so a site can list them and let
 visitors narrow them down. Country, theme and stipulations come from the record. The rest come
 from the project's page, where it has them: `beneficiaryGroups`, a picker of who the project

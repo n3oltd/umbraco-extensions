@@ -1910,66 +1910,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
     }
 
-    /// <summary>
-    /// One of 'boolean', 'choice', 'date', 'dateTime', 'decimal', 'editorJs', 'file', 'html', 'image', 'integer', 'markdown', 'money', 'nestedRecord', 'pickerSource', 'svg', 'text', 'video'
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum PropertyType
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"boolean")]
-        Boolean = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"choice")]
-        Choice = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"date")]
-        Date = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"dateTime")]
-        DateTime = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"decimal")]
-        Decimal = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"editorJs")]
-        EditorJs = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"file")]
-        File = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"html")]
-        Html = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"image")]
-        Image = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"integer")]
-        Integer = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"markdown")]
-        Markdown = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"money")]
-        Money = 11,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"nestedRecord")]
-        NestedRecord = 12,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"pickerSource")]
-        PickerSource = 13,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"svg")]
-        Svg = 14,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"text")]
-        Text = 15,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"video")]
-        Video = 16,
-
-    }
-
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class PropertyValueReq
     {
@@ -2168,35 +2108,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PublishedHtmlValue
-    {
-
-        [Newtonsoft.Json.JsonProperty("markup", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Markup { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
-        public PropertyType? Format { get; set; }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PublishedImageValue
-    {
-
-        [Newtonsoft.Json.JsonProperty("main", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public PublishedProcessedImage Main { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("additional", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public System.Collections.Generic.IDictionary<string, PublishedProcessedImage> Additional { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
-        public PropertyType? Format { get; set; }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class PublishedIntegerValue
     {
 
@@ -2358,22 +2269,6 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
 
         [Newtonsoft.Json.JsonProperty("properties", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Collections.Generic.IDictionary<string, PublishedPropertyValue> Properties { get; set; }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PublishedSvgValue
-    {
-
-        [Newtonsoft.Json.JsonProperty("markup", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Markup { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("url", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Url { get; set; }
-
-        [Newtonsoft.Json.JsonProperty("format", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        [Newtonsoft.Json.JsonConverter(typeof(Newtonsoft.Json.Converters.StringEnumConverter))]
-        public PropertyType? Format { get; set; }
 
     }
 

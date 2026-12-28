@@ -31,6 +31,7 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
         var req = new DonationButtonReq();
         req.Text = src.Text;
         req.Action = DonationButtonAction.OpenDonationForm;
+        req.FormContent = src.FormContent;
         req.FormState = formState;
 
         return req;
