@@ -6,9 +6,9 @@ about it, which `N3O.Umbraco.Data` stores and `IProjectRecords` reads. A record'
 feedback scheme and a `capacity`.
 
 Projects are `project` pages in a single `projects` container, addressed under the page picked as
-`projectsPage` in the URL Settings. Each has its record's `code`, the same in every language, and an
-External Value property keyed on it, which is how a changed record reaches the page's index entry
-and button.
+`projectsPage` in the URL Settings. Each has the `code` its record is sent under, the same in every
+language, and an External Value property keyed on it, which is how a changed record reaches the
+page's index entry and button.
 
 `ManageProjects` is for the site where editors look after projects. It creates each new project's
 page for them to complete, and gives a published one a donation button for its record's single
@@ -23,7 +23,7 @@ or derives it, and `ProjectSearchIndexer<TDocument>`, to add fields of its own.
   "N3O": {
     "Projects": {
       "ButtonText": "Donate",
-      "CodeFieldAlias": "<the custom field's alias>",
+      "CodeFieldAlias": "<the scheme's custom field that takes the project's code>",
       "ManageProjects": true,
       "Source": "<the name of the system that sends projects>"
     }

@@ -98,7 +98,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
 
         var projectScheme = projectRecord.Schemes.Single();
 
-        if (projectScheme.Capacity == 0) {
+        if (projectScheme.Capacity <= 0) {
             return Unavailable(project, "it has no capacity left");
         }
 
@@ -106,9 +106,18 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                      throw new Exception($"Project {project.Code.Quote()} names feedback scheme " +
                                          $"{projectScheme.Id.Quote()}, which was not found");
 
-        if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(_options.CodeFieldAlias))) {
+        var codeField = scheme.GetFeedbackCustomFieldDefinition(_options.CodeFieldAlias);
+
+        if (codeField?.Type != FeedbackCustomFieldTypes.Text) {
             return Unavailable(project,
-                               $"feedback scheme {scheme.Name.Quote()} has no {_options.CodeFieldAlias.Quote()} field");
+                               $"feedback scheme {scheme.Name.Quote()} has no text field " +
+                               $"{_options.CodeFieldAlias.Quote()}");
+        }
+
+        if (codeField.TextMaxLength > 0 && project.Code.Length > codeField.TextMaxLength) {
+            return Unavailable(project,
+                               $"its code is longer than the {codeField.Name.Quote()} field of feedback scheme " +
+                               $"{scheme.Name.Quote()} allows");
         }
 
         var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions, scheme);
@@ -153,7 +162,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             var value = _lookups.FindByName<T>(name).SingleOrDefault() ??
                         throw new Exception($"{typeof(T).Name} {name.Quote()} was not found");
 
-            if (options?.Contains(value) == false) {
+            if (options.HasAny() && !options.Contains(value)) {
                 throw new Exception($"Feedback scheme {scheme.Name.Quote()} does not offer {typeof(T).Name} " +
                                     $"{name.Quote()}");
             }
