@@ -6,7 +6,7 @@ about that project through `IProjectRecords`. Any system can send those records,
 `dimension4`, each a list) and `schemes`, each the `id` of a feedback scheme and a `capacity`.
 
 Projects are `project` pages in a single `projects` container, each with the `code` its record is
-sent under. They are addressed under the Projects Page picked in the URL Settings. With
+sent under. They are addressed under the page picked as `projectsPage` in the URL Settings. With
 `ManageProjects` on, a new project's page is created for editors to complete and publish. Leave it
 off, as it is by default, on a site that only shows projects another site manages.
 
@@ -16,7 +16,7 @@ the container. `ButtonText` is the button's text and `CodeFieldAlias` the scheme
 takes the project's code.
 
 A `code` must be the same in every language, and the `project` type needs an External Value property
-keyed on it, which is how a changed record reaches the page.
+keyed on it, which is how a changed record reaches the search index.
 
 Projects can be kept in a search index. A site registers `ProjectDocument` for the `project` type,
 or derives it, and `ProjectSearchIndexer<TDocument>`, to add fields of its own.
