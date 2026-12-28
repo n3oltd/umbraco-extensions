@@ -27,8 +27,6 @@ using FundDimensionValues = N3O.Umbraco.Giving.Allocations.Models.FundDimensionV
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class ProjectDonationButtons : IProjectDonationButtons {
-    private const string ProjectCodeAlias = "projectCode";
-
     private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
     private readonly IContentLocator _contentLocator;
     private readonly ILogger<ProjectDonationButtons> _logger;
@@ -66,14 +64,13 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             return null;
         }
 
+        EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
+        EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
+
         var allocation = GetAllocation(project, projectRecord);
 
         if (allocation == null) {
             return null;
-        }
-
-        if (!_options.ButtonText.HasValue()) {
-            throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.ButtonText)} is not configured");
         }
 
         var campaign = _contentLocator.Single<ProjectsContent>()?.Campaign ??
@@ -87,6 +84,12 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                   campaign);
     }
 
+    private void EnsureConfigured(string name, string value) {
+        if (!value.HasValue()) {
+            throw new Exception($"{ProjectsOptions.SectionName}:{name} is not configured");
+        }
+    }
+
     private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project, ProjectRecord projectRecord) {
         if (!projectRecord.Schemes.IsSingle()) {
             return Unavailable(project, "its record names more than one feedback scheme");
@@ -96,8 +99,8 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         var scheme = _lookups.FindById<FeedbackScheme>(schemeId) ??
                      throw new Exception($"Project {project.Code.Quote()} names feedback scheme {schemeId.Quote()}, which was not found");
 
-        if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(ProjectCodeAlias))) {
-            return Unavailable(project, $"feedback scheme {scheme.Name.Quote()} has no {ProjectCodeAlias.Quote()} field");
+        if (scheme.CustomFields.None(x => x.Alias.EqualsInvariant(_options.CodeFieldAlias))) {
+            return Unavailable(project, $"feedback scheme {scheme.Name.Quote()} has no {_options.CodeFieldAlias.Quote()} field");
         }
 
         var fundDimensions = GetFixedFundDimensions(projectRecord.FundDimensions);
@@ -109,7 +112,7 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         }
 
         var projectCode = new NewFeedbackIntentCustomFieldReq();
-        projectCode.Alias = ProjectCodeAlias;
+        projectCode.Alias = _options.CodeFieldAlias;
         projectCode.Text = project.Code;
 
         var allocation = new AllocationIntentWithOptionalValueReq();

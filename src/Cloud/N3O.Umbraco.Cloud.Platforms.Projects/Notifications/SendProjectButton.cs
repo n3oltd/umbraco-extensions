@@ -1,6 +1,8 @@
+using Microsoft.Extensions.Options;
 using N3O.Umbraco.Attributes;
 using N3O.Umbraco.Cloud.Platforms.Projects.Commands;
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
+using N3O.Umbraco.Cloud.Platforms.Projects.Options;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Parameters;
@@ -26,10 +28,14 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
 
     private readonly IBackgroundJob _backgroundJob;
     private readonly IContentHelper _contentHelper;
+    private readonly ProjectsOptions _options;
 
-    public SendProjectButton(IBackgroundJob backgroundJob, IContentHelper contentHelper) {
+    public SendProjectButton(IBackgroundJob backgroundJob,
+                             IContentHelper contentHelper,
+                             IOptions<ProjectsOptions> options) {
         _backgroundJob = backgroundJob;
         _contentHelper = contentHelper;
+        _options = options.Value;
     }
 
     public Task HandleAsync(ContentPublishedNotification notification, CancellationToken cancellationToken) {
@@ -45,9 +51,11 @@ public class SendProjectButton : INotificationAsyncHandler<ContentPublishedNotif
     }
 
     private Task EnqueueAsync(IEnumerable<IContent> contents) {
-        foreach (var projectKey in contents.SelectMany(GetProjectKeys).Distinct()) {
-            _backgroundJob.EnqueueCommand<SendProjectButtonCommand>(m => m.Add<ContentId>(projectKey.ToString()),
-                                                                    projectKey);
+        if (_options.ManageProjects) {
+            foreach (var projectKey in contents.SelectMany(GetProjectKeys).Distinct()) {
+                _backgroundJob.EnqueueCommand<SendProjectButtonCommand>(m => m.Add<ContentId>(projectKey.ToString()),
+                                                                        projectKey);
+            }
         }
 
         return Task.CompletedTask;
