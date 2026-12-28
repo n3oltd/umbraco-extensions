@@ -21,6 +21,6 @@ deleted, which keeps their content history.
 ```
 
 `AdministratorGroups` and `EditorGroups` name the directory groups that fill each role, separated by
-semicolons. `GovernedDomains` lists the email domains the identity provider owns, and users with any
-other address are left alone. `LogRequests` is off by default because requests carry names and email
-addresses.
+semicolons. A group named in both stops the site starting. `GovernedDomains` lists the email domains
+the identity provider owns, and users with any other address are left alone. `LogRequests` is off by
+default because requests carry names and email addresses.
