@@ -22,7 +22,7 @@ Whatever else a system sends is kept, for a site to show.
 
 On a staging site the package also gives each published project its own donation button, whose ID is
 the page's. Editors never set the button up: they pick one `campaign` on the `projects` container,
-and every project's gifts count towards it. Its scheme and fund dimensions come from the record, and
+and every project's gifts count towards it. No button is sent until one is picked. Its scheme and fund dimensions come from the record, and
 its price from the scheme, or from the page's `price` where the scheme has none. It carries its own
 offering, never saved, whose name, picture and text are the page's `title`, `image` and `summary`. A
 fund dimension the record gives one value is fixed, and one it gives several is the donor's to
