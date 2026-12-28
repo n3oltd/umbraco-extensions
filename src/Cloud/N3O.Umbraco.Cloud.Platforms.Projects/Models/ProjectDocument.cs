@@ -7,28 +7,28 @@ using Typesense;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Models;
 
-[Collection("Projects", 1)]
+[Collection("Projects", 2)]
 public class ProjectDocument : SearchDocument {
-    [Field("beneficiary_groups", FieldType.StringArray, false, true, facet: true)]
-    public IEnumerable<string> BeneficiaryGroups { get; set; }
-
     [Field("code", FieldType.String, true, true)]
     public string Code { get; set; }
 
     [Field(TypesenseConstants.Fields.CollectionIds, FieldType.StringArray, false, true)]
     public IEnumerable<string> CollectionIds { get; set; }
 
-    [Field("country", FieldType.String, false, true, facet: true)]
-    public string Country { get; set; }
-
     [Field("created_at", FieldType.Int64, true, true, sort: true)]
     public Instant CreatedAt { get; set; }
 
-    [Field("delivery_weeks", FieldType.Int32, false, true, facet: true, sort: true)]
-    public int? DeliveryWeeks { get; set; }
+    [Field("fund_dimension_1", FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> FundDimension1 { get; set; }
 
-    [Field("end", FieldType.Int64, false, true, sort: true)]
-    public LocalDate? End { get; set; }
+    [Field("fund_dimension_2", FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> FundDimension2 { get; set; }
+
+    [Field("fund_dimension_3", FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> FundDimension3 { get; set; }
+
+    [Field("fund_dimension_4", FieldType.StringArray, false, true, facet: true)]
+    public IEnumerable<string> FundDimension4 { get; set; }
 
     [Field("name", FieldType.String, false, true, sort: true)]
     public string Name { get; set; }
@@ -36,29 +36,11 @@ public class ProjectDocument : SearchDocument {
     [Field("page_url", FieldType.String, true, true)]
     public string PageUrl { get; set; }
 
-    [Field("people_helped", FieldType.Int32, false, true, facet: true, sort: true)]
-    public int? PeopleHelped { get; set; }
-
-    [Field("project_type", FieldType.String, false, true, facet: true)]
-    public string ProjectType { get; set; }
-
-    [Field("region", FieldType.String, false, true, facet: true)]
-    public string Region { get; set; }
-
     [Field("sort_order", FieldType.Int32, true, true, sort: true)]
     public int SortOrder { get; set; }
 
-    [Field("start", FieldType.Int64, false, true, sort: true)]
-    public LocalDate? Start { get; set; }
-
-    [Field("stipulations", FieldType.StringArray, false, true, facet: true)]
-    public IEnumerable<string> Stipulations { get; set; }
-
     [Field("summary", FieldType.String, false, true)]
     public string Summary { get; set; }
-
-    [Field("theme", FieldType.String, false, true, facet: true)]
-    public string Theme { get; set; }
 
     [Field("thumbnail_url", FieldType.String, false, false)]
     public string ThumbnailUrl { get; set; }

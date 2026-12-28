@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
 using N3O.Umbraco.Cloud.Platforms.Projects.Commands;
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
 using N3O.Umbraco.Cloud.Platforms.Projects.Extensions;
@@ -27,24 +25,21 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
     private readonly IContentService _contentService;
     private readonly ILanguageService _languageService;
     private readonly IRepository<ExternalRecord> _repository;
-    private readonly IWebHostEnvironment _webHostEnvironment;
 
     public CreateProjectHandler(IContentHelper contentHelper,
                                 IContentService contentService,
                                 ILanguageService languageService,
-                                IRepository<ExternalRecord> repository,
-                                IWebHostEnvironment webHostEnvironment) {
+                                IRepository<ExternalRecord> repository) {
         _contentHelper = contentHelper;
         _contentService = contentService;
         _languageService = languageService;
         _repository = repository;
-        _webHostEnvironment = webHostEnvironment;
     }
 
     public async Task<None> Handle(CreateProjectCommand req, CancellationToken cancellationToken) {
         var externalRecord = await req.ExternalRecordId.RunAsync(_repository.GetAsync, true, cancellationToken);
 
-        if (ShouldCreate(externalRecord)) {
+        if (externalRecord.IsPublished && !HasPage(externalRecord)) {
             await CreateAsync(externalRecord);
         }
 
@@ -87,11 +82,5 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
         return _contentHelper.GetAllOfType(ProjectAlias)
                              .Any(x => x.Key == (Guid) externalRecord.Id ||
                                        x.GetValue<string>(CodeAlias) == externalRecord.Key);
-    }
-
-    private bool ShouldCreate(ExternalRecord externalRecord) {
-        return externalRecord.IsPublished &&
-               _webHostEnvironment.IsStaging() &&
-               !HasPage(externalRecord);
     }
 }
