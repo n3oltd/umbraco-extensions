@@ -66,7 +66,8 @@ public class CreateProjectHandler : IRequestHandler<CreateProjectCommand, None, 
         if (!result.Success) {
             var messages = result.EventMessages.GetAll().Select(x => x.Message).ToCsv(true);
 
-            throw new Exception($"Saving project {externalRecord.Key.Quote()} did not succeed: {result.Result} {messages}");
+            throw new Exception($"Saving project {externalRecord.Key.Quote()} did not succeed: " +
+                                $"{result.Result} {messages}");
         }
     }
 

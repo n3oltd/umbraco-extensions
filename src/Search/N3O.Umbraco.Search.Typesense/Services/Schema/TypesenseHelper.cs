@@ -29,6 +29,10 @@ public static class TypesenseHelper {
             throw new Exception($"Type {typeof(TDocument).GetFriendlyName()} is missing a required {nameof(CollectionAttribute)}");
         }
 
+        if (CollectionsMap.Any(x => x.Key != typeof(TDocument) && x.Value.Name.Base == attribute.Name)) {
+            throw new Exception($"Another document type is already registered for collection {attribute.Name.Quote()}");
+        }
+
         var fields = GetFields<TDocument>();
         var collectionInfo = new CollectionInfo(new CollectionName(attribute.Name),
                                                 GetVersion<TDocument>(),
