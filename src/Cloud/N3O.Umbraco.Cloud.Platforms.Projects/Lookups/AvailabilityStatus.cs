@@ -14,7 +14,7 @@ public class AvailabilityStatuses : StaticLookupsCollection<AvailabilityStatus> 
     public static readonly AvailabilityStatus Available = new("available", "Available", null);
 
     public static readonly AvailabilityStatus BeingFunded = new("beingFunded",
-                                                                "Being funded",
+                                                                "Being Funded",
                                                                 "every place left is reserved in a basket");
 
     public static readonly AvailabilityStatus Funded = new("funded", "Funded", "it has no capacity left");

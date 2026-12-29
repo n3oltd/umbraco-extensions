@@ -1,4 +1,5 @@
 using AsyncKeyedLock;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using N3O.Umbraco.Cloud.Platforms.Projects.Entities;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
@@ -23,21 +24,33 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects.Webhooks;
 public class ProjectFeedbacksReceiver : IWebhookReceiver {
     private readonly IJsonProvider _jsonProvider;
     private readonly AsyncKeyedLocker<string> _locker;
+    private readonly ILogger<ProjectFeedbacksReceiver> _logger;
     private readonly ProjectsOptions _options;
     private readonly IRepository<ProjectClaims> _repository;
 
     public ProjectFeedbacksReceiver(IJsonProvider jsonProvider,
                                     AsyncKeyedLocker<string> locker,
+                                    ILogger<ProjectFeedbacksReceiver> logger,
                                     IOptions<ProjectsOptions> options,
                                     IRepository<ProjectClaims> repository) {
         _jsonProvider = jsonProvider;
         _locker = locker;
+        _logger = logger;
         _options = options.Value;
         _repository = repository;
     }
 
     public async Task HandleAsync(WebhookPayload payload, CancellationToken cancellationToken) {
         var eventType = payload.GetEventType();
+
+        if (!EventTypes.Feedbacks.Contains(eventType, true)) {
+            _logger.LogWarning("Project feedbacks webhook carried the unhandled event type {EventType}, so no gift " +
+                               "was stored",
+                               eventType);
+
+            return;
+        }
+
         var feedback = payload.GetBody<WebhookFeedback>(_jsonProvider);
 
         if (feedback?.Reference == null) {

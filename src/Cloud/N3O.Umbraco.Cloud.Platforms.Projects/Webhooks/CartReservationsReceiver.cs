@@ -13,6 +13,7 @@ using N3O.Umbraco.Webhooks.Extensions;
 using N3O.Umbraco.Webhooks.Models;
 using N3O.Umbraco.Webhooks.Receivers;
 using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -53,7 +54,12 @@ public class CartReservationsReceiver : IWebhookReceiver {
         }
 
         var cartReservations = payload.GetBody<WebhookCartReservations>(_jsonProvider);
-        var reservationsByCode = cartReservations.OrEmpty(x => x.Reservations).GroupBy(x => GetCode(x.CartItem));
+
+        if (cartReservations == null) {
+            throw new Exception("No cart reservations specified");
+        }
+
+        var reservationsByCode = cartReservations.Reservations.OrEmpty().GroupBy(x => GetCode(x.CartItem));
 
         foreach (var codeReservations in reservationsByCode.Where(x => x.Key.HasValue())) {
             var reservations = codeReservations.Select(x => new ProjectReservation(x.CartItem.Id, x.ReservedUntil))
