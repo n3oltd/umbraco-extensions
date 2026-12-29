@@ -1,6 +1,7 @@
 using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Extensions;
+using NodaTime.Text;
 using System.Collections.Generic;
 using System.Linq;
 using Umbraco.Cms.Core.Mapping;
@@ -41,6 +42,7 @@ public class DonationButtonWebhookBodyReqMapping : IMapDefinition {
     private CartItemWithOptionalValueReq GetCartItemReq(DonationButton src) {
         var cartItem = new CartItemWithOptionalValueReq();
         cartItem.SetAllocation(src.Allocation, isNewGiving: false);
+        cartItem.ReserveFor = src.ReserveFor.IfNotNull(x => DurationPattern.JsonRoundtrip.Format(x));
 
         return cartItem;
     }

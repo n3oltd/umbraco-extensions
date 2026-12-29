@@ -16,6 +16,7 @@ using N3O.Umbraco.Giving.Allocations.Lookups;
 using N3O.Umbraco.Giving.Allocations.Models;
 using N3O.Umbraco.Lookups;
 using N3O.Umbraco.Media;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -82,7 +83,10 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                   _options.ButtonText,
                                   allocation,
                                   project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder),
-                                  campaign);
+                                  campaign,
+                                  _options.ReserveFor == null
+                                      ? null
+                                      : Duration.FromTimeSpan(_options.ReserveFor.Value));
     }
 
     private void EnsureConfigured(string name, string value) {

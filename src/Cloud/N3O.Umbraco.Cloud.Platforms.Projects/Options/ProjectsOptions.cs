@@ -1,3 +1,5 @@
+using System;
+
 namespace N3O.Umbraco.Cloud.Platforms.Projects.Options;
 
 public class ProjectsOptions {
@@ -6,5 +8,6 @@ public class ProjectsOptions {
     public string ButtonText { get; set; }
     public string CodeFieldAlias { get; set; }
     public bool ManageProjects { get; set; }
+    public TimeSpan? ReserveFor { get; set; }
     public string Source { get; set; }
 }
