@@ -9,6 +9,7 @@ public class PlatformsProjectsComposer : Composer {
     public override void Compose(IUmbracoBuilder builder) {
         builder.Services.Configure<ProjectsOptions>(builder.Config.GetSection(ProjectsOptions.SectionName));
 
+        builder.Services.AddTransient<IProjectAvailability, ProjectAvailability>();
         builder.Services.AddTransient<IProjectDonationButtons, ProjectDonationButtons>();
         builder.Services.AddTransient<IProjectRecords, ProjectRecords>();
     }

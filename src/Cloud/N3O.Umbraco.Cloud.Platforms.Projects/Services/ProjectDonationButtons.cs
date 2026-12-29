@@ -4,11 +4,13 @@ using N3O.Umbraco.Cloud.Platforms.Clients;
 using N3O.Umbraco.Cloud.Platforms.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Models;
 using N3O.Umbraco.Cloud.Platforms.Projects.Content;
+using N3O.Umbraco.Cloud.Platforms.Projects.Entities;
 using N3O.Umbraco.Cloud.Platforms.Projects.Extensions;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Cloud.Platforms.Projects.Options;
 using N3O.Umbraco.Content;
 using N3O.Umbraco.Context;
+using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Giving.Allocations;
 using N3O.Umbraco.Giving.Allocations.Extensions;
@@ -30,6 +32,7 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class ProjectDonationButtons : IProjectDonationButtons {
     private readonly IBaseCurrencyAccessor _baseCurrencyAccessor;
+    private readonly IClock _clock;
     private readonly IContentLocator _contentLocator;
     private readonly ILogger<ProjectDonationButtons> _logger;
     private readonly ILookups _lookups;
@@ -37,9 +40,12 @@ public class ProjectDonationButtons : IProjectDonationButtons {
     private readonly IPlatformsMediaUrlBuilder _mediaUrlBuilder;
     private readonly ProjectsOptions _options;
     private readonly IPriceCalculator _priceCalculator;
+    private readonly IProjectAvailability _projectAvailability;
     private readonly IProjectRecords _projectRecords;
+    private readonly IRepository<ProjectClaims> _repository;
 
     public ProjectDonationButtons(IBaseCurrencyAccessor baseCurrencyAccessor,
+                                  IClock clock,
                                   IContentLocator contentLocator,
                                   ILogger<ProjectDonationButtons> logger,
                                   ILookups lookups,
@@ -47,8 +53,11 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                   IPlatformsMediaUrlBuilder mediaUrlBuilder,
                                   IOptions<ProjectsOptions> options,
                                   IPriceCalculator priceCalculator,
-                                  IProjectRecords projectRecords) {
+                                  IProjectAvailability projectAvailability,
+                                  IProjectRecords projectRecords,
+                                  IRepository<ProjectClaims> repository) {
         _baseCurrencyAccessor = baseCurrencyAccessor;
+        _clock = clock;
         _contentLocator = contentLocator;
         _logger = logger;
         _lookups = lookups;
@@ -56,7 +65,9 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         _mediaUrlBuilder = mediaUrlBuilder;
         _options = options.Value;
         _priceCalculator = priceCalculator;
+        _projectAvailability = projectAvailability;
         _projectRecords = projectRecords;
+        _repository = repository;
     }
 
     public async Task<DonationButton> GetAsync(ProjectContent project, CancellationToken cancellationToken = default) {
@@ -69,7 +80,8 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
         EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
 
-        var allocation = GetAllocation(project, projectRecord);
+        var projectClaims = await _repository.GetAsync(ProjectClaims.GetId(project.Code), cancellationToken);
+        var allocation = GetAllocation(project, projectRecord, projectClaims);
 
         if (allocation == null) {
             return null;
@@ -95,15 +107,18 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         }
     }
 
-    private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project, ProjectRecord projectRecord) {
+    private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project,
+                                                               ProjectRecord projectRecord,
+                                                               ProjectClaims projectClaims) {
         if (!projectRecord.Schemes.IsSingle()) {
             return Unavailable(project, "its record names more than one feedback scheme");
         }
 
         var projectScheme = projectRecord.Schemes.Single();
+        var availabilityStatus = _projectAvailability.Get(projectRecord, projectClaims, _clock.GetCurrentInstant());
 
-        if (projectScheme.Capacity <= 0) {
-            return Unavailable(project, "it has no capacity left");
+        if (availabilityStatus.UnavailableReason.HasValue()) {
+            return Unavailable(project, availabilityStatus.UnavailableReason);
         }
 
         var scheme = _lookups.FindById<FeedbackScheme>(projectScheme.Id) ??
