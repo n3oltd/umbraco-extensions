@@ -1,6 +1,7 @@
 ﻿using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Templates;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -25,7 +26,7 @@ public class PlatformsPageMergeModelProvider : MergeModelsProvider {
             mergeModels[getPageResult.Page.Kind.Id] = getPageResult.Page.Content;
         }
 
-        foreach (var x in getPageResult.OrEmpty(x => x.Page?.AdditionalModels)) {
+        foreach (var x in getPageResult.OrEmpty(x => x.Page?.AdditionalModels).Where(x => !x.NotFound)) {
             mergeModels[x.Kind.Id] = x.Content;
         }
     }
