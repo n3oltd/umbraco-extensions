@@ -50,7 +50,7 @@ public class CampaignOfferingsSitemapEntriesProvider : ISitemapEntriesProvider {
 
             AddSitemapEntry(entries, publishedCampaign.Url);
 
-            if (publishedCampaign.Type == CampaignType.Giving) {
+            if (publishedCampaign.Type == CampaignType.Giving || publishedCampaign.AcceptsDonations == false) {
                 continue;
             }
 
