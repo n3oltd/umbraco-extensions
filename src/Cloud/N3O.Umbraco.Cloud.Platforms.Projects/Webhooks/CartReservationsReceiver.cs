@@ -53,6 +53,8 @@ public class CartReservationsReceiver : IWebhookReceiver {
             return;
         }
 
+        ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
+
         var cartReservations = payload.GetBody<WebhookCartReservations>(_jsonProvider);
 
         if (cartReservations == null) {

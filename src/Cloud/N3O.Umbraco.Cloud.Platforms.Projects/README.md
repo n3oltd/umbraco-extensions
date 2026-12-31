@@ -23,7 +23,8 @@ project `code`, the basket items reserved for it and the gifts made to it, as th
 them, keeping the latest `reservedUntil` it is sent for each basket item. A reservation counts until
 its `reservedUntil`, or until a gift lists its basket item; a basket that no longer lists the item
 does not end it. A gift counts until it is cancelled, its reference number is in the scheme's
-`placed`, or it is placed under a project scheme other than the scheme's `projectSchemeId`.
+`placed`, or it is placed under a project scheme other than the scheme's `projectSchemeId`, when the
+scheme has one.
 `IProjectAvailability` says whether a project is Available, Being Funded (every place left is
 reserved) or Funded, and a project that is not Available has no button. When that changes, and
 whenever a reservation runs out, every `IContentDataChangedHandler` is called for the project's

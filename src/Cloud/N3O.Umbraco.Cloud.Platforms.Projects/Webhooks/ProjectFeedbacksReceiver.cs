@@ -51,6 +51,8 @@ public class ProjectFeedbacksReceiver : IWebhookReceiver {
             return;
         }
 
+        ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
+
         var feedback = payload.GetBody<WebhookFeedback>(_jsonProvider);
 
         if (feedback?.Reference == null) {

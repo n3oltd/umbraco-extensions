@@ -6,7 +6,6 @@ using N3O.Umbraco.Cloud.Platforms.Projects.Options;
 using N3O.Umbraco.Data.Entities;
 using N3O.Umbraco.Entities;
 using N3O.Umbraco.Extensions;
-using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -35,9 +34,7 @@ public class ProjectRecords : IProjectRecords {
 
     private async Task<ExternalRecord> GetExternalRecordAsync(ProjectContent project,
                                                               CancellationToken cancellationToken) {
-        if (!_options.Source.HasValue()) {
-            throw new Exception($"{ProjectsOptions.SectionName}:{nameof(ProjectsOptions.Source)} is not configured");
-        }
+        ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.Source), _options.Source);
 
         var id = ExternalRecord.GetId(_options.Source, project.Code);
 

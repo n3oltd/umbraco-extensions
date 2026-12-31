@@ -77,8 +77,8 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             return null;
         }
 
-        EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
-        EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
+        ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
+        ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
 
         var projectClaims = await _repository.GetAsync(ProjectClaims.GetId(project.Code), cancellationToken);
         var allocation = GetAllocation(project, projectRecord, projectClaims);
@@ -99,12 +99,6 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                   _options.ReserveFor == null
                                       ? null
                                       : Duration.FromTimeSpan(_options.ReserveFor.Value));
-    }
-
-    private void EnsureConfigured(string name, string value) {
-        if (!value.HasValue()) {
-            throw new Exception($"{ProjectsOptions.SectionName}:{name} is not configured");
-        }
     }
 
     private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project,

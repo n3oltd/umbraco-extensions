@@ -46,6 +46,8 @@ public class ProjectAvailability : IProjectAvailability {
     private bool IsCounted(ProjectGift gift, ProjectRecordScheme projectScheme) {
         return !gift.IsCancelled &&
                !projectScheme.Placed.Contains(gift.Reference) &&
-               (gift.ProjectId == null || gift.ProjectId == projectScheme.ProjectSchemeId);
+               (!projectScheme.ProjectSchemeId.HasValue ||
+                gift.ProjectId == null ||
+                gift.ProjectId == projectScheme.ProjectSchemeId);
     }
 }
