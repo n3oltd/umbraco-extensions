@@ -21,12 +21,17 @@ collection when its document has a `collection_ids` field.
 {
   "Typesense": {
     "ApiKey": "<from the secret store>",
+    "IndexingUrl": "<optional, such as http://typesense.internal:8108>",
     "SearchApiKey": "<a search-only key>",
     "Node": "<the cluster host>",
     "Port": 443
   }
 }
 ```
+
+`Node` and `Port` are the public address, which browsers search over HTTPS. The site's own server
+uses it too, to index and to search, unless `IndexingUrl` gives it another. Set that when the public
+address allows only searches, or when the server can reach Typesense on a private network.
 
 `SearchApiKey` is given to the browser, so it must be search-only. Each site and environment has
 collections of its own, named from `N3O_SiteId` and `N3O_Environment`, and both must be set.

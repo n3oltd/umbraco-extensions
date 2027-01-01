@@ -2,12 +2,13 @@
 using Microsoft.Extensions.Options;
 using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Search.Typesense.Models;
+using System;
 using System.Globalization;
 using Typesense.Setup;
 
 namespace N3O.Umbraco.Search.Typesense;
 
-public class TypesenseOptions : IConfigureOptions<Config> {
+public class TypesenseOptions : IConfigureNamedOptions<Config> {
     private readonly IConfiguration _configuration;
 
     public TypesenseOptions(IConfiguration configuration) {
@@ -15,14 +16,28 @@ public class TypesenseOptions : IConfigureOptions<Config> {
     }
     
     public void Configure(Config options) {
+        Configure(Options.DefaultName, options);
+    }
+
+    public void Configure(string name, Config options) {
         var typesenseSettings = GetTypesenseSettings();
 
         if (typesenseSettings.ApiKey.HasValue() && typesenseSettings.Node.HasValue() && typesenseSettings.Port.HasValue()) {
             options.ApiKey = typesenseSettings.ApiKey;
             options.SearchApiKey = typesenseSettings.SearchApiKey;
-            options.Nodes = [
-                new Node(typesenseSettings.Node, typesenseSettings.Port.ToString(CultureInfo.InvariantCulture), "https")
-            ];
+            options.Nodes = [GetNode(name, typesenseSettings)];
+        }
+    }
+
+    private Node GetNode(string name, TypesenseSettings typesenseSettings) {
+        if (name == TypesenseConstants.Configuration.Indexing && typesenseSettings.IndexingUrl.HasValue()) {
+            var url = new Uri(typesenseSettings.IndexingUrl);
+
+            return new Node(url.Host, url.Port.ToString(CultureInfo.InvariantCulture), url.Scheme);
+        } else {
+            return new Node(typesenseSettings.Node,
+                            typesenseSettings.Port.ToString(CultureInfo.InvariantCulture),
+                            "https");
         }
     }
     

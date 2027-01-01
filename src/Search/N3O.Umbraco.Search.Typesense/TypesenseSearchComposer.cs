@@ -35,9 +35,10 @@ public class TypesenseSearchComposer : Composer {
             var httpClientFactory = serviceProvider.GetService<IHttpClientFactory>();
             var httpClient = httpClientFactory.CreateClient(nameof(TypesenseClient));
             var configOptions = serviceProvider.GetRequiredService<IOptionsSnapshot<Config>>();
+            var config = configOptions.Get(TypesenseConstants.Configuration.Indexing);
 
-            if (configOptions.Value.ApiKey.HasValue() && configOptions.Value.Nodes.HasAny()) {
-                return new TypesenseClient(configOptions, httpClient);
+            if (config.ApiKey.HasValue() && config.Nodes.HasAny()) {
+                return new TypesenseClient(Options.Create(config), httpClient);
             }
 
             return null;
