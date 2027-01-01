@@ -64,9 +64,6 @@ public class UpdateOfferingReqMapping : IMapDefinition {
             dest.FormState.LockedParameters = GetLockedParameters(src).ToList();
         }
 
-        dest.Options = new OfferingOptionsReq();
-        dest.Options.AllowCrowdfunding = src.AllowCrowdfunding;
-
         if (src.Content().IsPublished()) {
             dest.Activate = true;
         }
