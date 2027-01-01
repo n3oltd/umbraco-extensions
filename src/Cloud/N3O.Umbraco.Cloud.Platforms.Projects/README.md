@@ -28,7 +28,12 @@ scheme has one.
 `IProjectAvailability` says whether a project is Available, Being Funded (every place left is
 reserved) or Funded, and a project that is not Available has no button. When that changes, and
 whenever a reservation runs out, every `IContentDataChangedHandler` is called for the project's
-pages.
+pages. `IProjectAvailability` also counts the places that are neither given nor reserved.
+
+On a site with `ManageProjects`, a project's Info tab in the back office shows, for its published
+page, whether it has a donation button and why not, what the button gives to, its price and where
+that price comes from, whether the project is Available, Being Funded or Funded, and how many
+places are neither given nor reserved.
 
 Projects can be kept in a search index. A site registers `ProjectDocument` for the `project` type,
 or derives it, and `ProjectSearchIndexer<TDocument>`, to add fields of its own.

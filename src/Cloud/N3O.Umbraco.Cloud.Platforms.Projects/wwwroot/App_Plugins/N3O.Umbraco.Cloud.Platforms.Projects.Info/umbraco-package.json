@@ -1,0 +1,26 @@
+{
+    "$schema": "http://json.schemastore.org/umbraco-package.json",
+    "id": "N3O.Umbraco.Cloud.Platforms.Projects.Info",
+    "name": "N3O Project Info",
+    "version": "17.0.0",
+    "extensions": [
+        {
+            "type": "workspaceInfoApp",
+            "alias": "N3O.WorkspaceInfoApp.ProjectInfo",
+            "name": "N3O Project Info",
+            "element": "/App_Plugins/N3O.Umbraco.Cloud.Platforms.Projects.Info/project-info-app.js",
+            "weight": 200,
+            "meta": {},
+            "conditions": [
+                {
+                    "alias": "Umb.Condition.WorkspaceAlias",
+                    "match": "Umb.Workspace.Document"
+                },
+                {
+                    "alias": "N3O.Condition.WorkspaceVisibility",
+                    "endpoint": "/umbraco/backoffice/api/ProjectInfoVisibility"
+                }
+            ]
+        }
+    ]
+}

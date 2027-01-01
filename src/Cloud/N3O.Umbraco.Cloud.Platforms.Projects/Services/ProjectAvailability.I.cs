@@ -7,4 +7,5 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public interface IProjectAvailability {
     AvailabilityStatus Get(ProjectRecord projectRecord, ProjectClaims projectClaims, Instant at);
+    int? GetPlacesLeft(ProjectRecord projectRecord, ProjectClaims projectClaims, Instant at);
 }
