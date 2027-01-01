@@ -3,6 +3,7 @@ using N3O.Umbraco.Cloud.Platforms.Projects.Lookups;
 using N3O.Umbraco.Cloud.Platforms.Projects.Models;
 using N3O.Umbraco.Extensions;
 using NodaTime;
+using System;
 using System.Linq;
 
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
@@ -34,7 +35,7 @@ public class ProjectAvailability : IProjectAvailability {
 
         var unplaced = GetUnplaced(projectScheme, projectClaims);
 
-        return GetPlacesLeft(unplaced, projectClaims, at);
+        return Math.Max(0, GetPlacesLeft(unplaced, projectClaims, at));
     }
 
     private int GetPlacesLeft(int unplaced, ProjectClaims projectClaims, Instant at) {
