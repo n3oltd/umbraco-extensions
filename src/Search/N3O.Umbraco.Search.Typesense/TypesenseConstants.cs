@@ -10,7 +10,6 @@ public static class TypesenseConstants {
     }
 
     public static class Configuration {
-        public static readonly string Indexing = nameof(Indexing);
         public static readonly string Section = "Typesense";
     }
     

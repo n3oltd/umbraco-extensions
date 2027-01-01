@@ -9,6 +9,8 @@ using Typesense.Setup;
 namespace N3O.Umbraco.Search.Typesense;
 
 public class TypesenseOptions : IConfigureNamedOptions<Config> {
+    public static readonly string InternalName = "Internal";
+
     private readonly IConfiguration _configuration;
 
     public TypesenseOptions(IConfiguration configuration) {
@@ -30,8 +32,8 @@ public class TypesenseOptions : IConfigureNamedOptions<Config> {
     }
 
     private Node GetNode(string name, TypesenseSettings typesenseSettings) {
-        if (name == TypesenseConstants.Configuration.Indexing && typesenseSettings.IndexingUrl.HasValue()) {
-            var url = new Uri(typesenseSettings.IndexingUrl);
+        if (name == InternalName && typesenseSettings.InternalUrl.HasValue()) {
+            var url = new Uri(typesenseSettings.InternalUrl);
 
             return new Node(url.Host, url.Port.ToString(CultureInfo.InvariantCulture), url.Scheme);
         } else {
