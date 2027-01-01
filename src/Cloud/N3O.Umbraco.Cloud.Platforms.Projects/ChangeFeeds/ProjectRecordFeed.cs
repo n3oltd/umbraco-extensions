@@ -26,9 +26,13 @@ public class ProjectRecordFeed : ChangeFeed<ExternalRecord> {
     protected override Task ProcessChangeAsync(EntityChange<ExternalRecord> entityChange) {
         var externalRecord = entityChange.SessionEntity;
 
-        if (_options.ManageProjects && externalRecord != null && externalRecord.Source == _options.Source) {
-            _backgroundJob.EnqueueCommand<CreateProjectCommand>(m => m.Add<ExternalRecordId>(externalRecord.Id),
-                                                                externalRecord.Key);
+        if (_options.ManageProjects) {
+            ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.Source), _options.Source);
+
+            if (externalRecord != null && externalRecord.Source == _options.Source) {
+                _backgroundJob.EnqueueCommand<CreateProjectCommand>(m => m.Add<ExternalRecordId>(externalRecord.Id),
+                                                                    externalRecord.Key);
+            }
         }
 
         return Task.CompletedTask;
