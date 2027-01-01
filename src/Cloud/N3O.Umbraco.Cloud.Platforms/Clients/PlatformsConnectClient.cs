@@ -1782,47 +1782,44 @@ namespace N3O.Umbraco.Cloud.Platforms.Clients
     }
 
     /// <summary>
-    /// One of 'allow_crowdfunding', 'campaign_id', 'fund_dimensions_1', 'fund_dimensions_2', 'fund_dimensions_3', 'fund_dimensions_4', 'gift_types', 'id', 'name', 'order', 'published', 'slug'
+    /// One of 'campaign_id', 'fund_dimensions_1', 'fund_dimensions_2', 'fund_dimensions_3', 'fund_dimensions_4', 'gift_types', 'id', 'name', 'order', 'published', 'slug'
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum PlatformsOfferingDocumentField
     {
 
-        [System.Runtime.Serialization.EnumMember(Value = @"allow_crowdfunding")]
-        AllowCrowdfunding = 0,
-
         [System.Runtime.Serialization.EnumMember(Value = @"campaign_id")]
-        CampaignId = 1,
+        CampaignId = 0,
 
         [System.Runtime.Serialization.EnumMember(Value = @"fund_dimensions_1")]
-        FundDimensions1 = 2,
+        FundDimensions1 = 1,
 
         [System.Runtime.Serialization.EnumMember(Value = @"fund_dimensions_2")]
-        FundDimensions2 = 3,
+        FundDimensions2 = 2,
 
         [System.Runtime.Serialization.EnumMember(Value = @"fund_dimensions_3")]
-        FundDimensions3 = 4,
+        FundDimensions3 = 3,
 
         [System.Runtime.Serialization.EnumMember(Value = @"fund_dimensions_4")]
-        FundDimensions4 = 5,
+        FundDimensions4 = 4,
 
         [System.Runtime.Serialization.EnumMember(Value = @"gift_types")]
-        GiftTypes = 6,
+        GiftTypes = 5,
 
         [System.Runtime.Serialization.EnumMember(Value = @"id")]
-        Id = 7,
+        Id = 6,
 
         [System.Runtime.Serialization.EnumMember(Value = @"name")]
-        Name = 8,
+        Name = 7,
 
         [System.Runtime.Serialization.EnumMember(Value = @"order")]
-        Order = 9,
+        Order = 8,
 
         [System.Runtime.Serialization.EnumMember(Value = @"published")]
-        Published = 10,
+        Published = 9,
 
         [System.Runtime.Serialization.EnumMember(Value = @"slug")]
-        Slug = 11,
+        Slug = 10,
 
     }
 
