@@ -49,7 +49,7 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
 
         var searchParameters = new SearchParameters("*", queryBy);
         searchParameters.FacetBy = GetFacetBy(collectionSearch, collectionInfo);
-        searchParameters.FilterBy = GetFilterBy(collectionSearch, filter);
+        searchParameters.FilterBy = GetFilterBy(collectionSearch, collectionName, filter);
         searchParameters.MaxFacetValues = MaxFacetValues;
         searchParameters.PerPage = collectionSearch.PageSizeDesktop ?? defaultPageSize;
         searchParameters.SortBy = GetSortBy(collectionSearch, fallbackSort, collectionInfo);
@@ -94,10 +94,12 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
         }).ToList();
     }
 
-    private string GetFilterBy(CollectionSearchContent collectionSearch, ParameterizedTypesenseText filter) {
+    private string GetFilterBy(CollectionSearchContent collectionSearch,
+                               string collectionName,
+                               ParameterizedTypesenseText filter) {
         var filterBy = ParameterizedTypesenseText.Empty();
 
-        filterBy.And(GetListingFilter(collectionSearch));
+        filterBy.And(GetListingFilter(collectionSearch, collectionName));
         filterBy.And(GetCultureFilter());
 
         if (filter != null) {
@@ -107,9 +109,10 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
         return filterBy.ToString();
     }
 
-    private ParameterizedTypesenseText GetListingFilter(CollectionSearchContent collectionSearch) {
+    private ParameterizedTypesenseText GetListingFilter(CollectionSearchContent collectionSearch,
+                                                       string collectionName) {
         if (collectionSearch.FilterTags.Any()) {
-            return GetTagFilter(collectionSearch);
+            return GetTagFilter(collectionSearch, collectionName);
         } else {
             var collectionFilter = TypesenseHelper.GetContentCollectionFilter(collectionSearch.Content().Key);
 
@@ -148,7 +151,7 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
                                ?.ToSortBy();
     }
 
-    private ParameterizedTypesenseText GetTagFilter(CollectionSearchContent collectionSearch) {
+    private ParameterizedTypesenseText GetTagFilter(CollectionSearchContent collectionSearch, string collectionName) {
         var tagKeys = collectionSearch.FilterTags
                                       .Where(x => !x.Value.HasValue())
                                       .Select(x => SearchDocument.GetSearchableTagKey(x.Name))
@@ -157,6 +160,17 @@ public class CollectionSearcher<TDocument> : ICollectionSearcher<TDocument> wher
                                    .Where(x => x.Value.HasValue())
                                    .Select(x => SearchDocument.GetSearchableTag(x.Name, x.Value))
                                    .ToList();
+
+        var toLiteral = TypesenseParameterConverter.GetConverter(typeof(string));
+
+        if (tagKeys.Concat(tags).Any(x => toLiteral(x) == null)) {
+            _logger.LogWarning("Listing {ContentKey} has a filter tag that cannot be expressed as a filter, " +
+                               "so it lists nothing from collection {Collection}",
+                               collectionSearch.Content().Key,
+                               collectionName);
+
+            return ParameterizedTypesenseText.MatchesNothing();
+        }
 
         var clauseBuilder = new TypesenseClauseBuilder<TDocument>();
 
