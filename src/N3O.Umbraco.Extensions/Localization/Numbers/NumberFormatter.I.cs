@@ -3,7 +3,7 @@ using N3O.Umbraco.Financial;
 namespace N3O.Umbraco.Localization;
 
 public interface INumberFormatter {
-    string FormatOrdinal(int number, NumberFormat numberFormat = null);
+    string FormatOrdinal(int number);
     string Format(int? amount, NumberFormat numberFormat = null);
     string Format(long? amount, NumberFormat numberFormat = null);
     string Format(decimal? amount, NumberFormat numberFormat = null);

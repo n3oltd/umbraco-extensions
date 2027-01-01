@@ -1,28 +1,30 @@
 using Humanizer;
+using N3O.Umbraco.Context;
+using N3O.Umbraco.Extensions;
 using N3O.Umbraco.Financial;
 using System.Globalization;
 
 namespace N3O.Umbraco.Localization;
 
 public class NumberFormatter : INumberFormatter {
+    private readonly ICultureAccessor _cultureAccessor;
     private readonly ILocalizationSettingsAccessor _settingsAccessor;
+    private readonly LocalizationSettings _settings;
     
     private NumberFormat _numberFormat;
 
-    public NumberFormatter(ILocalizationSettingsAccessor settingsAccessor) {
+    public NumberFormatter(ICultureAccessor cultureAccessor, ILocalizationSettingsAccessor settingsAccessor) {
+        _cultureAccessor = cultureAccessor;
         _settingsAccessor = settingsAccessor;
     }
 
     private NumberFormatter(LocalizationSettings settings) {
+        _settings = settings;
         _numberFormat = settings.NumberFormat;
     }
 
-    public string FormatOrdinal(int number, NumberFormat numberFormat = null) {
-        if (numberFormat == null) {
-            numberFormat = NumberFormat;
-        }
-
-        var cultureInfo = numberFormat.GetCultureInfo();
+    public string FormatOrdinal(int number) {
+        var cultureInfo = CultureInfo.GetCultureInfo(GetCultureCode());
 
         var ordinal = number.Ordinalize(cultureInfo);
 
@@ -89,6 +91,13 @@ public class NumberFormatter : INumberFormatter {
         return string.Format(formatProvider, money.Amount % 1m == 0m ? "{0:C0}" : "{0:C}", money.Amount);
     }
 
+    private string GetCultureCode() {
+        var settings = _settings ?? _settingsAccessor.GetSettings();
+        var cultureCode = _cultureAccessor?.GetCulture();
+
+        return settings.AllCultureCodes.Contains(cultureCode, true) ? cultureCode : settings.DefaultCultureCode;
+    }
+
     private NumberFormatInfo GetNumberFormatInfo(NumberFormat numberFormat) {
         if (numberFormat == null) {
             numberFormat = NumberFormat;
@@ -100,7 +109,7 @@ public class NumberFormatter : INumberFormatter {
     }
 
     public static readonly INumberFormatter Default =
-        new NumberFormatter(DefaultLocalizationSettingsAccessor.Instance);
+        Create(DefaultLocalizationSettingsAccessor.Instance.GetSettings());
 
     public static INumberFormatter Create(LocalizationSettings settings) {
         return new NumberFormatter(settings);
