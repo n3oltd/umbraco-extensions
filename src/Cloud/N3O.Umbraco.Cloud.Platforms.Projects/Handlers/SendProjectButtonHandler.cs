@@ -22,14 +22,14 @@ public class SendProjectButtonHandler : IRequestHandler<SendProjectButtonCommand
 
     public async Task<None> Handle(SendProjectButtonCommand req, CancellationToken cancellationToken) {
         var project = req.ContentId.Run(id => _contentLocator.ById<ProjectContent>(id), false);
-        var donationButton = project == null
-                                 ? null
-                                 : await _projectDonationButtons.GetAsync(project, cancellationToken);
+        var donationButtonResult = project == null
+                                       ? null
+                                       : await _projectDonationButtons.GetAsync(project, cancellationToken);
 
-        if (donationButton == null) {
+        if (donationButtonResult?.DonationButton == null) {
             await _donationButtonSender.DeactivateAsync(req.ContentId.Value, cancellationToken);
         } else {
-            await _donationButtonSender.SendAsync(donationButton, cancellationToken);
+            await _donationButtonSender.SendAsync(donationButtonResult.DonationButton, cancellationToken);
         }
 
         return None.Empty;

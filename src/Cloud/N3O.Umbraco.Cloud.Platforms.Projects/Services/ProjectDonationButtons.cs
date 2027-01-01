@@ -70,40 +70,25 @@ public class ProjectDonationButtons : IProjectDonationButtons {
         _repository = repository;
     }
 
-    public async Task<DonationButton> GetAsync(ProjectContent project, CancellationToken cancellationToken = default) {
+    public async Task<ProjectDonationButtonResult> GetAsync(ProjectContent project,
+                                                            CancellationToken cancellationToken = default) {
         var projectRecord = await _projectRecords.GetAsync(project, cancellationToken);
 
         if (projectRecord?.IsPublished != true || projectRecord.Schemes.None()) {
-            return null;
+            return ProjectDonationButtonResult.ForUnavailable(null);
         }
 
         ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.ButtonText), _options.ButtonText);
         ProjectsOptions.EnsureConfigured(nameof(ProjectsOptions.CodeFieldAlias), _options.CodeFieldAlias);
 
         var projectClaims = await _repository.GetAsync(ProjectClaims.GetId(project.Code), cancellationToken);
-        var allocation = GetAllocation(project, projectRecord, projectClaims);
 
-        if (allocation == null) {
-            return null;
-        }
-
-        var campaign = _contentLocator.Single<ProjectsContent>()?.Campaign ??
-                       throw new Exception("The projects container has no campaign, or its campaign was not found");
-
-        return new DonationButton(project.Content().Key,
-                                  project.Title,
-                                  _options.ButtonText,
-                                  allocation,
-                                  project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder),
-                                  campaign,
-                                  _options.ReserveFor == null
-                                      ? null
-                                      : Duration.FromTimeSpan(_options.ReserveFor.Value));
+        return GetDonationButton(project, projectRecord, projectClaims);
     }
 
-    private AllocationIntentWithOptionalValueReq GetAllocation(ProjectContent project,
-                                                               ProjectRecord projectRecord,
-                                                               ProjectClaims projectClaims) {
+    private ProjectDonationButtonResult GetDonationButton(ProjectContent project,
+                                                          ProjectRecord projectRecord,
+                                                          ProjectClaims projectClaims) {
         if (!projectRecord.Schemes.IsSingle()) {
             return Unavailable(project, "its record names more than one feedback scheme");
         }
@@ -165,7 +150,20 @@ public class ProjectDonationButtons : IProjectDonationButtons {
             allocation.SetValueInBaseCurrency(_baseCurrencyAccessor, amount);
         }
 
-        return allocation;
+        var campaign = _contentLocator.Single<ProjectsContent>()?.Campaign ??
+                       throw new Exception("The projects container has no campaign, or its campaign was not found");
+
+        var donationButton = new DonationButton(project.Content().Key,
+                                                project.Title,
+                                                _options.ButtonText,
+                                                allocation,
+                                                project.ToDonationFormContentReq(_mediaUrl, _mediaUrlBuilder),
+                                                campaign,
+                                                _options.ReserveFor == null
+                                                    ? null
+                                                    : Duration.FromTimeSpan(_options.ReserveFor.Value));
+
+        return ProjectDonationButtonResult.ForAvailable(donationButton);
     }
 
     private T GetFixed<T>(IReadOnlyList<string> names, IEnumerable<T> options, FeedbackScheme scheme)
@@ -196,9 +194,9 @@ public class ProjectDonationButtons : IProjectDonationButtons {
                                        GetFixed(fundDimensions.Dimension4, options?.Dimension4, scheme));
     }
 
-    private AllocationIntentWithOptionalValueReq Unavailable(ProjectContent project, string reason) {
+    private ProjectDonationButtonResult Unavailable(ProjectContent project, string reason) {
         _logger.LogWarning("Project {ProjectCode} has no donation button because {Reason}", project.Code, reason);
 
-        return null;
+        return ProjectDonationButtonResult.ForUnavailable(reason);
     }
 }

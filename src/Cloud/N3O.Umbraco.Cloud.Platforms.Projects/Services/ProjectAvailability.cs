@@ -9,28 +9,47 @@ namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public class ProjectAvailability : IProjectAvailability {
     public AvailabilityStatus Get(ProjectRecord projectRecord, ProjectClaims projectClaims, Instant at) {
-        var projectSchemes = projectRecord.OrEmpty(x => x.Schemes).ToList();
+        var projectScheme = GetProjectScheme(projectRecord);
 
-        if (!projectSchemes.IsSingle()) {
+        if (projectScheme == null) {
             return null;
         }
-
-        var projectScheme = projectSchemes.Single();
 
         if (!projectScheme.Capacity.HasValue) {
             return AvailabilityStatuses.Available;
         }
 
-        var gifts = projectClaims.OrEmpty(x => x.Gifts).ToList();
-        var giftCartItemIds = gifts.SelectMany(x => x.CartItemIds).ToList();
-        var giftsCounted = gifts.Count(x => IsCounted(x, projectScheme));
+        var unplaced = GetUnplaced(projectScheme, projectClaims);
+        var available = GetPlacesLeft(unplaced, projectClaims, at);
+
+        return GetStatus(available, unplaced);
+    }
+
+    public int? GetPlacesLeft(ProjectRecord projectRecord, ProjectClaims projectClaims, Instant at) {
+        var projectScheme = GetProjectScheme(projectRecord);
+
+        if (projectScheme?.Capacity == null) {
+            return null;
+        }
+
+        var unplaced = GetUnplaced(projectScheme, projectClaims);
+
+        return GetPlacesLeft(unplaced, projectClaims, at);
+    }
+
+    private int GetPlacesLeft(int unplaced, ProjectClaims projectClaims, Instant at) {
+        var giftCartItemIds = projectClaims.OrEmpty(x => x.Gifts).SelectMany(x => x.CartItemIds).ToList();
         var reservationsCounted = projectClaims.OrEmpty(x => x.Reservations)
                                                .Count(x => at < x.ReservedUntil &&
                                                            !giftCartItemIds.Contains(x.CartItemId));
-        var unplaced = projectScheme.Capacity.Value - giftsCounted;
-        var available = unplaced - reservationsCounted;
 
-        return GetStatus(available, unplaced);
+        return unplaced - reservationsCounted;
+    }
+
+    private ProjectRecordScheme GetProjectScheme(ProjectRecord projectRecord) {
+        var projectSchemes = projectRecord.OrEmpty(x => x.Schemes).ToList();
+
+        return projectSchemes.IsSingle() ? projectSchemes.Single() : null;
     }
 
     private AvailabilityStatus GetStatus(int available, int unplaced) {
@@ -41,6 +60,12 @@ public class ProjectAvailability : IProjectAvailability {
         } else {
             return AvailabilityStatuses.Funded;
         }
+    }
+
+    private int GetUnplaced(ProjectRecordScheme projectScheme, ProjectClaims projectClaims) {
+        var giftsCounted = projectClaims.OrEmpty(x => x.Gifts).Count(x => IsCounted(x, projectScheme));
+
+        return projectScheme.Capacity.Value - giftsCounted;
     }
 
     private bool IsCounted(ProjectGift gift, ProjectRecordScheme projectScheme) {

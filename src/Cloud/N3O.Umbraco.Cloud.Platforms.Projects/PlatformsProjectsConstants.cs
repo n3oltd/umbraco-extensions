@@ -3,6 +3,8 @@ using System.Collections.Generic;
 namespace N3O.Umbraco.Cloud.Platforms.Projects;
 
 public static class PlatformsProjectsConstants {
+    public const string BackOfficeApiName = "ProjectsBackOffice";
+
     public static class FeedbackStatuses {
         public const string Cancelled = "cancelled";
     }
